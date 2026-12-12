@@ -57,7 +57,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
     fun refresh() {
         p = Look.of(a)
         val ui = CarController.ui
-        val state = when { ui == null -> "off"; CarController.isDriving -> "driving"; CarController.isSpeedUnknown -> "unknown"; else -> "parked" } + p.dark
+        val state = when { ui == null -> "off"; CarController.isDriving -> "driving"; CarController.isSpeedUnknown -> "unknown"; else -> "parked" } + p.dark + WatchStore.version
         (parent as? View)?.setBackgroundColor(p.bg)
         if (state != shown) { shown = state; build(ui); onState?.invoke(ui != null, ui != null && CarController.isDriving) }
         updateNow(ui)

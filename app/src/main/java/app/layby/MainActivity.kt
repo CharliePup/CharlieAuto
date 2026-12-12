@@ -313,7 +313,7 @@ class MainActivity : AppCompatActivity() {
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_order), tr("Car screen tiles"), tr("Put the tiles in your order, hide the ones you don't use"),
             { startActivity(Intent(this, TilesActivity::class.java)) }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
-            WatchStore.all(this).forEach { WatchStore.remove(this, it.platform) }; toast(tr("Cleared"))
+            WatchStore.clear(this); toast(tr("Cleared"))
         }))
         list.addView(car)
         // Help

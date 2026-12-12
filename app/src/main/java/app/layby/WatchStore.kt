@@ -43,6 +43,12 @@ object WatchStore {
     private const val KEY = "watched_v1"
     private val lock = Any()
     @Volatile var onChange: (() -> Unit)? = null
+    /** Goes up on every change, so screens that only rebuild on a state change see it. */
+    @Volatile var version = 0
+        private set
+    /** Videos removed while their page may still be open: their 15-second reports don't bring them back. */
+    private val removed = HashSet<String>()
+    private fun key(url: String) = url.substringBefore('#').replace(Regex("([?&])t=[^&]*&?"), "$1").trimEnd('?', '&')
 
     fun all(c: Context): List<WatchEntry> = synchronized(lock) {
         val raw = Prefs.sp(c).getString(KEY, null) ?: return emptyList()
@@ -58,13 +64,27 @@ object WatchStore {
         Prefs.sp(c).edit().putString(KEY, a.toString()).apply()
     }
 
-    fun remove(c: Context, platform: String) = synchronized(lock) {
-        save(c, all(c).filter { it.platform != platform })
+    fun remove(c: Context, platform: String) {
+        synchronized(lock) {
+            all(c).filter { it.platform == platform }.forEach { removed += key(it.url) }
+            save(c, all(c).filter { it.platform != platform }); version++
+        }
+        Net.main.post { onChange?.invoke() }
+    }
+
+    /** Empties "Continue watching" on the phone and the car. */
+    fun clear(c: Context) {
+        synchronized(lock) {
+            all(c).forEach { removed += key(it.url) }
+            save(c, emptyList()); version++
+        }
+        Net.main.post { onChange?.invoke() }
     }
 
     /** Called from the page every 15 s while something is playing. Keeps one entry per platform. */
     fun report(c: Context, url: String, rawTitle: String, subtitle: String, art: String, position: Int, duration: Int) {
         val site = Sites.forUrl(c, url) ?: return
+        if (synchronized(lock) { key(url) in removed }) return // cleared while still open: stays cleared
         val title = cleanTitle(rawTitle, site.name).ifBlank { cleanTitle(subtitle, site.name) }
         if (title.isBlank()) return
 
@@ -82,6 +102,7 @@ object WatchStore {
         val entry = WatchEntry(site.name, url, title, poster, position, duration, System.currentTimeMillis())
         synchronized(lock) {
             save(c, listOf(entry) + all(c).filter { it.platform != site.name })
+            if (!sameShow) version++ // a new title: the phone's row shows it (not every 15 s for the same one)
         }
         Net.main.post { onChange?.invoke() }
     }
