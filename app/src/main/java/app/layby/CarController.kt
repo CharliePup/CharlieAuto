@@ -175,6 +175,10 @@ object CarController {
         }
         w = container.width; h = container.height; dpi = newDpi
         anchorX = w / 2f; anchorY = h / 2f
+        // Back within a minute of a drop while moving (a wireless Android Auto hiccup): still driving until the car
+        // says it stopped.
+        if (carryDriving && SystemClock.elapsedRealtime() - releasedAt < 60_000) { driving = true; speedUnknown = false }
+        carryDriving = false
         applyDriving()
         applyVisibleArea()
         CarMedia.start(context) // steering-wheel buttons for what plays on the car screen
