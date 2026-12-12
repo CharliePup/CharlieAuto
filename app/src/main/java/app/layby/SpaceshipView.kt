@@ -115,9 +115,17 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
             if (!listening) return
             push()
             val now = SystemClock.uptimeMillis()
-            if (now - playerAt > 1000) { playerAt = now; try { player.refresh() } catch (_: Exception) {} }
+            if (now - playerAt > 1000) { playerAt = now; try { player.refresh() } catch (_: Exception) {}; fitAbovePlayer() }
             postDelayed(this, if (driving) 250 else 50)
         }
+    }
+
+    /** The cockpit (dials and look picker) is drawn above the music strip, never under it; full height when no music shows. */
+    private fun fitAbovePlayer() {
+        val gap = (12 * resources.displayMetrics.density).toInt()
+        val want = if (player.visibility == VISIBLE && player.height > 0) player.height + gap * 2 else 0
+        val lp = web.layoutParams as? LayoutParams ?: return
+        if (lp.bottomMargin != want) { lp.bottomMargin = want; web.layoutParams = lp }
     }
 
     /** Call when the screen is shown / hidden. */
