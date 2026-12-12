@@ -173,6 +173,17 @@ class MainActivity : AppCompatActivity() {
         val u = ui
         list.addView(u.title(tr("Settings"), tr("Sign in once here: the car uses the same sign-ins.")))
 
+        // Layby's only ad: Premium, on the phone, hidden for Premium users
+        if (Premium.showCard(this)) {
+            val card = u.card()
+            u.addRow(card, u.row(u.icon(res = R.drawable.ms_rocket, bg = PhoneUi.GREEN), tr("Layby Premium"),
+                Premium.cardLine() + "\n" + tr("A thank-you for any contribution on Ko-fi. Layby stays free."),
+                { startActivity(Intent(this, PremiumActivity::class.java)) },
+                u.pill(tr("See"), PhoneUi.GREEN, filled = true) { startActivity(Intent(this, PremiumActivity::class.java)) },
+                u.pill("×", PhoneUi.MUTED) { Premium.hideCard(this); render() }))
+            list.addView(card, u.lp(12))
+        }
+
         // A new version is out
         Updates.available(this)?.let { up ->
             val card = u.card()
