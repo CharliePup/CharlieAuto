@@ -158,18 +158,7 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 - **VPN for Layby:** send only Layby's pages and Live TV through your own VPN (WireGuard, SOCKS5 or HTTP); the rest of the phone is untouched.
 - **Layby Premium:** a thank-you for a contribution of any amount on Ko-fi. Layby itself stays free and open source.
 
-### Beta versions
-
-<a href="../../releases"><img src="https://img.shields.io/github/v/release/macchinina/layby?include_prereleases&label=latest%20beta&color=8E44AD&style=flat-square" alt="Latest beta version"></a>
-
-Test versions of the next release come out often, sometimes several a day. To get them, turn on
-*Help & settings › Beta versions* in Layby's phone app: Layby then offers each new beta as an update. Or
-download one yourself from the [**Releases**](../../releases) page: betas are the ones marked *Pre-release*
-(GitHub sorts them by name, so check the number: beta13 is newer than beta9). Install a beta over your current Layby like any update; to go back, turn the switch
-off and install the latest finished version over it. Betas can have rough edges: please
-[open an issue](../../issues/new) if something breaks.
-
-**In beta (3.2.1)**
+**New in 3.2**
 
 - **Live TV fills the whole car screen** while a channel plays; the player's close button or the car's back button bring the sidebar back.
 - **Find a film or series:** search a title and see which of your services has it in your country.
@@ -183,8 +172,25 @@ off and install the latest finished version over it. Betas can have rough edges:
 - **Cockpits:** the gear is shown again; choose the look from the phone (*Cockpit look*), with F1 team radio in the row beside it.
 - **The screen behind the steering wheel** shows what's playing and the next turn, on cars that let apps use it.
 - **Android Auto's bar along the bottom** of wide, short screens no longer covers Layby's content.
-- **A warning on the phone when Android Auto will hide Layby** (installed or updated without the installer), with how to fix it. Also in 3.1.4.
-- Fixes: the driving screen reaches every car screen, reversing counts as moving, and more.
+- **A warning on the phone when Android Auto will hide Layby** (installed or updated without the installer), with how to fix it.
+- **Games open on a start screen** with a START button (on the phone or the car), and an ⓘ on the phone with each game's modes.
+- **Screensaver:** choose the video on the phone; it plays on the car when you're parked.
+- **The cockpit stays above the music strip,** so no dial or look is hidden under it.
+- **Clear "Continue watching"** now empties it at once, on the phone and the car.
+- Fixes: the driving screen reaches every car screen, reversing counts as moving, the driving lock stays on through a quick Android Auto reconnect, Spotify's player no longer freezes, no black band on some cars, crash fixes on Android 16.
+
+### Beta versions
+
+<a href="../../releases"><img src="https://img.shields.io/github/v/release/macchinina/layby?include_prereleases&label=latest%20beta&color=8E44AD&style=flat-square" alt="Latest beta version"></a>
+
+Test versions of the next release come out often, sometimes several a day. To get them, turn on
+*Help & settings › Beta versions* in Layby's phone app: Layby then offers each new beta as an update. Or
+download one yourself from the [**Releases**](../../releases) page: betas are the ones marked *Pre-release*
+(GitHub sorts them by name, so check the number: beta13 is newer than beta9). Install a beta over your current Layby like any update; to go back, turn the switch
+off and install the latest finished version over it. Betas can have rough edges: please
+[open an issue](../../issues/new) if something breaks.
+
+There's no beta right now: the next one will appear on the Releases page and in the app.
 
 ## Privacy
 
