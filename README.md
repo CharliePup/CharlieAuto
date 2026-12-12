@@ -80,17 +80,17 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 
 **On the phone:** sign in once, pick your services, teams and extras; the car uses the same settings.
 
-<img src="docs/screenshots/07-phone-app.png" alt="Layby's phone app: Live TV, streaming services, My teams, extras, car screen settings, Spaceship mode and help" width="300">
+<img src="docs/screenshots/07-phone-app.png" alt="Layby's phone settings: Live TV, streaming services, My media, My teams, screensaver, phone screen, videos and apps on the car, car screen size and tiles, cockpit look, F1 team radio, games and retro console" width="300"> <img src="docs/screenshots/23-phone-settings.png" alt="Help and settings: Premium, music on the car, night mode, km/h or mph, the screen behind the steering wheel, language, beta versions, advanced settings, reporting a problem and privacy" width="300">
 
-| VPN for Layby | My media | Settings | Screensaver |
-|---|---|---|---|
-| <img src="docs/screenshots/21-phone-vpn.png" alt="VPN for Layby: only Layby's pages and Live TV go through your VPN; WireGuard, SOCKS5 or HTTP providers" width="200"> | <img src="docs/screenshots/22-phone-my-media.png" alt="My media: add your Plex, Jellyfin, Emby or Kodi server" width="200"> | <img src="docs/screenshots/23-phone-settings.png" alt="Help and settings: Premium, language, VPN, Spotify lyrics, sound and picture in sync, ad blocking" width="200"> | <img src="docs/screenshots/24-phone-screensaver.png" alt="Screensaver videos: day, sunset and night drives, plus your own videos" width="200"> |
-| Only Layby's pages and Live TV go through your VPN (WireGuard, SOCKS5 or HTTP) | Your own Plex, Jellyfin, Emby or Kodi on the car | Language, VPN, Spotify lyrics, sound and picture in sync, ad blocking | Calm driving videos by the clock, or your own |
-
-| Layby Premium | Settings in the beta | Beta versions |
+| VPN for Layby | My media | Screensaver |
 |---|---|---|
-| <img src="docs/screenshots/30-phone-premium.png" alt="Layby Premium: a thank-you for a contribution of any amount on Ko-fi" width="200"> | <img src="docs/screenshots/31-phone-settings-beta.png" alt="Help and settings in the beta: eight languages and the Simple controls switch for cars with a knob or touchpad" width="200"> | <img src="docs/screenshots/29-phone-beta-versions.png" alt="The Beta versions switch, All versions, backup and restore" width="200"> |
-| A thank-you for a contribution of any amount on Ko-fi; Layby stays free | Eight languages and *Simple controls* for knob or touchpad cars | One switch to get every beta as an update |
+| <img src="docs/screenshots/21-phone-vpn.png" alt="VPN for Layby: only Layby's pages and Live TV go through your VPN; WireGuard, SOCKS5 or HTTP providers" width="200"> | <img src="docs/screenshots/22-phone-my-media.png" alt="My media: add your Plex, Jellyfin, Emby or Kodi server" width="200"> | <img src="docs/screenshots/24-phone-screensaver.png" alt="Screensaver videos: day, sunset and night drives, plus your own videos" width="200"> |
+| Only Layby's pages and Live TV go through your VPN (WireGuard, SOCKS5 or HTTP) | Your own Plex, Jellyfin, Emby or Kodi on the car | Calm driving videos by the clock, or your own |
+
+| Layby Premium | Beta versions |
+|---|---|
+| <img src="docs/screenshots/30-phone-premium.png" alt="Layby Premium: a thank-you for a contribution of any amount on Ko-fi" width="200"> | <img src="docs/screenshots/29-phone-beta-versions.png" alt="The Beta versions switch, All versions, backup and restore" width="200"> |
+| A thank-you for a contribution of any amount on Ko-fi; Layby stays free | One switch to get every beta as an update |
 
 ## Features
 
