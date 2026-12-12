@@ -17,13 +17,16 @@ object CarMedia {
     private var session: MediaSession? = null
     private val handler = Handler(Looper.getMainLooper())
     private var lastPlaying = false
-    private var lastTitle = ""
+    private var last: NowInfo? = null
+    /** The picture for the current item, once loaded; [artFor] says which item it belongs to. */
+    private var art: android.graphics.Bitmap? = null
+    private var artFor: NowInfo? = null
 
     private val poll = object : Runnable {
         override fun run() {
             val ui = CarController.ui
-            if (ui == null) { setState(false, ""); return }
-            ui.mediaStatus { playing, title -> setState(playing, title) }
+            if (ui == null) { setState(NowInfo.NONE); return }
+            ui.nowInfo { setState(it) }
             handler.postDelayed(this, 2000)
         }
     }
@@ -34,39 +37,95 @@ object CarMedia {
         if (session != null) return
         session = MediaSession(c.applicationContext, "Layby").apply {
             setCallback(object : MediaSession.Callback() {
-                override fun onPlay() { CarController.ui?.mediaPlayPause(wantPlaying = true) }
-                override fun onPause() { CarController.ui?.mediaPlayPause(wantPlaying = false) }
-                override fun onStop() { CarController.ui?.mediaPlayPause(wantPlaying = false) }
-                override fun onSkipToNext() { CarController.ui?.mediaSkip(forward = true) }
-                override fun onSkipToPrevious() { CarController.ui?.mediaSkip(forward = false) }
-                override fun onFastForward() { CarController.ui?.mediaSkip(forward = true) }
-                override fun onRewind() { CarController.ui?.mediaSkip(forward = false) }
+                override fun onPlay() { carPausedAt = 0L; CarController.ui?.carKey(play = true) }
+                override fun onPause() { carPaused(); CarController.ui?.carKey(play = false) }
+                override fun onStop() { carPaused(); CarController.ui?.carKey(play = false) }
+                // Some cars' mute button pauses on the first press but sends only a "mute" key on the second
+                // (feedback: Dacia Jogger). If the car paused the video, that second key plays it again.
+                override fun onMediaButtonEvent(i: android.content.Intent): Boolean {
+                    val k = (if (android.os.Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(android.content.Intent.EXTRA_KEY_EVENT, android.view.KeyEvent::class.java)
+                             else @Suppress("DEPRECATION") i.getParcelableExtra<android.view.KeyEvent>(android.content.Intent.EXTRA_KEY_EVENT)) ?: return super.onMediaButtonEvent(i)
+                    val mute = k.keyCode == android.view.KeyEvent.KEYCODE_MUTE || k.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_MUTE
+                    if (!mute) return super.onMediaButtonEvent(i)
+                    if (k.action == android.view.KeyEvent.ACTION_UP) {
+                        if (lastPlaying) onPause()
+                        else if (carPausedAt != 0L && System.currentTimeMillis() - carPausedAt < 30 * 60_000L) onPlay()
+                    }
+                    return true
+                }
+                override fun onSkipToNext() { CarController.ui?.carKey(skip = 1) }
+                override fun onSkipToPrevious() { CarController.ui?.carKey(skip = -1) }
+                override fun onFastForward() { CarController.ui?.carKey(skip = 1) }
+                override fun onRewind() { CarController.ui?.carKey(skip = -1) }
             })
         }
     }
+
+    /** When the car (not a tap on the screen) last paused the page; 0 = it didn't. */
+    @Volatile private var carPausedAt = 0L
+    private fun carPaused() { if (lastPlaying) carPausedAt = System.currentTimeMillis() }
 
     fun stop() {
         handler.removeCallbacks(poll)
         session?.let { try { it.isActive = false; it.release() } catch (_: Exception) {} }
         session = null
-        lastPlaying = false; lastTitle = ""
+        lastPlaying = false; last = null; art = null; artFor = null
     }
 
-    private fun setState(playing: Boolean, title: String) {
+    private fun setState(n: NowInfo) {
         val s = session ?: return
-        if (playing == lastPlaying && title == lastTitle) return
-        lastPlaying = playing; lastTitle = title
+        val prev = last
+        val sameItem = n.sameItem(prev)
+        // Progress the car can't work out by itself: a jump (seek) or a change of play/pause.
+        val drift = prev != null && prev.playing && n.playing && kotlin.math.abs(n.positionMs - (prev.positionMs + 2000)) > 3000
+        if (sameItem && n.playing == lastPlaying && !drift && !(n.positionMs > 0 && prev?.positionMs == 0L)) { last = n; return }
+        lastPlaying = n.playing; last = n
         val actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
             PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP
         s.setPlaybackState(PlaybackState.Builder()
             .setActions(actions)
-            .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+            .setState(if (n.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                if (n.durationMs > 0) n.positionMs else PlaybackState.PLAYBACK_POSITION_UNKNOWN, if (n.playing) 1f else 0f,
+                android.os.SystemClock.elapsedRealtime())
             .build())
-        s.setMetadata(MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_TITLE, title.ifBlank { "Layby" })
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Layby")
-            .build())
+        if (!sameItem) {
+            if (!n.sameItem(artFor)) { art = null; artFor = null; loadArt(n) }
+            publish(s, n)
+        }
         // Active only while playing: when paused for good, the buttons go back to the last app that played.
-        if (playing) s.isActive = true
+        if (n.playing) s.isActive = true
+    }
+
+    /** Title, second line, length and picture: what the car's media card and (on cars that show it) the cluster draw. */
+    private fun publish(s: MediaSession, n: NowInfo) {
+        val b = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, n.title.ifBlank { "Layby" })
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, n.subtitle.ifBlank { "Layby" })
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, n.title.ifBlank { "Layby" })
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, n.subtitle.ifBlank { "Layby" })
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, "Layby")
+        if (n.durationMs > 0) b.putLong(MediaMetadata.METADATA_KEY_DURATION, n.durationMs)
+        val a = art?.takeIf { n.sameItem(artFor) }
+        if (a != null) {
+            b.putBitmap(MediaMetadata.METADATA_KEY_ART, a)
+            b.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, a)
+            b.putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON, a)
+        }
+        try { s.setMetadata(b.build()) } catch (_: Exception) {}
+    }
+
+    /** The item's picture: a poster, logo or cover from the web, or a phone video's thumbnail. Sent once it's here. */
+    private fun loadArt(n: NowInfo) {
+        val done: (android.graphics.Bitmap?) -> Unit = { bmp ->
+            if (bmp != null && n.sameItem(last)) { art = bmp; artFor = n; session?.let { publish(it, n) } }
+        }
+        val url = n.art
+        val uri = n.artUri
+        if (url != null) Images.bitmap(url, done)
+        else if (uri != null && android.os.Build.VERSION.SDK_INT >= 29) Net.thumbs.execute {
+            val ctx = CarController.ui?.context
+            val bmp = try { ctx?.contentResolver?.loadThumbnail(uri, android.util.Size(512, 288), null) } catch (_: Exception) { null }
+            Net.main.post { done(bmp) }
+        }
     }
 }

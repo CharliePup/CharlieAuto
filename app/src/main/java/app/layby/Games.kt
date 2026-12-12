@@ -54,6 +54,22 @@ object Games {
         Game("retro", tr("Retro console"), tr("Your own NES, Game Boy and GBA games."), Game.RETRO, 0xFF4B2A8A.toInt(), "👾", Game.CONSOLE),
     )
     fun byId(id: String?) = ALL.firstOrNull { it.id == id }
+
+    /** Who can play: shown under the game's name ("i") and on its start screen. */
+    fun modes(g: Game): String = when (g.id) {
+        "kart" -> tr("1 player vs computer · online up to 4")
+        "online", "onlinebriscola" -> tr("1 vs 1 · a real person, online")
+        "burraco" -> tr("Vs computer, 2 vs 2 with a computer partner, or online for 2 or 4")
+        "guesswho" -> tr("1 vs computer · 1 vs 1 online")
+        "briscola", "tanks", "fourrow" -> tr("1 vs computer")
+        "racer", "snake" -> tr("1 player · world high scores")
+        "scores" -> tr("World high scores")
+        "retro" -> tr("1 player · your own games")
+        else -> ""
+    }
+
+    /** Games that open on a start screen (the others have their own first screen: a menu, a lobby, a list). */
+    val TITLED = setOf("racer", "tanks", "snake", "fourrow")
     /** Games a friend can be asked to play (online). */
     val PINGABLE = listOf("onlinebriscola", "online", "burraco", "kart", "guesswho")
 
@@ -97,6 +113,11 @@ object GameInput {
     var playWith: Pair<String, Boolean>? = null
 
     fun setPhoneState(json: String?) { phoneState = json; stateListeners.toList().forEach { it() } }
+
+    /** The retro console's system while one of its games plays (gb, gbc, gba, nes; null on its list): the phone's pad takes that console's look. */
+    @Volatile var retroSystem: String? = null
+        private set
+    fun setRetroSystem(s: String?) { if (s != retroSystem) { retroSystem = s; stateListeners.toList().forEach { it() } } }
 
     fun set(x: Float = this.x, y: Float = this.y, a: Boolean = this.a, b: Boolean = this.b, k: Int = this.k) {
         this.x = x.coerceIn(-1f, 1f); this.y = y.coerceIn(-1f, 1f); this.a = a; this.b = b; this.k = k
@@ -183,7 +204,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
 
     private fun renderList() {
         list.removeAllViews()
-        list.addView(TextView(context).apply { text = tr("Games"); textSize = 24f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
+        list.addView(TextView(context).apply { text = lockTitle ?: tr("Games"); textSize = 24f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
         lockMsg?.let { m ->
             list.addView(TextView(context).apply {
                 text = "🔒  $m"; textSize = 16f; setTextColor(Color.WHITE)
@@ -191,36 +212,56 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
                 background = GradientDrawable().apply { setColor(0xFF5A1050.toInt()); cornerRadius = dp(14).toFloat() }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(5), dp(8), dp(5), dp(8)) })
         }
+        // Something other than a game is locked (the cockpit, the retro console): only its own message, no games
+        // list underneath, so it doesn't look as if its tile opened Games.
+        if (lockTitle != null) return
         list.addView(TextView(context).apply {
             text = tr("Your phone is the controller: pick a game here, then tap the notification on the phone (or open Layby › Games on the phone).")
             textSize = 13f; setTextColor(0xFF9C9EAD.toInt()); setPadding(0, dp(4), 0, dp(10))
         })
-        Games.ALL.chunked(2).forEach { pair ->
+        // Compact tiles, three to a row: the game's icon and name (the rules are shown when it starts).
+        val cols = 3
+        Games.ALL.filter { it.mode != Game.RETRO }.chunked(cols).forEach { group -> // the retro console has its own home tile
             val row = LinearLayout(context)
-            pair.forEach { g ->
+            group.forEach { g ->
                 row.addView(LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(16), dp(12), dp(16), dp(12))
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(12), dp(8), dp(12), dp(8))
                     background = GradientDrawable().apply { setColor(g.color); cornerRadius = dp(14).toFloat() }
-                    addView(TextView(context).apply { text = g.title; textSize = 18f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
-                    addView(TextView(context).apply { text = g.blurb; textSize = 12f; setTextColor(0xDDFFFFFF.toInt()) })
+                    addView(TextView(context).apply { text = g.icon; textSize = 24f; gravity = Gravity.CENTER },
+                        LinearLayout.LayoutParams(dp(40), dp(40)).apply { rightMargin = dp(8) })
+                    addView(LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(context).apply {
+                            text = g.title; textSize = 15f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD)
+                            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                        })
+                        // Who can play, in one short line (the full description stays on the phone, behind "i").
+                        Games.modes(g).takeIf { it.isNotEmpty() }?.let { m -> addView(TextView(context).apply {
+                            text = m; textSize = 11f; setTextColor(0xCCFFFFFF.toInt())
+                            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                        }) }
+                    })
+                    contentDescription = g.title + ". " + g.blurb
                     setOnClickListener { play(g) }
-                }, LinearLayout.LayoutParams(0, dp(86), 1f).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
+                }, LinearLayout.LayoutParams(0, dp(62), 1f).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
             }
-            if (pair.size == 1) row.addView(android.view.View(context), LinearLayout.LayoutParams(0, dp(86), 1f))
+            repeat(cols - group.size) { row.addView(android.view.View(context), LinearLayout.LayoutParams(0, dp(62), 1f)) }
             list.addView(row)
         }
     }
 
     /** Shown instead of the list when a game can't start (Premium), until the list is opened again. */
     private var lockMsg: String? = null
+    /** Set when the locked thing isn't a game: the screen then carries its name and no games list. */
+    private var lockTitle: String? = null
 
-    fun clearLock() { if (lockMsg != null) { lockMsg = null; renderList() } }
+    fun clearLock() { if (lockMsg != null || lockTitle != null) { lockMsg = null; lockTitle = null; renderList() } }
 
-    fun showLocked(msg: String) {
+    fun showLocked(msg: String, title: String? = null) {
         Premium.askOnPhone(context) // a tap on the phone leads straight to the Premium page
         stopGame()
-        lockMsg = msg
+        lockMsg = msg; lockTitle = title
         renderList()
     }
 
@@ -228,21 +269,21 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         val retro = g.mode == Game.RETRO
         val free = g.id == "scores" // looking at the boards isn't a game
         if (retro && !Premium.unlocked(context)) {
-            showLocked(tr("The retro console is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."))
+            showLocked(tr("The retro console is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."), tr("Retro console"))
             return
         }
         if (!retro && !free && !Premium.canPlay(context)) {
             showLocked(tr("You've played today's free game.") + "\n\n" + tr("Games are a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."))
             return
         }
-        lockMsg = null
+        lockMsg = null; lockTitle = null
         // The free game of the day counts only once you've really played (a minute), not for opening a game and leaving.
         removeCallbacks(chargeFree); if (!retro && !free) postDelayed(chargeFree, 60_000)
         val w = web ?: WebView(context).also { v ->
             v.settings.javaScriptEnabled = true
             v.settings.domStorageEnabled = true
             v.settings.mediaPlaybackRequiresUserGesture = false
-            v.webViewClient = RetroClient(context)
+            v.webViewClient = RetroClient(context) { web = null; stopGame(); lockMsg = tr("The game stopped because the phone ran low on memory. Pick it again to carry on."); renderList() }
             v.webChromeClient = object : WebChromeClient() {
                 override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
                     if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) GameDiag.jsErrors++
@@ -268,9 +309,13 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         val with = GameInput.playWith?.let { (id, host) -> "&with=${enc(id)}&host=${if (host) 1 else 0}" } ?: ""
         GameInput.playWith = null
         Bridge.app = context.applicationContext
+        Bridge.retroOn = false
+        GameInput.setRetroSystem(null)
         RetroClient.active = retro
         val base = if (retro) "${RetroClient.ORIGIN}/assets/games/retro/retro.html" else "file:///android_asset/games/${g.id}.html"
-        w.loadUrl("$base?lang=${L10n.lang}&pid=${Games.onlineId(context)}&name=${enc(Games.onlineName(context))}&me=${Friends.myCode(context)}$with")
+        val title = if (g.id in Games.TITLED) "&title=1&tname=${enc(g.title)}&tmodes=${enc(Games.modes(g))}&tgo=${enc(tr("START"))}" +
+            "&thint=${enc(tr("A on the phone, or tap START"))}" else ""
+        w.loadUrl("$base?lang=${L10n.lang}&pid=${Games.onlineId(context)}&name=${enc(Games.onlineName(context))}&me=${Friends.myCode(context)}$with$title")
         Hub.setBusy(true)
         GameInput.listeners += inputListener
         GameInput.setGame(g)
@@ -282,13 +327,18 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
     /** Back: from a game to the list. False when already on the list. */
     fun back(): Boolean {
         if (!playing) return false
-        stopGame(); return true
+        // In the retro console, Back first leaves the game for the console's own list of games (saving it).
+        if (Bridge.retroOn) { Bridge.retroOn = false; web?.evaluateJavascript("(typeof L!=='undefined'&&L.back)?L.back():false", null); return true }
+        // From the console's own list, Back goes home: the console opens from its own home tile, not from Games.
+        val wasRetro = RetroClient.active
+        stopGame(); return !wasRetro
     }
 
     private val chargeFree = Runnable { Premium.useFreeGame(context) }
 
     fun stopGame() {
         removeCallbacks(chargeFree)
+        GameInput.setRetroSystem(null)
         // Online games say goodbye first, so the other player isn't left waiting.
         // On the main looper, not the view's queue: after a detach the view's queue never runs.
         web?.apply { val w = this; evaluateJavascript("window.onLaybyExit&&onLaybyExit()", null); visibility = GONE; Net.main.postDelayed({ if (web !== w || !playing) try { w.loadUrl("about:blank") } catch (_: Exception) {} }, 250) }
@@ -321,7 +371,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
                 if (!pageReady && android.os.SystemClock.uptimeMillis() - startedAt < LOAD_GRACE_MS) return
                 GameDiag.notReady++
             }
-            else -> { GameDiag.jsErrors++; return } // the game threw: counted, not shown as "not ready"
+            else -> { GameDiag.jsErrors++; return } // the game threw: counted for the report, not shown as "not ready"
         }
         showDiag()
     }
@@ -358,6 +408,9 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         }
     }
 
+    /** The car session is over for good: free the game page. */
+    fun destroy() { stopGame(); WebViews.dispose(web); web = null }
+
     override fun onDetachedFromWindow() {
         stopGame()
         if (GameInput.startOnCar === startFn) GameInput.startOnCar = null
@@ -377,6 +430,10 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         @JavascriptInterface fun roms(): String = app?.let { Retro.json(it) } ?: "[]"
         @JavascriptInterface fun saveState(file: String, b64: String) { app?.let { Retro.saveState(it, file, b64) } }
         @JavascriptInterface fun loadState(file: String): String = app?.let { Retro.loadState(it, file) } ?: ""
+        /** The retro console says whether a game is playing (Back then returns to its list, not to Games). */
+        @Volatile var retroOn = false
+        @JavascriptInterface fun retroPlaying(on: Boolean) { retroOn = on; if (!on) Net.main.post { GameInput.setRetroSystem(null) } }
+        @JavascriptInterface fun retroSystem(s: String) { Net.main.post { GameInput.setRetroSystem(s.takeIf { it in setOf("gb", "gbc", "gba", "nes") }) } }
         @JavascriptInterface fun rumble(ms: Int) { Net.main.post { GameInput.rumble?.invoke(ms.coerceIn(5, 600)) } }
         @JavascriptInterface fun toPhone(json: String) { if (json.length < 20000) Net.main.post { GameDiag.toPhone++; GameInput.setPhoneState(json) } }
     }
@@ -389,7 +446,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
  * emulator can load its files and the user's game files (from Layby's storage) like a normal web page.
  * Nothing on that page may reach the internet.
  */
-class RetroClient(private val c: Context) : WebViewClient() {
+class RetroClient(private val c: Context, onGone: ((String?) -> Unit)? = null) : SafeWebClient(onGone) {
     companion object {
         const val ORIGIN = "https://appassets.androidplatform.net"
         /** True while the retro console is the page (set on the main thread; requests arrive on other threads). */

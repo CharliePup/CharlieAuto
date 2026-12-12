@@ -32,6 +32,9 @@
     <!-- So the app can see whether Spotify is installed (Android 11+ package visibility) -->
     <queries>
         <package android:name="com.spotify.music" />
+        <!-- Setup check: Android Auto and the system WebView versions -->
+        <package android:name="com.google.android.projection.gearhead" />
+        <package android:name="com.google.android.webview" />
         <!-- To list the phone's apps for "Phone apps on the car" -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -74,6 +77,7 @@
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.NAVIGATION" />
+                <category android:name="androidx.car.app.category.FEATURE_CLUSTER" />
             </intent-filter>
         </service>
 
@@ -114,7 +118,9 @@
             android:name=".MirrorActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <!-- Not translucent any more: on Android 16 and newer a see-through screen that asks for screen sharing
+             could make Android restart a screen that was still running ("Can't start activity that is not stopped"). -->
         <service
             android:name=".MirrorService"
             android:exported="false"
@@ -129,6 +135,7 @@
             android:name=".tv.PhoneTvActivity"
             android:exported="false" />
 
+        <activity android:name=".FindActivity" android:exported="false" android:windowSoftInputMode="stateVisible" />
         <activity
             android:name=".ServicesActivity"
             android:exported="false"
@@ -158,6 +165,7 @@
         <activity android:name=".TeamsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".TilesActivity" android:exported="false" />
         <activity android:name=".HelpActivity" android:exported="false" />
+        <activity android:name=".CockpitPickerActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".SpaceshipActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ControllerActivity" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" android:launchMode="singleTop" />
         <activity android:name=".VpnActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

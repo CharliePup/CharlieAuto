@@ -34,7 +34,20 @@ object WebSetup {
     fun languageHeader(): Map<String, String> =
         if (L10n.picked && L10n.lang != "en") mapOf("Accept-Language" to "${L10n.lang},en;q=0.8")
         else if (L10n.picked) mapOf("Accept-Language" to "en,en-US;q=0.9")
-        else emptyMap()
+        else phoneLanguages()
+
+    /**
+     * With "phone's language", sites are asked for the phone's own languages too (Prime Video started some
+     * titles in English otherwise): e.g. "it-IT,it;q=0.9,en;q=0.7".
+     */
+    private fun phoneLanguages(): Map<String, String> {
+        val locs = android.content.res.Resources.getSystem().configuration.locales
+        val tags = LinkedHashSet<String>()
+        for (i in 0 until locs.size()) { val l = locs[i]; tags += l.toLanguageTag(); tags += l.language }
+        if (tags.isEmpty()) return emptyMap()
+        val parts = tags.take(5).mapIndexed { i, t -> if (i == 0) t else "$t;q=${"%.1f".format(java.util.Locale.ROOT, maxOf(0.5, 0.9 - (i - 1) * 0.1))}" }
+        return mapOf("Accept-Language" to parts.joinToString(","))
+    }
 
     /**
      * Chrome lists its brands in client hints together with a "fake" brand whose spelling, version and order
@@ -78,7 +91,7 @@ object WebSetup {
         } catch (e: Throwable) {}
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
-        web.addJavascriptInterface(WatchBridge(appContext), "CarHubBridge")
+        web.addJavascriptInterface(WatchBridge(appContext, web), "CarHubBridge")
     }
 
     /** Streaming sites block the in-app browser's default identity, so we look like normal Chrome. */
@@ -112,7 +125,33 @@ object WebSetup {
     }
 }
 
-class CarHubWebClient : WebViewClient() {
+/**
+ * Every Layby page's client. Android can end the web engine behind all pages at once (low memory, or a crash
+ * in the engine itself); a page without this handler then takes the whole app down with it. Here the dead page
+ * is removed and freed, and [onGone] (given the address it had) can put a fresh one in its place.
+ */
+open class SafeWebClient(private val onGone: ((String?) -> Unit)? = null) : WebViewClient() {
+    override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+        val url = try { view.url } catch (_: Exception) { null }
+        try { Stats.track(view.context, "web_engine_gone", mapOf("crash" to detail.didCrash())) } catch (_: Exception) {}
+        Perf.webGone++
+        WebViews.dispose(view)
+        try { onGone?.invoke(url) } catch (_: Exception) {}
+        return true // handled: Layby keeps running
+    }
+}
+
+/** Freeing pages for good (a car session that ended, a page whose engine died). */
+object WebViews {
+    fun dispose(w: WebView?) {
+        if (w == null) return
+        try { w.stopLoading() } catch (_: Exception) {}
+        try { (w.parent as? android.view.ViewGroup)?.removeView(w) } catch (_: Exception) {}
+        try { w.removeAllViews(); w.destroy() } catch (_: Exception) {}
+    }
+}
+
+class CarHubWebClient(onGone: ((String?) -> Unit)? = null) : SafeWebClient(onGone) {
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
         if (!request.isForMainFrame && AdBlock.blocks(request.url.host)) return AdBlock.emptyResponse()
         return null
@@ -192,22 +231,51 @@ object CarKeys {
     }
 }
 
-class WatchBridge(private val appContext: Context) {
+/**
+ * What pages may tell Layby. Every page (and frame) can call these, so each input is checked: sizes, formats,
+ * how often, and for "continue watching", that the report comes from the site actually open.
+ */
+class WatchBridge(private val appContext: Context, private val web: android.webkit.WebView? = null) {
+    private var lastToast = 0L
+    private var lastWatch = 0L
+
+    /** The site part of an address ("netflix.com" for "www.netflix.com"), to compare a report with the open page. */
+    private fun site(u: String?): String? {
+        if (u == null) return null
+        return try { android.net.Uri.parse(u).host?.lowercase()?.split('.')?.takeLast(2)?.joinToString(".") } catch (_: Exception) { null }
+    }
+    private fun httpOk(u: String) = u.length <= 2048 && (u.startsWith("https://") || u.startsWith("http://"))
+
     /** A page's video or sound with audio started or stopped (Js.MEDIA_FOCUS). */
     @JavascriptInterface
     fun media(playing: Boolean) { WebFocus.set(appContext, playing) }
 
     /** Netflix showed its "session expired" error (Js.NETFLIX_NOTE). */
     @JavascriptInterface
-    fun netflixRefused() {
+    fun netflixRefused(code: String) {
+        if (!Regex("""^(M\d{4}-\d{1,5}|E\d{3})$""").matches(code)) return
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            android.widget.Toast.makeText(appContext, tr("Netflix doesn't allow playback inside apps like Layby. Try Reset sign-in in Your services; if it keeps happening, it's Netflix's restriction."), android.widget.Toast.LENGTH_LONG).show()
+            val now = System.currentTimeMillis()
+            if (now - lastToast < 60_000) return@post   // once a minute at most
+            lastToast = now
+            val msg = if (code.startsWith("M7111")) tr("Netflix doesn't allow playback inside apps like Layby. Try Reset sign-in in Your services; if it keeps happening, it's Netflix's restriction.")
+                      else tr("Netflix doesn't play inside apps like Layby (%1\$s). To watch it on the car, add the Netflix app in “Phone apps on the car”: it plays through screen sharing.", code)
+            android.widget.Toast.makeText(appContext, msg, android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
     @JavascriptInterface
     fun watching(url: String, title: String, subtitle: String, art: String, position: Int, duration: Int) {
-        WatchStore.report(appContext, url, title, subtitle, art, position, duration)
+        if (!httpOk(url) || title.length > 300 || subtitle.length > 300 || (art.isNotEmpty() && !httpOk(art))) return
+        if (position < 0 || duration < 0 || position > 1_000_000 || duration > 1_000_000) return
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val now = System.currentTimeMillis()
+            if (now - lastWatch < 2000) return@post
+            // Only the site that is open may report what's playing (not an ad or another site in a frame).
+            if (web != null && site(web.url) != site(url)) return@post
+            lastWatch = now
+            Net.io.execute { WatchStore.report(appContext, url, title, subtitle, art, position, duration) }
+        }
     }
 }
 

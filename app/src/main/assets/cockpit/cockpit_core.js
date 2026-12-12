@@ -30,7 +30,7 @@
     g: 1, gPeak: 0, lx: 0, ly: 0, trail: [],
     alt: null, press: null, lux: null, mag: null, rot: 0, batt: null,
     odo: null, fuel: null, range: null, trip: 0, driveMin: 0,
-    driving: driveParam, np: null, wx: null,
+    driving: driveParam, np: null, wx: null, units: 'kmh',
     theme: urlTheme || 'ship',
     brand: urlBrand === 'real' ? 'real' : 'inspired',
   };
@@ -102,11 +102,16 @@
   let lastTheme = null;
   const C = {
     update(o) {
+      if (o.units && o.units !== D.units) cacheKey = '';
       Object.assign(D, o);
       if (D.theme !== lastTheme) { lastTheme = D.theme; cacheKey = ''; }
     },
     boot() { S.bootAt = performance.now(); },
     setBrand(b) { D.brand = b === 'real' ? 'real' : 'inspired'; cacheKey = ''; },
+    nextTheme() {
+      const ids = REGISTRY.map(t => t.id), i = ids.indexOf(D.theme);
+      C.setTheme(ids[(i + 1) % ids.length]);
+    },
     setTheme(id) {
       if (!BY_ID[id]) return;
       D.theme = id; lastTheme = id; cacheKey = '';
@@ -115,6 +120,20 @@
     },
   };
   window.C = C;
+
+  // Miles: Layby already sends speed, distances and wind converted; here only the unit words the looks draw
+  // change (KM/H -> MPH, km -> mi), whatever look and wherever it writes them.
+  (function () {
+    const P = CanvasRenderingContext2D.prototype, fill = P.fillText, stroke = P.strokeText, measure = P.measureText;
+    const conv = (t) => {
+      if (D.units !== 'mph' || typeof t !== 'string') return t;
+      return t.replace(/KM\/H/g, 'MPH').replace(/km\/h/g, 'mph').replace(/\bKPH\b/g, 'MPH')
+        .replace(/(\d|\b)( ?)KM\b/g, '$1$2MI').replace(/(\d|\b)( ?)km\b/g, '$1$2mi');
+    };
+    P.fillText = function (t, ...r) { return fill.call(this, conv(t), ...r); };
+    P.strokeText = function (t, ...r) { return stroke.call(this, conv(t), ...r); };
+    P.measureText = function (t) { return measure.call(this, conv(t)); };
+  })();
 
   function fit() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -729,12 +748,13 @@
   // Geometry of the top-right theme chip (so titles can be fitted to stop short of it)
   function chipBox(theme, topY = H * 0.024) {
     const h = H * 0.056;
-    const label = D.driving ? labelFor(theme) : `☰  ${labelFor(theme)}`;
+    const label = D.driving ? `▸  ${labelFor(theme)}` : `☰  ${labelFor(theme)}`;
     const size = h * 0.40;
     const maxTextW = W * 0.34 - h * 1.45;
     const f = fitInfo(ctx, label, size, maxTextW, { font: F.sans, weight: '800' });
     const w = f.w + h * 1.45;
-    return { x: W * 0.978 - w, y: topY, w, h, label: f.s, size: f.px };
+    // Top left: the top right corner is where some cars put Android Auto's own floating Home button.
+    return { x: W * 0.022, y: topY, w, h, label: f.s, size: f.px };
   }
   function drawThemeChip(c, theme, opts = {}) {
     const {
@@ -748,10 +768,13 @@
     circle(c, X + h * 0.44, topY + h * 0.5, h * 0.13, accent);
     txt(c, b.label, X + h * 0.78, topY + h * 0.53, b.size, ink, { align: 'left', base: 'middle', font: F.sans, weight: '800' });
   }
-  // Width available for a title that starts at x (left-aligned) or is centred on x, clear of the chip.
-  function titleMaxW(theme, x, align = 'left', topY) {
-    const b = chipBox(theme, topY), gap = W * 0.02;
-    return align === 'center' ? Math.max(40, (b.x - gap - x) * 2) : Math.max(40, b.x - gap - x);
+  // Width available for a title that ends at x (right-aligned) or is centred on x, clear of the chip (top left)
+  // and of the sensor lights beside it.
+  function titleMaxW(theme, x, align = 'right', topY) {
+    const b = chipBox(theme, topY), gap = W * 0.02, clearX = b.x + b.w + H * 0.2 + gap;
+    if (align === 'center') return Math.max(40, Math.min(x - clearX, W * 0.98 - x) * 2);
+    if (align === 'left') return Math.max(40, W * 0.97 - x);
+    return Math.max(40, x - clearX);
   }
 
   // Clean, zero-overlap telemetry grid (left-aligned key, right-aligned value per column).
@@ -782,6 +805,7 @@
       bg = 'rgba(8,14,18,.86)', border = 'rgba(46,242,255,.45)',
       ink = '#f2fff6', accent = '#1db954', font = F.sans, radius = null
     } = opts;
+    if (D.npOverlay) return true; // Layby's own player sits over the cockpit
     if (!D.np) {
       if (D.driving) {
         txt(c, 'DRIVE VIEW · EYES ON THE ROAD', W / 2, y + h * 0.12, H * 0.024, 'rgba(255,255,255,.45)', { base: 'middle', font: F.mono, maxW: W * 0.7 });
@@ -822,10 +846,12 @@
     drawWxIcon(c, wx.icon, ix + box / 2, headY + headH * 0.5, box, ink);
     const tx = ix + box + Math.max(4, box * 0.2), tw = X + w - padX - tx;
     const tSize = Math.min(headH * 0.62, tw * 0.3);
-    txt(c, `${Math.round(wx.temp)}°C`, tx, headY + headH * 0.36, tSize, ink, { align: 'left', base: 'middle', font, weight: '800', stroke, strokeW, maxW: tw });
-    txt(c, wx.sky || '', tx, headY + headH * 0.86, Math.min(headH * 0.23, tw * 0.1), muted, { align: 'left', base: 'middle', font, weight: '800', maxW: tw });
+    txt(c, `${r0(wx.temp)}°C`, tx, headY + headH * 0.36, tSize, ink, { align: 'left', base: 'middle', font, weight: '800', stroke, strokeW, maxW: tw });
+    // Marked as the area's estimate (not measured by the car); an amber clock when it's old.
+    const skyF = txt(c, 'AREA · ' + (wx.sky || ''), tx, headY + headH * 0.86, Math.min(headH * 0.23, tw * 0.1), muted, { align: 'left', base: 'middle', font, weight: '800', maxW: tw * 0.86 });
+    if (isStale(wx)) staleMark(c, tx + skyF.width + headH * 0.16, headY + headH * 0.86, headH * 0.09);
     // Stats row
-    const cols = [['HUM', `${wx.hum}%`], ['WIND', `${Math.round(wx.wind)} km/h`], ['BARO', `${Math.round(wx.press)} hPa`]];
+    const cols = [['HUM', (wx.hum == null ? '–' : `${wx.hum}%`)], ['WIND', `${r0(wx.wind)} km/h`], ['BARO', `${r0(wx.press)} hPa`]];
     const cw = iw / 3, cellW = cw - Math.max(4, cw * 0.1);
     cols.forEach(([k, v], i) => {
       const cx = ix + i * cw;
@@ -844,13 +870,48 @@
     c.restore();
   }
 
+  /** Weather older than 45 minutes (the area service refreshes every 15). */
+  const isStale = wx => wx && wx.ageMin != null && wx.ageMin > 45;
+  /** The shared "out of date" sign: a small amber clock. */
+  function staleMark(c, x, y, r) {
+    c.save();
+    circle(c, x, y, r, null, '#f2ae66', Math.max(1.5, r * 0.22));
+    line(c, x, y, x, y - r * 0.6, '#f2ae66', Math.max(1.2, r * 0.2));
+    line(c, x, y, x + r * 0.45, y, '#f2ae66', Math.max(1.2, r * 0.2));
+    c.restore();
+  }
+
+  /**
+   * The shared sensor lights (GPS, gyro, barometer), just right of the look's name chip. Solid = working,
+   * half = unreliable, hollow ring = missing. Shape tells them apart, not only colour; nothing blinks.
+   */
+  function drawStatusLights(c) {
+    const st = D.status; if (!st || !chipRect) return;
+    const r = H * 0.011, gap = H * 0.05;
+    const items = [['G', st.gps], ['Y', st.gyro], ['B', st.baro]];
+    let x = chipRect.x + chipRect.w + H * 0.04; // just right of the chip
+    const y = chipRect.y + chipRect.h * 0.5;
+    const on = D.night ? '#15803d' : '#22c55e', weak = D.night ? '#b45309' : '#f59e0b';
+    items.forEach(([k, v]) => {
+      c.save();
+      if (v === 'ok') circle(c, x, y, r, on);
+      else if (v === 'weak') {
+        circle(c, x, y, r, null, weak, Math.max(1.5, r * 0.25));
+        c.beginPath(); c.arc(x, y, r, Math.PI / 2, Math.PI * 1.5); c.closePath(); c.fillStyle = weak; c.fill();
+      } else circle(c, x, y, r, null, 'rgba(255,255,255,.3)', Math.max(1.5, r * 0.2));
+      txt(c, k, x, y + r * 2.4, r * 1.5, 'rgba(255,255,255,.55)', { base: 'middle', font: F.mono, weight: '800' });
+      c.restore();
+      x += gap;
+    });
+  }
+
   // One-line weather: [icon box] "21°C · PARTLY CLOUDY", centred on cx as a group and fitted to maxW.
   function drawWeatherLine(c, cx, cy, maxW, size, col, opts = {}) {
     const wx = D.wx;
     if (!wx) { txt(c, opts.empty || 'WEATHER · --', cx, cy, size, col, Object.assign({ base: 'middle', maxW }, opts)); return; }
     const box = size * 1.5, gap = size * 0.45;
     const o = Object.assign({ weight: '800' }, opts, { align: 'left', base: 'middle' });
-    const f = fitInfo(c, `${Math.round(wx.temp)}°C · ${wx.sky || ''}`, size, maxW - box - gap, o);
+    const f = fitInfo(c, `${r0(wx.temp)}°C · ${wx.sky || ''}`, size, maxW - box - gap, o);
     const x0 = cx - (box + gap + f.w) / 2;
     drawWxIcon(c, wx.icon, x0 + box / 2, cy, box, col);
     txt(c, f.s, x0 + box + gap, cy + size * 0.04, f.px, col, o);
@@ -862,6 +923,7 @@
     ['futuristic', 'FUTURISTIC'],
     ['cars', 'CLASSICS & SUPERCARS'],
     ['cartoon', 'CARTOON & POP'],
+    ['f1', 'FORMULA ONE'],
   ];
   // Tidy sectioned grid: one heading per category, equal-size cards, every name on one or two
   // full lines (same font size on every card), current look highlighted. All text is measured.
@@ -1003,8 +1065,11 @@
     const frac = clamp((v - low) / Math.max(1, high - low), 0, 1);
     const baseRpm = v < 2 ? 850 : (2100 + frac * 5900);
     const accelKick = clamp((D.ly || 0) * 1400, -500, 1200);
+    // Revs aren't measured (Android Auto doesn't share them): the rev dial follows the speed and the push of
+    // acceleration, for the feel of it. The gear is likewise worked out from the speed (N when standing still); the RPM
+    // number stays hidden outside the demo.
     const goalRpm = sweep > 0.01 ? 850 + sweep * 7800 : clamp(baseRpm + accelKick, 800, 8800);
-    S.gear = v < 1.5 && !demoMode ? 0 : gear;
+    S.gear = (demoMode || v >= 2) ? gear : 0;
     S.rpm = lerp(S.rpm, goalRpm, k);
     S.boost = lerp(S.boost, clamp((S.rpm - 2200) / 5500, 0, 1), k);
   }
@@ -1041,6 +1106,10 @@
     const px = D.driving ? 0 : clamp(-S.lx * W * 0.008, -W * 0.012, W * 0.012);
     const py = D.driving ? 0 : clamp(S.ly * H * 0.006, -H * 0.01, H * 0.01);
     th.draw(ctx, W, H, D, S, CK, { boot, eggK, px, py });
+    drawStatusLights(ctx);
+    // Night: looks with their own night colours (th.night) draw them; older looks get a softer, dimmer picture.
+    const filt = D.night && !th.night ? 'brightness(.72) saturate(.8)' : 'none';
+    if (cv.style.filter !== filt) cv.style.filter = filt;
 
     // 3. Cached glass sheen / vignette overlay
     ctx.drawImage(fgCanvas, 0, 0);
@@ -1074,8 +1143,18 @@
   // ---------------- Touch / Click Handling ----------------
   const taps = [];
   cv.addEventListener('click', e => {
-    if (D.driving) return;
     const x = e.clientX * DPR, y = e.clientY * DPR;
+    const onChip = chipRect && x >= chipRect.x - 14 && x <= chipRect.x + chipRect.w + 14 && y >= chipRect.y - 14 && y <= chipRect.y + chipRect.h + 14;
+    // While driving: no picker (too much to read), but one tap on the chip moves to the next look,
+    // so you can try them on the road and keep the one that works best.
+    if (D.driving) {
+      S.pickerOpen = false;
+      if (onChip) {
+        const ids = REGISTRY.map(t => t.id), i = ids.indexOf(D.theme);
+        C.setTheme(ids[(i + 1) % ids.length]);
+      }
+      return;
+    }
     if (S.pickerOpen) {
       for (const h of pickerHits) {
         if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
@@ -1088,7 +1167,7 @@
       S.pickerOpen = false;
       return;
     }
-    if (chipRect && x >= chipRect.x - 14 && x <= chipRect.x + chipRect.w + 14 && y >= chipRect.y - 14 && y <= chipRect.y + chipRect.h + 14) {
+    if (onChip) {
       S.pickerOpen = true;
       return;
     }
@@ -1100,10 +1179,18 @@
     }
   });
 
+  /** A rounded number, or a dash when the value is missing (never a made-up 0). */
+  const r0 = v => (v == null || !isFinite(v)) ? '–' : Math.round(v);
+  /** Gear and revs as text: invented values only in the demo, a dash in live mode (they aren't measured). */
+  const gearTxt = () => S.gear ? String(S.gear) : 'N';
+  const rpmTxt = () => demoMode ? `RPM ${S.rpm | 0}` : 'RPM –';
   const CK = {
+    gearTxt, rpmTxt, r0, isStale, staleMark,
     register, REGISTRY, BY_ID, F, rnd, clamp, lerp, deg, compass, aqiBand,
     lin, rad, circle, line, rrect, hexPath, chamfRect, txt,
     textW, ellipsize, fitInfo, fitText, twoLines, drawWxIcon, drawWeatherLine, chipBox, titleMaxW,
+    /** A team or brand logo picture for a look: none in Layby (it shows no real brands). */
+    logoImage() { return null; },
     fillCarbon, fillLeather, fillWalnut, fillBrushedMetal, fillEngineTurned, drawStitching,
     drawBezel, drawGlassGlare, drawNeedle,
     draw7Seg, drawOdoDrums, drawDmd, drawHorizon, drawGMeter, drawShiftLights, drawAnalogClock,

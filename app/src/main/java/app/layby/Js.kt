@@ -125,7 +125,7 @@ object Js {
     /** Netflix: when its "session expired" page (error M7111-…) shows, the app explains it once. */
     const val NETFLIX_NOTE = """
 (function(){ if(window.__lbNF||!window.CarHubBridge) return; window.__lbNF=1; var said=false;
- var n=0, t=setInterval(function(){ if(said||++n>200){ clearInterval(t); return; } var b=document.body; if(b && /M7111-\d/.test(b.textContent||'')){ said=true; clearInterval(t); try{ CarHubBridge.netflixRefused(); }catch(e){} } },3000);
+ var n=0, t=setInterval(function(){ if(said||++n>200){ clearInterval(t); return; } var b=document.body, m=b && /M7111-\d+|M770\d-\d+|\bE100\b/.exec(b.textContent||''); if(m){ said=true; clearInterval(t); try{ CarHubBridge.netflixRefused(m[0]); }catch(e){} } },3000);
 })()"""
 
     const val PAUSE_ALL = """
@@ -247,6 +247,26 @@ object Js {
   return !v.paused && r.width>200 && x>=r.left && x<=r.right && y>=r.top && y<=r.bottom; }); })(%.4f,%.4f)""", fx, fy)
 
     /** True while a video or sound on the page is playing (for the car's media buttons). */
+    /**
+     * What the page is playing, for the car's displays: from the page's own "media session" (what sites give
+     * Android's lock screen: title, artist, artwork), else its share picture and title. JSON, or null.
+     */
+    const val NOW_INFO = """
+(function(){ try{
+ var v=Array.prototype.slice.call(document.querySelectorAll('video,audio')).filter(function(x){return x.readyState>0;})
+   .sort(function(a,b){return (b.duration||0)-(a.duration||0);})[0];
+ if(!v) return null;
+ var m=(navigator.mediaSession&&navigator.mediaSession.metadata)||null;
+ var art=null; if(m&&m.artwork&&m.artwork.length){ var best=m.artwork[m.artwork.length-1]; art=best&&best.src; }
+ function meta(n){ var e=document.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]'); return e?e.content:null; }
+ if(!art) art=meta('og:image')||meta('twitter:image');
+ if(art){ try{ art=new URL(art,location.href).href; }catch(e){ art=null; } }
+ var t=(m&&m.title)||meta('og:title')||document.title||'';
+ var a=(m&&(m.artist||m.album))||'';
+ var d=isFinite(v.duration)?v.duration:0;
+ return JSON.stringify({p:!v.paused&&!v.ended&&v.readyState>2,t:t.slice(0,200),a:a.slice(0,200),img:art&&art.length<2048?art:null,c:v.currentTime||0,d:d});
+}catch(e){ return null; } })()"""
+
     const val IS_PLAYING = """
 (function(){ return Array.prototype.slice.call(document.querySelectorAll('video,audio')).some(function(x){ return !x.paused && !x.ended && x.readyState>2; }); })()"""
 

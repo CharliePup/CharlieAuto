@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -24,7 +25,10 @@ class HelpActivity : AppCompatActivity() {
     private lateinit var page: android.widget.LinearLayout
 
     private val saveBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) toast(if (Backup.export(this, uri)) tr("Settings saved") else tr("Couldn't save the backup"))
+        if (uri != null) {
+            toast(tr("Saving the backup…"))
+            Backup.exportAll(this, uri) { ok -> toast(if (ok) tr("Backup saved") else tr("Couldn't save the backup")) }
+        }
     }
     private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) confirmRestore(uri)
@@ -32,7 +36,7 @@ class HelpActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = tr("Help & settings")
+        title = if (advanced) tr("Advanced settings and help") else tr("Help & settings")
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = PhoneUi(this)
         page = ui.page()
@@ -57,30 +61,24 @@ class HelpActivity : AppCompatActivity() {
 
     override fun onSupportNavigateUp(): Boolean { finish(); return true }
 
+    /** The second page: technical settings, the setup check, questions and answers, diagnostics and backup. */
+    private val advanced by lazy { intent.getBooleanExtra("advanced", false) }
+
+    /** Whether the phone is connected to Android Auto now (null = not known yet). */
+    private var carConnected: Boolean? = null
+    private var watchingCar = false
+
     private fun render() {
+        if (!watchingCar) { watchingCar = true; SetupCheck.watchCar(this, this) { c -> if (c != carConnected) { carConnected = c; window.decorView.post { render() } } } }
         page.removeAllViews()
         val u = ui
 
-        // ---- Settings ----
-        page.addView(u.section(tr("Settings")))
+        if (advanced) {
+        // ---- Technical settings ----
+        page.addView(u.section(tr("Technical settings")))
         val st = u.card()
-        u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Premium.unlocked(this)) PhoneUi.GREEN else 0xFF5A1050.toInt()), tr("Layby Premium"),
-            if (Premium.unlocked(this)) tr("On · thank you!") else tr("Games, Spaceship mode, lyrics and music videos, for a contribution of any amount"),
-            { startActivity(Intent(this, PremiumActivity::class.java)) }, u.chevron()))
-        val langName = L10n.LANGUAGES[L10n.chosen(this)].takeUnless { it.isNullOrEmpty() } ?: tr("Phone's language")
-        u.addRow(st, u.row(u.icon(res = R.drawable.ms_web, bg = 0xFF3949AB.toInt()), tr("Language"), tr("%1\$s · English, Italiano, Français, Español, Deutsch, Polski, Türkçe, العربية", langName),
-            { chooseLanguage() }, u.chevron()))
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_shield, bg = if (Vpn.active != null) PhoneUi.GREEN else 0xFF2A3F5F.toInt()), tr("VPN for Layby · beta"),
             Vpn.summary(this), { startActivity(Intent(this, VpnActivity::class.java)) }, u.chevron()))
-        val lyricsOn = NowPlaying.hasAccess(this)
-        u.addRow(st, u.row(u.icon(res = R.drawable.ms_lyrics, bg = 0xFF1DB954.toInt()), tr("Spotify on the car"),
-            if (lyricsOn && Premium.spotifyExtrasIncluded(this)) tr("On · player, lyrics and music videos")
-            else if (lyricsOn) tr("On · player on the car. Lyrics and music videos come with Layby Premium")
-            else tr("Tap to allow “notification access”, so Layby can follow what Spotify plays"),
-            { if (!NowPlaying.openAccessSettings(this)) toast(tr("Open Settings › Notifications › Notification access")) },
-            u.pill(if (lyricsOn) tr("On") else tr("Off"), if (lyricsOn) PhoneUi.GREEN else PhoneUi.MUTED, filled = lyricsOn) {
-                if (!NowPlaying.openAccessSettings(this)) toast(tr("Open Settings › Notifications › Notification access"))
-            }))
         val delay = Prefs.sp(this).getInt("audio_delay_ms", 0)
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_lyrics, bg = 0xFF00897B.toInt()), tr("Sound and picture in sync"),
             if (delay > 0) tr("Sound held back by %1\$s ms on websites", delay) else tr("Off · if the sound on the car comes before the picture, set a delay"),
@@ -109,15 +107,18 @@ class HelpActivity : AppCompatActivity() {
         page.addView(st)
 
         // ---- Setting up ----
-        page.addView(u.section(tr("Set up Layby for Android Auto")))
-        val inst = Diagnostics.installer(this)
-        val okInstall = Diagnostics.installerLooksOk(inst)
+        page.addView(u.section(tr("Setup check")))
+        // Setup check: one row per thing Layby can see, green / red / grey, with a button to fix the red ones.
         val check = u.card()
-        u.addRow(check, u.row(u.icon(res = R.drawable.ms_shield, bg = if (okInstall) PhoneUi.GREEN else PhoneUi.RED),
-            if (okInstall) tr("Installed the right way") else tr("Android Auto may hide Layby"),
-            if (okInstall) tr("Installed by %1\$s. Android Auto should list Layby.", Diagnostics.installerName(inst))
-            else tr("Installed by %1\$s. Android Auto only lists apps that look like they came from Google Play: reinstall with one of the apps in step 1.", Diagnostics.installerName(inst))))
+        SetupCheck.items(this, carConnected).forEach { it ->
+            val color = when (it.ok) { true -> PhoneUi.GREEN; false -> PhoneUi.RED; null -> PhoneUi.MUTED }
+            val fix = it.fix
+            val right = if (it.fixLabel != null && fix != null) arrayOf<View>(u.pill(it.fixLabel, if (it.ok == false) PhoneUi.RED else PhoneUi.BLUE) { fix(this) }) else emptyArray()
+            u.addRow(check, u.row(u.icon(res = R.drawable.ms_shield, bg = color), it.title, it.detail, null, *right))
+        }
         page.addView(check)
+        // ---- FAQ ----
+        page.addView(u.section(tr("Questions and answers")))
         val steps = u.card()
         listOf(
             "1. Install with the right app" to "Use AA Enabler, UnknownAuto or KingInstaller to install the Layby APK. Installing it by tapping the file isn't enough: Android Auto hides it.",
@@ -126,42 +127,110 @@ class HelpActivity : AppCompatActivity() {
             "\"Android could not parse this APK\"" to "The file was incomplete or the wrong one. Download it again, wait until it's finished (about 8 MB), and pick it from Downloads.",
             "Sound but no picture?" to "Layby draws with Android Auto's own screen, so it works on Android 15 and 16. If the screen stays black, open Layby on the phone once, then reconnect the car.",
             "Picture hidden while driving" to "That's on purpose: the picture only shows when the car is parked. Sound and the steering-wheel buttons keep working.",
+            "The notification access switch is grey" to "Android protects that setting for apps installed from outside a store (\"Controlled by restricted setting\"). Open Settings › Apps › Layby › ⋮ › Allow restricted settings, then turn notification access on.",
+            "A panel covers part of the car screen" to "On wide screens Android Auto can show a side panel (music, widgets) next to Layby: Layby moves beside it. Some cars show Android Auto in a window instead of the whole screen: that's the car's choice.",
+            "A Live TV channel doesn't play" to "Playlists change often. If a source stops working, the next one takes over by itself; check your playlists in Sources & folders. Some channels only work in their own country.",
+            "A streaming service doesn't play" to "Some services limit playback inside apps like Layby. In Your services, tap the service › Reset sign-in, then sign in again.",
+            "How do I get Layby Premium?" to "Support Layby with any amount on Ko-fi and write your e-mail in the message: the code arrives there. Then open Layby Premium › Enter your code.",
         ).forEach { (t, d) -> u.addRow(steps, u.row(null, tr(t), tr(d))) }
         page.addView(steps)
 
-        // ---- Problems ----
-        page.addView(u.section(tr("Something not working?")))
-        val rep = u.card()
-        u.addRow(rep, u.row(u.icon(res = R.drawable.ms_web, bg = PhoneUi.BLUE), tr("Report a problem"),
+        // ---- Diagnostics ----
+        page.addView(u.section(tr("Diagnostics")))
+        val diag = u.card()
+        u.addRow(diag, u.row(u.icon(res = R.drawable.ms_web, bg = PhoneUi.BLUE), tr("Report a problem"),
             tr("Opens a GitHub issue with your Layby version, phone, Android and browser details filled in. Add what happened and a screenshot."),
             { openLink(Diagnostics.reportUrl(this)) }, u.chevron()))
-        page.addView(rep)
+        u.addRow(diag, u.row(u.icon(res = R.drawable.ms_list, bg = 0xFF455A64.toInt()), tr("Performance report"),
+            tr("If Layby gets slow or freezes on the car: memory, slow frames and screen changes from the last drive. Nothing is sent unless you share it."),
+            { showPerfReport() }, u.chevron()))
+        page.addView(diag)
 
-        // ---- Updates ----
-        page.addView(u.section(tr("Updates")))
-        val up = u.card()
+        // ---- Backup ----
+        page.addView(u.section(tr("Backup")))
+        val bk = u.card()
+        u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Back up everything"),
+            tr("Settings, services, tiles, teams, TV sources, retro games and their saves, game progress and records, in one file. Sign-ins aren't included."),
+            { saveBackup.launch("Layby-backup.zip") }, u.chevron()))
+        u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Restore a backup"), tr("From a backup file. Layby restarts afterwards."),
+            { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }, u.chevron()))
+        page.addView(bk)
+            return
+        }
+
+
+        // ---- Premium ----
+        val pr = u.card()
+        u.addRow(pr, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Premium.unlocked(this)) PhoneUi.GREEN else 0xFF5A1050.toInt()), tr("Layby Premium"),
+            if (Premium.unlocked(this)) tr("On · thank you!") else tr("Games, Spaceship mode, lyrics and music videos, for a contribution of any amount"),
+            { startActivity(Intent(this, PremiumActivity::class.java)) }, u.chevron()))
+        page.addView(pr)
+
+        // ---- On the car ----
+        page.addView(u.section(tr("On the car")))
+        val st = u.card()
+        val lyricsOn = NowPlaying.hasAccess(this)
+        u.addRow(st, u.row(u.icon(res = R.drawable.ms_lyrics, bg = 0xFF1DB954.toInt()), tr("Music on the car"),
+            if (lyricsOn && Premium.spotifyExtrasIncluded(this)) tr("On · Spotify player, lyrics for Spotify, YouTube Music, Amazon Music…, music videos")
+            else if (lyricsOn) tr("On · Spotify player on the car. Lyrics and music videos come with Layby Premium")
+            else tr("Tap to allow “notification access”, so Layby can follow what Spotify, YouTube Music or Amazon Music plays"),
+            { if (!NowPlaying.openAccessSettings(this)) toast(tr("Open Settings › Notifications › Notification access")) },
+            u.pill(if (lyricsOn) tr("On") else tr("Off"), if (lyricsOn) PhoneUi.GREEN else PhoneUi.MUTED, filled = lyricsOn) {
+                if (!NowPlaying.openAccessSettings(this)) toast(tr("Open Settings › Notifications › Notification access"))
+            }))
+        val nm = Night.mode(this)
+        u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF1A237E.toInt()), tr("Night mode on the car"),
+            when (nm) { Night.NIGHT -> tr("Always night colours"); Night.DAY -> tr("Always day colours")
+                else -> tr("Automatic · darker colours after sunset where you are") },
+            { Night.setMode(this, (nm + 1) % 3); render() },
+            u.pill(when (nm) { Night.NIGHT -> tr("Night"); Night.DAY -> tr("Day"); else -> tr("Auto") }, PhoneUi.BLUE, filled = true) { Night.setMode(this, (nm + 1) % 3); render() }))
+        val miles = Prefs.miles(this)
+        u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF283593.toInt()), tr("Speed and distances"),
+            tr("In Spaceship mode. Tap to switch."), { Prefs.setMiles(this, !miles); render() },
+            u.pill(if (miles) "mph" else "km/h", PhoneUi.BLUE, filled = true) { Prefs.setMiles(this, !miles); render() }))
+        // The screen behind the steering wheel: on cars that offer it to apps.
+        val claim = Prefs.sp(this).getBoolean("cluster_claim", false)
+        u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Cluster.active) PhoneUi.GREEN else 0xFF37474F.toInt()), tr("Screen behind the steering wheel"),
+            (if (Cluster.active) tr("Shown on the car now.") + " " else "") +
+            tr("What plays and the next turn from Google Maps or Waze, on cars that offer it. If nothing appears, turn on \"Ask the car\": the car then treats the app as the navigation app, which can stop a Google Maps route."),
+            null,
+            u.pill(if (claim) tr("Ask the car: on") else tr("Ask the car: off"), if (claim) PhoneUi.GREEN else PhoneUi.MUTED, filled = claim) {
+                Prefs.sp(this).edit().putBoolean("cluster_claim", !claim).apply(); render()
+            }))
+        page.addView(st)
+
+        // ---- General ----
+        page.addView(u.section(tr("General")))
+        val gen = u.card()
+        val langName = L10n.LANGUAGES[L10n.chosen(this)].takeUnless { it.isNullOrEmpty() } ?: tr("Phone's language")
+        u.addRow(gen, u.row(u.icon(res = R.drawable.ms_web, bg = 0xFF3949AB.toInt()), tr("Language"), tr("%1\$s · English, Italiano, Français, Español, Deutsch, Polski, Türkçe, العربية, 简体中文", langName),
+            { chooseLanguage() }, u.chevron()))
         val beta = Updates.beta(this)
-        u.addRow(up, u.row(u.icon(res = R.drawable.ms_update, bg = 0xFF8E44AD.toInt()), tr("Beta versions"),
-            if (beta) tr("On · you get test versions first. They can have bugs: report them with the button above.")
+        u.addRow(gen, u.row(u.icon(res = R.drawable.ms_update, bg = 0xFF8E44AD.toInt()), tr("Beta versions"),
+            if (beta) tr("On · you get test versions first. They can have bugs: report them with “Report a problem”.")
             else tr("Off · you only get finished versions"), null,
             u.pill(if (beta) tr("On") else tr("Off"), if (beta) PhoneUi.GREEN else PhoneUi.MUTED, filled = beta) {
                 Updates.setBeta(this, !beta)
                 Updates.check(this, force = true) { toast(tr("Layby %1\$s is available", it.version)) }
                 render()
             }))
-        u.addRow(up, u.row(u.icon(res = R.drawable.ms_order), tr("All versions"), tr("Release notes and downloads on GitHub"),
+        u.addRow(gen, u.row(u.icon(res = R.drawable.ms_order), tr("All versions"), tr("Release notes and downloads on GitHub"),
             { openLink(Updates.ALL_PAGE) }, u.chevron()))
-        page.addView(up)
+        page.addView(gen)
 
-        // ---- Backup ----
-        page.addView(u.section(tr("Backup")))
-        val bk = u.card()
-        u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Back up my settings"),
-            tr("Services, tiles, teams, TV sources and the rest, in one file. Sign-ins aren't included."),
-            { saveBackup.launch("Layby-settings.zip") }, u.chevron()))
-        u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Restore settings"), tr("From a backup file. Layby restarts afterwards."),
-            { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }, u.chevron()))
-        page.addView(bk)
+        // ---- Help ----
+        page.addView(u.section(tr("Help and advanced settings")))
+        val help = u.card()
+        val red = SetupCheck.items(this, carConnected).count { it.ok == false }
+        u.addRow(help, u.row(u.icon(res = R.drawable.ms_list, bg = if (red > 0) PhoneUi.RED else 0xFF455A64.toInt()), tr("Advanced settings and help"),
+            if (red > 0) tr("%1\$s things to fix in the setup check · VPN, sound sync, ad blocking, questions and answers, backup", red.toString())
+            else tr("Setup check, VPN, sound sync, ad blocking, simple controls, questions and answers, backup"),
+            { startActivity(Intent(this, HelpActivity::class.java).putExtra("advanced", true)) }, u.chevron()))
+        u.addRow(help, u.row(u.icon(res = R.drawable.ms_web, bg = PhoneUi.BLUE), tr("Report a problem"),
+            tr("Opens a GitHub issue with your Layby version, phone, Android and browser details filled in. Add what happened and a screenshot."),
+            { openLink(Diagnostics.reportUrl(this)) }, u.chevron()))
+        page.addView(help)
+
         // ---- About ----
         page.addView(u.section(tr("About")))
         val about = u.card()
@@ -180,17 +249,81 @@ class HelpActivity : AppCompatActivity() {
         u.addRow(about, u.row(u.icon(res = R.drawable.ms_web), tr("Privacy details"), tr("Exactly what is and isn't collected"),
             { openLink("https://github.com/macchinina/layby/blob/main/docs/PRIVACY.md") }, u.chevron()))
         page.addView(about)
-        page.addView(u.note(tr("Layby %1\$s · Android %2\$s · %3\$s %4\$s", Updates.current(this), Build.VERSION.RELEASE, Build.MANUFACTURER, Build.MODEL)))
+        page.addView(u.note(tr("Layby %1\$s · Android %2\$s · %3\$s %4\$s", Updates.current(this), Build.VERSION.RELEASE, Build.MANUFACTURER, Build.MODEL)).apply {
+            // Hidden developer menu: tap the version 5 times
+            setOnClickListener {
+                val now = android.os.SystemClock.elapsedRealtime()
+                devTaps = if (now - devTapAt < 1500) devTaps + 1 else 1; devTapAt = now
+                if (devTaps >= 5) { devTaps = 0; developerMenu() }
+            }
+        })
+    }
+
+    private var devTaps = 0
+    private var devTapAt = 0L
+
+    /** Hidden developer menu (5 taps on the version). Testing aids only: nothing here can show video while moving. */
+    private fun developerMenu() {
+        val pretend = CarController.pretendDriving
+        val items = arrayOf(
+            "Pretend to be driving: " + if (pretend) "on" else "off",
+            "Car state now",
+            "Last crash",
+            "Setup check summary",
+        )
+        AlertDialog.Builder(this).setTitle("Developer menu")
+            .setItems(items) { _, i ->
+                when (i) {
+                    0 -> { CarController.pretendDriving = !pretend
+                        toast(if (!pretend) "The car screen now behaves as if moving, until you turn this off or Layby restarts" else "Back to the real speed") }
+                    1 -> showText("Car state now", CarController.debugState())
+                    2 -> showText("Last crash", CrashLog.last(this) ?: "No crash recorded")
+                    3 -> showText("Setup check summary", SetupCheck.summary(this))
+                }
+            }
+            .setNegativeButton("Close", null).show()
+    }
+
+    private fun showText(title: String, text: String) {
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val body = android.widget.ScrollView(this).apply {
+            addView(android.widget.TextView(this@HelpActivity).apply { this.text = text; textSize = 13f; setTextIsSelectable(true); setPadding(pad, pad / 2, pad, 0) })
+        }
+        AlertDialog.Builder(this).setTitle(title).setView(body)
+            .setNeutralButton(tr("Copy")) { _, _ ->
+                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Layby", text))
+                toast(tr("Copied"))
+            }
+            .setPositiveButton(tr("Close")) { _, _ -> developerMenu() }.show()
+    }
+
+    /** The performance report, to copy or share (for example into a GitHub issue). It stays on the phone otherwise. */
+    private fun showPerfReport() {
+        val text = Perf.report(this)
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val body = android.widget.ScrollView(this).apply {
+            addView(android.widget.TextView(this@HelpActivity).apply { this.text = text; textSize = 13f; setTextIsSelectable(true); setPadding(pad, pad / 2, pad, 0) })
+        }
+        AlertDialog.Builder(this).setTitle(tr("Performance report")).setView(body)
+            .setPositiveButton(tr("Share")) { _, _ ->
+                try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), tr("Performance report"))) } catch (_: Exception) {}
+            }
+            .setNeutralButton(tr("Copy")) { _, _ ->
+                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Layby", text))
+                toast(tr("Copied"))
+            }
+            .setNegativeButton(tr("Close"), null).show()
     }
 
     private fun confirmRestore(uri: Uri) {
         AlertDialog.Builder(this).setTitle(tr("Restore these settings?"))
-            .setMessage(tr("Your current settings are replaced by the ones in the file. Sign-ins stay as they are."))
+            .setMessage(tr("Your current settings are replaced by the ones in the file, and its games and saves are added. Sign-ins stay as they are."))
             .setPositiveButton(tr("Restore")) { _, _ ->
-                if (Backup.import(this, uri)) {
-                    toast(tr("Restored. Layby is restarting…"))
-                    Backup.restart(this)
-                } else toast(tr("That file isn't a Layby backup"))
+                toast(tr("Restoring…"))
+                Backup.importAll(this, uri) { ok ->
+                    if (ok) { toast(tr("Restored. Layby is restarting…")); page.postDelayed({ Backup.restart(this) }, 600) }
+                    else toast(tr("That file isn't a Layby backup"))
+                }
             }
             .setNegativeButton(tr("Cancel"), null).show()
     }
@@ -252,6 +385,7 @@ object Diagnostics {
         appendLine("- Android Auto: ${versionOf(c, "com.google.android.projection.gearhead")}")
         appendLine("- Browser engine (WebView): ${webViewVersion()}")
         appendLine("- Installed by: ${installerName(installer(c))}")
+        appendLine("- Setup check: ${SetupCheck.summary(c)}")
         appendLine("- Services: ${Sites.load(c).joinToString { it.name + if (it.desktop) " (computer)" else " (phone)" }.ifBlank { "none" }}")
         CrashLog.last(c)?.let { appendLine("- Last crash: ${it.lines().firstOrNull()?.take(200)}") }
     }
@@ -277,10 +411,78 @@ object Backup {
     private fun keep(name: String) = name.endsWith(".xml") && name != "updates.xml" && name != "vpn.xml" && name != "stats.xml" &&
         !name.startsWith("WebView") && !name.startsWith("com.google") && !name.startsWith("androidx")
 
-    fun export(c: Context, uri: Uri): Boolean = try {
+    // ---- Games: retro game files and saves (in Layby's files), and the other games' progress and records,
+    // which they keep in their pages' browser storage (one store per address: the games' files, the retro console).
+    private val STORES = mapOf("games" to "file:///android_asset/games/", "retro" to "${RetroClient.ORIGIN}/assets/games/retro/")
+    private val FILE_DIRS = listOf("roms", "rom-states")
+
+    /** Reads one store's browser storage with an invisible page at its address; null if it couldn't. */
+    private fun readStore(a: android.app.Activity, base: String, done: (String?) -> Unit) = withPage(a, base,
+        "(function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k);}return JSON.stringify(o);})()") { r ->
+        done(r?.let { try { org.json.JSONArray("[$it]").optString(0, null) } catch (_: Exception) { null } }?.takeIf { it != "null" && it.startsWith("{") })
+    }
+
+    private fun writeStore(a: android.app.Activity, base: String, json: String, done: () -> Unit) = withPage(a, base,
+        "(function(o){for(var k in o){try{localStorage.setItem(k,o[k]);}catch(e){}}return 1;})(" + json + ")") { done() }
+
+    private fun withPage(a: android.app.Activity, base: String, js: String, done: (String?) -> Unit) {
+        val w = android.webkit.WebView(a)
+        var finished = false
+        fun end(r: String?) { if (finished) return; finished = true; done(r); try { w.destroy() } catch (_: Exception) {} }
+        w.settings.javaScriptEnabled = true
+        w.settings.domStorageEnabled = true
+        @Suppress("DEPRECATION") run { w.settings.allowFileAccess = true; w.settings.allowFileAccessFromFileURLs = true }
+        w.webViewClient = object : SafeWebClient({ end(null) }) {
+            override fun onPageFinished(v: android.webkit.WebView, url: String?) { v.evaluateJavascript(js) { end(it) } }
+        }
+        w.postDelayed({ end(null) }, 8000)
+        w.loadDataWithBaseURL(base, "<html><body></body></html>", "text/html", "utf-8", null)
+    }
+
+    /** Settings, games and saves, in the background (game files can be large); [done] runs on the main thread. */
+    fun exportAll(a: android.app.Activity, uri: Uri, done: (Boolean) -> Unit) {
+        val stores = HashMap<String, String>()
+        val keys = STORES.keys.toList()
+        fun next(i: Int) {
+            if (i == keys.size) {
+                Thread {
+                    val ok = export(a, uri, stores)
+                    a.runOnUiThread { done(ok) }
+                }.start(); return
+            }
+            readStore(a, STORES.getValue(keys[i])) { r -> if (r != null) stores[keys[i]] = r; next(i + 1) }
+        }
+        next(0)
+    }
+
+    fun importAll(a: android.app.Activity, uri: Uri, done: (Boolean) -> Unit) {
+        Thread {
+            val stores = HashMap<String, String>()
+            val ok = import(a, uri, stores)
+            a.runOnUiThread {
+                if (!ok) { done(false); return@runOnUiThread }
+                val keys = stores.keys.filter { it in STORES }
+                fun next(i: Int) {
+                    if (i == keys.size) { done(true); return }
+                    writeStore(a, STORES.getValue(keys[i]), stores.getValue(keys[i])) { next(i + 1) }
+                }
+                next(0)
+            }
+        }.start()
+    }
+
+    private fun safeName(n: String) = n.isNotEmpty() && '/' !in n && '\\' !in n && !n.startsWith(".")
+
+    fun export(c: Context, uri: Uri, stores: Map<String, String> = emptyMap()): Boolean = try {
         c.contentResolver.openOutputStream(uri)!!.use { out ->
             ZipOutputStream(out).use { zip ->
                 zip.putNextEntry(ZipEntry("layby-backup.txt")); zip.write("Layby ${Updates.current(c)}".toByteArray()); zip.closeEntry()
+                FILE_DIRS.forEach { d ->
+                    File(c.filesDir, d).listFiles()?.filter { it.isFile }?.forEach { f ->
+                        zip.putNextEntry(ZipEntry("$d/${f.name}")); f.inputStream().use { it.copyTo(zip) }; zip.closeEntry()
+                    }
+                }
+                stores.forEach { (k, v) -> zip.putNextEntry(ZipEntry("storage/$k.json")); zip.write(v.toByteArray(Charsets.UTF_8)); zip.closeEntry() }
                 dir(c).listFiles { f -> keep(f.name) }?.forEach { f ->
                     zip.putNextEntry(ZipEntry("prefs/" + f.name))
                     // My media sign-ins (tokens, Kodi's password) stay on the phone, like the VPN logins.
@@ -292,21 +494,80 @@ object Backup {
         true
     } catch (e: Exception) { false }
 
-    fun import(c: Context, uri: Uri): Boolean = try {
+    // Limits for a restore: a damaged or hostile zip must not fill the phone or run out of memory.
+    private const val MAX_ENTRIES = 3000
+    private const val MAX_SETTING_BYTES = 2L * 1024 * 1024         // one settings or game-progress file
+    private const val MAX_GAME_BYTES = 64L * 1024 * 1024           // one retro game or save (the import limit)
+    private const val MAX_TOTAL_BYTES = 2L * 1024 * 1024 * 1024    // everything together
+
+    private class TooBig : Exception()
+
+    /** Copies at most [max] bytes of the current zip entry; more = the restore stops. */
+    private fun readLimited(zip: ZipInputStream, max: Long, total: LongArray, out: java.io.OutputStream) {
+        val buf = ByteArray(64 * 1024)
+        var n = 0L
+        while (true) {
+            val r = zip.read(buf); if (r < 0) break
+            n += r; total[0] += r
+            if (n > max || total[0] > MAX_TOTAL_BYTES) throw TooBig()
+            out.write(buf, 0, r)
+        }
+    }
+
+    /**
+     * Restores in two steps: everything is first unpacked into a private temporary folder, with size limits, and
+     * checked (it must be a Layby backup); only then are games and saves moved into place and settings written.
+     * Anything wrong, and nothing on the phone has changed.
+     */
+    fun import(c: Context, uri: Uri, stores: MutableMap<String, String> = HashMap()): Boolean {
+        val tmp = File(c.cacheDir, "restore-${System.currentTimeMillis()}").apply { mkdirs() }
+        return try { importStaged(c, uri, stores, tmp) } catch (e: Exception) { false } finally { tmp.deleteRecursively() }
+    }
+
+    private fun importStaged(c: Context, uri: Uri, stores: MutableMap<String, String>, tmp: File): Boolean {
         val files = HashMap<String, ByteArray>()
+        val staged = ArrayList<Pair<File, File>>()   // temporary file -> its final place
         var marked = false
+        val total = LongArray(1)
+        var entries = 0
         c.contentResolver.openInputStream(uri)!!.use { inp ->
             ZipInputStream(inp).use { zip ->
                 while (true) {
                     val e = zip.nextEntry ?: break
-                    if (e.name == "layby-backup.txt") marked = true
+                    if (++entries > MAX_ENTRIES) return false
+                    if (e.isDirectory) continue
+                    if (e.name == "layby-backup.txt") { marked = true; continue }
+                    val d = e.name.substringBefore('/'); val n = e.name.substringAfter('/', "")
+                    // Retro games and their saves: unpacked to the temporary folder first (they can be large).
+                    if (d in FILE_DIRS && safeName(n) && n.length <= 160) {
+                        val t = File(tmp, "$d-${staged.size}")
+                        t.outputStream().use { readLimited(zip, MAX_GAME_BYTES, total, it) }
+                        staged += t to File(File(c.filesDir, d), n)
+                        continue
+                    }
+                    if (d == "storage" && n.endsWith(".json") && safeName(n) && n.removeSuffix(".json") in STORES) {
+                        val b = java.io.ByteArrayOutputStream(); readLimited(zip, MAX_SETTING_BYTES, total, b)
+                        val txt = b.toString("UTF-8")
+                        if (txt.trimStart().startsWith("{")) stores[n.removeSuffix(".json")] = txt
+                        continue
+                    }
                     val name = e.name.removePrefix("prefs/")
                     // Only plain setting files: no folders, no "../" tricks.
-                    if (e.name.startsWith("prefs/") && keep(name) && '/' !in name && !name.startsWith(".")) files[name] = zip.readBytes()
+                    if (e.name.startsWith("prefs/") && keep(name) && '/' !in name && !name.startsWith(".")) {
+                        val b = java.io.ByteArrayOutputStream(); readLimited(zip, MAX_SETTING_BYTES, total, b)
+                        files[name] = b.toByteArray()
+                    }
                 }
             }
         }
-        if (!marked || files.isEmpty()) false else {
+        if (!marked || (files.isEmpty() && stores.isEmpty() && staged.isEmpty())) return false
+        // Enough room for the games? (they are moved within the same storage, but keep a margin)
+        if (staged.isNotEmpty() && c.filesDir.usableSpace < staged.sumOf { it.first.length() } + 50L * 1024 * 1024) return false
+        staged.forEach { (from, to) ->
+            to.parentFile?.mkdirs()
+            if (!from.renameTo(to)) { from.copyTo(to, overwrite = true); from.delete() }
+        }
+        return run {
             dir(c).mkdirs()
             // Each phone keeps its own online player ID (friend code): two phones with the same one could never see each other.
             val myId = Prefs.sp(c).getString("online_id", null)
@@ -328,7 +589,7 @@ object Backup {
             }
             true
         }
-    } catch (e: Exception) { false }
+    }
 
     /** Settings are kept in memory while Layby runs: start it again so it reads the restored files. */
     fun restart(c: Context) {

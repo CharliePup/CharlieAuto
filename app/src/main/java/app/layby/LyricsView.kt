@@ -214,6 +214,9 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
         post(tick)
     }
 
+    /** The car session is over for good: free the song-video page. */
+    fun destroy() { stop(); WebViews.dispose(video); video = null }
+
     fun stop() {
         closeVideo()
         running = false
@@ -427,7 +430,7 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
             setSong(null); return
         }
         if (c == null) {
-            showInfo(tr("Nothing is playing on Spotify."), if (Spotify.isInstalled(context)) tr("▶  Play Spotify") else null) { Spotify.play(context) }
+            showInfo(tr("Nothing is playing. Play a song in Spotify, YouTube Music or Amazon Music on the phone."), if (Spotify.isInstalled(context)) tr("▶  Play Spotify") else null) { Spotify.play(context) }
             setSong(null); return
         }
         val m = c.metadata
@@ -480,7 +483,11 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
         when {
             r == null -> { showInfo(tr("Couldn't reach the lyrics service. Check the phone's connection."), null) {}; return }
             r.instrumental -> { showInfo(tr("♪  Instrumental"), null) {}; return }
-            !r.found -> { showInfo(tr("No lyrics found for this song."), tr("Spotify's own lyrics  ›")) { onOpenSpotifyApp?.invoke() }; return }
+            !r.found -> {
+                if (controller?.packageName == NowPlaying.SPOTIFY) showInfo(tr("No lyrics found for this song."), tr("Spotify's own lyrics  ›")) { onOpenSpotifyApp?.invoke() }
+                else showInfo(tr("No lyrics found for this song."), null) {}
+                return
+            }
         }
         messageBox.visibility = GONE
         scroll.visibility = VISIBLE
@@ -599,7 +606,7 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
             WebSetup.setDesktop(v, false)
             v.addJavascriptInterface(CarKeys, "LaybyCarKeys") // e.g. YouTube's sign-in box opens the car keyboard
             v.setBackgroundColor(Color.BLACK)
-            v.webViewClient = CarHubWebClient()
+            v.webViewClient = CarHubWebClient { video = null; if (videoOn) closeVideo() }
             v.webChromeClient = android.webkit.WebChromeClient()
             lyricsFrame.addView(v, LayoutParams(MATCH, MATCH))
             video = v

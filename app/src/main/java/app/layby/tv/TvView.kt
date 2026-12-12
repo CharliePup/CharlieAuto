@@ -78,6 +78,8 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
     private var playList: List<Channel> = emptyList()
     private var fullRequested = false
     private var mode = 0
+    /** The player fills the whole car screen (mode 2), not a window beside the list. */
+    val isPlayerFull: Boolean get() = mode == 2
 
     /** null = home; "country:IT", "folder:<name>", "fav", "recent", "search:<q>", "recordings" */
     private var page: String? = null
@@ -130,6 +132,14 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
     // ---------- public ----------
 
     val isPlaying get() = playerArea.visibility == VISIBLE
+
+    /** The channel on screen for the car's displays: its name, what's on now, its logo. */
+    val nowInfo: app.layby.NowInfo? get() {
+        val ch = player?.channel ?: return null
+        if (!isPlaying) return null
+        val prog = try { Epg.now(ch)?.title } catch (_: Exception) { null }
+        return app.layby.NowInfo(player?.isPaused == false, prog ?: ch.name, if (prog != null) ch.name else app.layby.tr("Live TV"), ch.logo.ifBlank { null })
+    }
 
     /** Returns false when there is nothing to go back to inside TV. */
     fun back(): Boolean {

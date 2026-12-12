@@ -26,6 +26,8 @@ class CarPresentation(ctx: Context, display: Display) : Presentation(ctx, displa
         val v = CarUi(context) // context here has the car screen's size and density
         ui = v
         setContentView(v)
+        // "Play on the car" was pressed on the phone before connecting: the screensaver starts now (parked only).
+        v.postDelayed({ if (!v.isDriving && SaverLibrary.takeStartOnConnect(context)) v.showSaver() }, 1500)
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 }
@@ -40,17 +42,61 @@ object CarController {
     private var h = 0
     private var dpi = 0
 
+    /** The part of the car screen Android Auto leaves free (null = all of it). */
+    private var visibleArea: android.graphics.Rect? = null
+
+    /**
+     * Android Auto doesn't shrink a navigation app's screen when it opens a side panel (the media card, a widget):
+     * it draws the panel on top and says which part stays free. Layby moves its content into that part.
+     * Narrow columns at the side (Android Auto's own buttons) are left as before: Layby's layout already makes room
+     * for them. A bar above or below is always kept clear.
+     */
+    fun setVisibleArea(r: android.graphics.Rect) {
+        visibleArea = android.graphics.Rect(r)
+        handler.post { applyVisibleArea() }
+    }
+
+    private fun applyVisibleArea() {
+        val v = presentation?.uiOrNull ?: return
+        val r = visibleArea
+        if (r == null || w <= 0 || h <= 0 || r.isEmpty) { v.setPadding(0, 0, 0, 0); return }
+        val panel = w / 5 // a side panel, not a column of buttons
+        val left = r.left.takeIf { it >= panel } ?: 0
+        val right = (w - r.right).takeIf { it >= panel } ?: 0
+        // A strip along the bottom is Android Auto's own bar (on wide, short screens its buttons sit at the bottom
+        // over Layby's picture): Layby's layout only makes room for a column at the side, so a bar below is kept
+        // clear, whatever its height. The top is left alone: some cars (Dacia, 3.2.1-beta13) report a strip there
+        // that nothing covers, and keeping it clear left an empty black band above Layby.
+        val bottom = (h - r.bottom).coerceIn(0, h / 2)
+        if (v.paddingLeft != left || v.paddingRight != right || v.paddingBottom != bottom || v.paddingTop != 0) {
+            v.setPadding(left, 0, right, bottom)
+        }
+    }
+
+    /** What the speed says (the developer menu's "pretend" is kept apart, so turning it off restores this). */
     private var driving = false
+    /**
+     * Developer menu: treat the car as moving whatever the speed says, to test the driving screens while parked.
+     * It can only hide things, never show them while moving. Not saved: off again when Layby restarts.
+     */
+    @Volatile var pretendDriving = false
+        set(v) { field = v; handler.post { applyDriving() } }
+    /** The car is moving (the picture is hidden). */
+    val isDriving: Boolean get() = driving || pretendDriving
     private var speedUnknown = true
+    /** True when neither the car nor the phone's GPS gives a speed now (video stays allowed, with a note). */
+    val isSpeedUnknown: Boolean get() = speedUnknown
     /** A dropped connection while moving: the next session starts as "driving" if it comes back soon. */
     private var carryDriving = false
     private var releasedAt = 0L
+    private var watchStartedAt = 0L
 
     /** A link shared from the phone ("Share › Layby") while Layby wasn't on the car yet. */
     var pendingLink: Pair<String, Boolean>? = null
 
     /** Set while the car-screen activity (parked app) is open. */
     var activityUi: CarUi? = null
+        set(v) { field = v; handler.post { applyDriving() } } // a screen that opens or closes gets the current state
 
     val ui: CarUi? get() = activityUi ?: presentation?.uiOrNull
 
@@ -80,12 +126,26 @@ object CarController {
 
     fun attachSurface(context: Context, container: SurfaceContainer) {
         val surface = container.surface ?: return
+        // Some cars (and folding phones mid-fold) briefly report an empty screen: nothing to draw on yet.
+        if (container.width <= 0 || container.height <= 0 || !surface.isValid) return
         val newDpi = (container.dpi * Prefs.carScale(context)).toInt().coerceAtLeast(80)
-        val vd = display
+        var vd = display
+        if (vd != null) {
+            try {
+                if (container.width != w || container.height != h || newDpi != dpi) { Perf.resizes++; vd.resize(container.width, container.height, newDpi) }
+                vd.surface = surface
+            } catch (e: Exception) {
+                // The old picture couldn't follow the new screen: start a fresh one instead of a frozen or black screen.
+                Log.e(TAG, "Resize failed, recreating", e)
+                Perf.resizeErrors++
+                val keepOwner = owner; val keepArea = visibleArea
+                release(); owner = keepOwner
+                visibleArea = keepArea // same car: Android Auto won't tell us its side panel again
+                vd = null
+            }
+        }
         if (vd != null) {
             // Same session, the screen came back (e.g. after switching to Maps): keep the page playing.
-            if (container.width != w || container.height != h || newDpi != dpi) vd.resize(container.width, container.height, newDpi)
-            vd.surface = surface
             // The new surface starts empty, and a still screen (no animation) wouldn't draw again by itself:
             // returning to Layby then showed a black screen. Ask for a fresh frame now and once more shortly after.
             presentation?.window?.decorView?.let { d -> d.post { d.requestLayout(); d.invalidate() }; d.postDelayed({ d.invalidate() }, 400) }
@@ -97,12 +157,16 @@ object CarController {
             )
             display = created
             sessionStart = System.currentTimeMillis()
+            SetupCheck.carSessionStarted(context)
+            TeamRadio.newSession()
             Hub.acquire(context, "car")
+            startDrivingWatch(context)
             Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height))
             try {
                 val p = CarPresentation(context.applicationContext, created.display)
                 p.show()
                 presentation = p
+                Perf.sessionStarted(); Perf.watch(p.window)
             } catch (e: Exception) {
                 Log.e(TAG, "Could not show on car screen", e)
                 // Undo, so the next attempt starts clean instead of resizing a display nobody shows.
@@ -116,6 +180,7 @@ object CarController {
         if (carryDriving && SystemClock.elapsedRealtime() - releasedAt < 60_000) { driving = true; speedUnknown = false }
         carryDriving = false
         applyDriving()
+        applyVisibleArea()
         CarMedia.start(context) // steering-wheel buttons for what plays on the car screen
     }
 
@@ -126,22 +191,30 @@ object CarController {
     private var sessionStart = 0L
 
     fun release() {
+        visibleArea = null // the next car tells its own
         lastSpeed = null; odometerMeters = null; energyPercent = null; rangeMeters = null // the next screen must not show the last car's numbers
         pendingUi = null; simpleKind = "web"
         carryDriving = driving; releasedAt = SystemClock.elapsedRealtime()
         driving = false; speedUnknown = true // a car that doesn't share its speed must not start behind the "driving" cover
-        ui?.let { u ->
-            if (sessionStart > 0) Stats.track(u.context, "car_session_end", mapOf("minutes" to (System.currentTimeMillis() - sessionStart) / 60000))
-            sessionStart = 0
+        stopDrivingWatch()
+        // Ending the session must not depend on the car screen's view still being there.
+        val ctx = ui?.context ?: appContext
+        if (sessionStart > 0) {
+            ctx?.let { Perf.save(it) }
+            ctx?.let { Stats.track(it, "car_session_end", mapOf("minutes" to (System.currentTimeMillis() - sessionStart) / 60000)) }
             Hub.release("car")
-            Stats.flush(u.context)
+            ctx?.let { Stats.flush(it) }
         }
+        sessionStart = 0
         CarMedia.stop()
         CarFocus.clear(); panMode = false
         try { ui?.leaveTv() } catch (_: Exception) {}
         finishDrag()
+        val oldUi = presentation?.uiOrNull
         try { presentation?.dismiss() } catch (_: Exception) {}
         presentation = null
+        // Free its pages for good: each new session builds new ones, and these used to stay in memory (#7, #12).
+        try { oldUi?.destroy() } catch (_: Exception) {}
         display?.release()
         display = null
     }
@@ -161,13 +234,26 @@ object CarController {
     var leaveApp: (() -> Unit)? = null
 
     /** "Switch to Spotify": pause the page, start Spotify, then step out of the way. */
-    fun switchToSpotify() {
+    fun switchToSpotify() = switchToMusic(NowPlaying.SPOTIFY)
+
+    /** A music app picked on the car (also while driving): pause Layby's own sound, start it, then step aside for its player. */
+    fun switchToMusic(pkg: String) {
         val u = ui ?: return
         u.pauseAll()
-        Spotify.play(u.context.applicationContext)
-        // Give Spotify a moment to start, then close CarHub on the car screen.
+        MusicApps.play(u.context.applicationContext, pkg)
+        // Give the app a moment to start, then close Layby on the car screen: Android Auto shows that app's player.
         handler.postDelayed({ leaveApp?.invoke() }, 900)
     }
+
+    /** On the driving screen: start [pkg] and stay, so its player here (progress, buttons, playlists) takes over. */
+    fun playMusicHere(pkg: String) {
+        val u = ui ?: return
+        u.pauseAll()
+        MusicApps.play(u.context.applicationContext, pkg)
+    }
+
+    /** "Open in …": hand over to the music app's own player in Android Auto (it keeps playing). */
+    fun openMusicApp(@Suppress("UNUSED_PARAMETER") pkg: String) { leaveApp?.invoke() }
 
     // ---------- Simple controls (cars without a touchscreen) ----------
 
@@ -184,12 +270,12 @@ object CarController {
     }
 
     /**
-     * A page sent from the phone (the "On car" button, Share › Layby). Null when it opened, else the reason to show
-     * on the phone. While moving nothing opens: pages wait until parked.
+     * A page sent from the phone (the "On car" button, Find, Share › Layby). Null when it opened, else the reason
+     * to show on the phone. While moving nothing opens: pages wait until parked.
      */
     fun openFromPhone(url: String, desktop: Boolean): String? {
         val u = ui ?: return tr("Open Layby on the car screen first")
-        if (driving) return tr("When parked")
+        if (isDriving) return tr("When parked")
         onPhoneOpen?.invoke()
         u.open(url, desktop)
         return null
@@ -201,6 +287,11 @@ object CarController {
     /** The car's last reported speed in m/s (null = the car doesn't say), for Spaceship mode. */
     var lastSpeed: Float? = null
         private set
+    /** When the car last sent its speed (SystemClock.elapsedRealtime), 0 = never. */
+    @Volatile var lastSpeedAt = 0L
+        private set
+    /** The car's speed if it arrived in the last 3 s, else null (then Spaceship mode falls back to GPS). */
+    fun freshCarSpeed(): Float? = lastSpeed?.takeIf { android.os.SystemClock.elapsedRealtime() - lastSpeedAt < 3000 }
     /** Set by the car session: asks for the phone's location (GPS speed and weather in Spaceship mode), then runs the callback if granted. */
     var requestLocation: ((() -> Unit) -> Unit)? = null
     /** From the car, where it shares them (else null): odometer, fuel/battery %, range left. */
@@ -210,17 +301,101 @@ object CarController {
 
     fun setSpeed(metersPerSecond: Float?) {
         lastSpeed = metersPerSecond
-        speedUnknown = metersPerSecond == null
-        if (metersPerSecond != null) {
-            if (metersPerSecond > 2.0f) driving = true          // above ~7 km/h
-            else if (metersPerSecond < 0.3f) driving = false    // stopped
-        }
-        applyDriving()
+        lastSpeedAt = if (metersPerSecond != null) android.os.SystemClock.elapsedRealtime() else 0L
+        if (metersPerSecond == null) carSharesSpeed = false else carSharesSpeed = true
+        evaluateDriving()
     }
 
-    private fun applyDriving() {
-        ui?.setDriving(driving)
-        ui?.setSpeedUnknown(speedUnknown)
+    // ---------- driving state (the picture is hidden while moving) ----------
+    // Sources: the car's speed, and the phone's GPS as a backup when location is already allowed.
+    // Moving if either says so. Back to "parked" only on a fresh reading that says stopped: a car that
+    // stops sending its speed never unlocks the picture by itself. With no source at all (the car doesn't
+    // share speed and no location), video stays allowed with the "watch only when parked" note (owner's choice).
+
+    /** Whether the car has said it shares speed (false = it doesn't, or the permission was refused). */
+    private var carSharesSpeed = false
+    private var appContext: Context? = null
+    private var gpsStarted = false
+    private val watch = object : Runnable {
+        private var n = 0
+        override fun run() {
+            evaluateDriving()
+            if (++n % 60 == 0) appContext?.let { Perf.save(it) } // once a minute: kept for the performance report
+            if (n % 60 == 1) appContext?.let { c -> ui?.setNight(Night.isNight(c)) } // night mode, checked every minute
+            if (n % 60 == 30) appContext?.let { c -> radioTick(c) }
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun startDrivingWatch(c: Context) {
+        appContext = c.applicationContext
+        watchStartedAt = SystemClock.elapsedRealtime()
+        // Back within a minute of a drop while moving (a wireless Android Auto hiccup): still driving until a
+        // fresh reading says stopped.
+        if (carryDriving && watchStartedAt - releasedAt < 60_000) driving = true
+        carryDriving = false
+        // GPS backup only if location is already allowed: no new permission request for this.
+        if (!gpsStarted && CockpitData.hasLocation(c)) { CockpitData.start(c.applicationContext, weather = false); gpsStarted = true }
+        handler.removeCallbacks(watch); handler.post(watch)
+    }
+
+    /** Team radio, about once a minute while an F1 cockpit is on the car screen. */
+    private fun radioTick(c: Context) {
+        val u = ui ?: return
+        if (!u.cockpitOnScreen || !TeamRadio.f1Look(c)) return
+        val w = CockpitData.weather
+        val trip = u.cockpitTripKm.let { if (Prefs.miles(c)) it * 0.621371 else it }
+        TeamRadio.tick(c, energyPercent, if (sessionStart > 0) (System.currentTimeMillis() - sessionStart) / 60000 else 0,
+            trip, Night.isNight(c), (w?.precipMm ?: 0.0) > 0.2)
+    }
+
+    private fun stopDrivingWatch() {
+        handler.removeCallbacks(watch)
+        if (gpsStarted) { CockpitData.stop(weather = false); gpsStarted = false }
+    }
+
+    private fun evaluateDriving() {
+        val car = freshCarSpeed()
+        val gps = CockpitData.freshGpsSpeed()
+        // Reversing gives a negative speed: only how fast counts, not which way.
+        val carAbs = car?.let { kotlin.math.abs(it) }
+        val moving = (carAbs != null && carAbs > 2.0f) || (gps != null && gps > 2.5f)   // ~7 / ~9 km/h (GPS is noisier)
+        val stopped = when {
+            carAbs != null -> carAbs < 0.3f && (gps == null || gps < 1.0f)         // the car says stopped, GPS doesn't disagree
+            else -> gps != null && gps < 0.5f && !carSharesSpeed                    // GPS only for cars that don't share speed
+        }
+        if (moving) driving = true else if (stopped) driving = false               // otherwise: keep the last state
+        // Unknown whenever there is no fresh speed at all: a car that never shares it and no GPS reading (location
+        // off, only approximate location, no fix). The GPS gets a few seconds to warm up first.
+        val warming = gpsStarted && SystemClock.elapsedRealtime() - watchStartedAt < 15_000
+        speedUnknown = !carSharesSpeed && gps == null && !warming
+        applyDriving() // only touches a car screen whose state differs (the parked app and the car screen both)
+    }
+
+    /** Developer menu: what Layby knows about the car right now, in plain lines. */
+    fun debugState(): String = buildString {
+        val kmh = { v: Float? -> v?.let { "%.1f km/h".format(it * 3.6f) } ?: "none" }
+        appendLine("Car on Android Auto: " + if (ui != null) "yes" else "no")
+        appendLine("Driving: $driving" + if (pretendDriving) " (pretending)" else "")
+        appendLine("Speed unknown: $speedUnknown")
+        appendLine("Car shares its speed: $carSharesSpeed")
+        appendLine("Car speed: " + kmh(freshCarSpeed()))
+        appendLine("Phone GPS speed: " + kmh(CockpitData.freshGpsSpeed()))
+        appendLine("GPS on: $gpsStarted")
+        append("Visible area: " + (visibleArea?.toShortString() ?: "whole screen"))
+    }
+
+    /**
+     * Brings every car screen in line: the car-display activity and the presentation behind it. Each is updated
+     * only when its state differs, so this can run on every speed sample.
+     */
+    fun applyDriving() {
+        val d = isDriving
+        val unknown = speedUnknown && !pretendDriving
+        listOfNotNull(activityUi, presentation?.uiOrNull).distinct().forEach { u ->
+            if (u.drivingShown != d) u.setDriving(d)
+            u.setSpeedUnknown(unknown)
+        }
     }
 
     // ---------- touch ----------

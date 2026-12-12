@@ -26,11 +26,20 @@ object CrashLog {
         }
     }
 
+    /**
+     * The last few things Layby's own screens did ("MirrorActivity resumed"…). Some crashes happen inside Android
+     * with no Layby line in them; this says which screen was coming and going. Screen names only.
+     */
+    private val recent = ArrayDeque<String>()
+    @Synchronized fun note(what: String) { recent.addLast(what.take(60)); while (recent.size > 8) recent.removeFirst() }
+    @Synchronized private fun recentText() = recent.joinToString(" › ")
+
     fun save(c: Context, e: Throwable, where: String) {
         try {
             val sw = StringWriter(); e.printStackTrace(PrintWriter(sw))
             val v = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName } catch (x: Exception) { "?" }
-            File(c.filesDir, "last_crash.txt").writeText("Layby $v · $where\n\n$sw")
+            val screens = recentText().takeIf { it.isNotEmpty() }?.let { "\nScreens: $it\n" } ?: ""
+            File(c.filesDir, "last_crash.txt").writeText("Layby $v · $where\n\n$sw$screens")
         } catch (x: Exception) { }
     }
 
@@ -39,7 +48,7 @@ object CrashLog {
         .firstOrNull { it.exists() }?.let {
             try {
                 val lines = it.readText().lines()
-                lines.getOrNull(2)?.let { l -> lines.first() + " · " + scrubLine(l) }
+                lines.getOrNull(2)?.let { l -> scrub(lines.first()) + " · " + scrubLine(l) }
             } catch (e: Exception) { null }
         }
 
@@ -87,14 +96,36 @@ object CrashLog {
         return s.take(200)
     }
 
+    /** A stack line that is only a code location ("at pkg.Class.method(File.kt:12)"); anything else isn't sent. */
+    private val FRAME by lazy { Regex("""^at [\w.$<>-]+\((?:[\w.$-]+(?::\d+)?|Native Method|Unknown Source(?::\d+)?)\)$""") }
+
+    /** What the crash event carries (see PRIVACY.md). */
+    internal fun crashProps(text: String): Map<String, Any?> {
+        val lines = text.lines().drop(2)
+        val head = lines.firstOrNull().orEmpty()
+        val frames = lines.map { it.trim() }.filter { try { FRAME.matches(it) } catch (e: Throwable) { false } }.map { it.removePrefix("at ").take(140) }
+        val cause = lines.lastOrNull { it.startsWith("Caused by:") }?.removePrefix("Caused by: ")
+        return mapOf(
+            "error" to head.substringBefore(':').take(120),
+            "message" to head.substringAfter(':', "").trim().takeIf { it.isNotEmpty() }?.let(::scrub),
+            "at" to frames.firstOrNull { it.startsWith("app.") }?.let { "at $it" },
+            "stack" to frames.take(8).joinToString("\n").takeIf { it.isNotEmpty() },
+            "cause" to cause?.substringBefore(':')?.take(120),
+            "cause_message" to cause?.substringAfter(':', "")?.trim()?.takeIf { it.isNotEmpty() }?.let(::scrub),
+            "screens" to text.lines().lastOrNull { it.startsWith("Screens: ") }?.removePrefix("Screens: ")
+                ?.takeIf { s -> s.all { it.isLetterOrDigit() || it in " ›._" } }?.take(400),
+            "thread" to text.lines().firstOrNull()?.substringAfter("thread ", "")?.take(40)?.takeIf { it.isNotEmpty() }?.let(::scrub), // thread names can carry a URL or a file name
+        )
+    }
+
     /** If the last run crashed, show what happened. */
     fun showIfAny(a: Activity) {
         val f = File(a.filesDir, "last_crash.txt")
         if (!f.exists()) return
         val text = try { f.readText() } catch (e: Exception) { return }
-        // Anonymous crash count: only the error's type and the first line of where it happened.
-        Stats.track(a, "crash", mapOf("error" to text.lines().drop(2).firstOrNull()?.substringBefore(':')?.take(120),
-            "at" to text.lines().firstOrNull { it.trim().startsWith("at app.") }?.trim()?.take(160)))
+        // Anonymous crash report: the error's type, its message with anything personal removed, where it happened
+        // in Layby, and the top of the stack (code locations only), so crashes outside Layby's own code can be traced too.
+        Stats.track(a, "crash", crashProps(text))
         // Keep a copy for "Report a problem", then don't show it again.
         try { f.copyTo(File(a.filesDir, "last_crash_seen.txt"), overwrite = true) } catch (e: Exception) {}
         f.delete()

@@ -12,6 +12,8 @@ import java.util.concurrent.Executors
 
 object Net {
     val io = Executors.newFixedThreadPool(3)
+    /** Pictures from the phone (video thumbnails): their own threads, so they never hold up pages and searches. */
+    val thumbs = Executors.newFixedThreadPool(2)
     val main = Handler(Looper.getMainLooper())
 
     fun open(url: String): HttpURLConnection =
@@ -75,6 +77,16 @@ object Images {
             val f = MAX_SIDE.toFloat() / big
             Bitmap.createScaledBitmap(bmp, maxOf(1, (bmp.width * f).toInt()), maxOf(1, (bmp.height * f).toInt()), true)
         } else bmp
+    }
+
+    /** Just the picture (shrunk, cached), for things that aren't an ImageView; [cb] runs on the main thread, null if it failed. */
+    fun bitmap(url: String, cb: (Bitmap?) -> Unit) {
+        cache.get(url)?.let { cb(it); return }
+        Net.io.execute {
+            val bmp = try { fetch(url) } catch (e: Throwable) { null }
+            if (bmp != null) cache.put(url, bmp)
+            Net.main.post { cb(bmp) }
+        }
     }
 
     /** Same, and tells [onBitmap] once the picture is shown (used to pick a backdrop that suits the logo). */

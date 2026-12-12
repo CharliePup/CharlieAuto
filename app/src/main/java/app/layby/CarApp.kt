@@ -40,6 +40,9 @@ class CarHubService : CarAppService() {
     // Personal sideloaded app: accept any Android Auto host.
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
     override fun onCreateSession(): Session { CrashLog.install(this); AdBlock.init(this); Vpn.init(this); return CarHubSession() }
+    // Cars that offer the screen behind the steering wheel ask for a second session for it.
+    override fun onCreateSession(info: androidx.car.app.SessionInfo): Session =
+        if (info.displayType == androidx.car.app.SessionInfo.DISPLAY_TYPE_CLUSTER) ClusterSession() else onCreateSession()
 }
 
 class CarHubSession : Session() {
@@ -144,6 +147,9 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
     override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
         if (CarController.isOwner(this)) CarController.detachSurface()
     }
+    /** Android Auto covers part of the screen (a side panel with the media card or a widget): fit inside the rest. */
+    override fun onVisibleAreaChanged(visibleArea: android.graphics.Rect) = CarController.setVisibleArea(visibleArea)
+
     override fun onClick(x: Float, y: Float) = CarController.onClick(x, y)
     override fun onScroll(distanceX: Float, distanceY: Float) = CarController.onScroll(distanceX, distanceY)
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) = CarController.onScale(scaleFactor)

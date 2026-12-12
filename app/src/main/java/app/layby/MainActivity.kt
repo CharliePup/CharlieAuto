@@ -16,9 +16,14 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
-/** Phone screen: sign in to each service, send pages to the car, manage the list. */
+/** Phone screen: the launchpad for the car, and the settings (sign in to each service, send pages to the car, manage the list). */
 class MainActivity : AppCompatActivity() {
     private lateinit var list: LinearLayout
+    private var pad: LaunchpadView? = null
+    private var padScroll: ScrollView? = null
+    private var settingsScroll: ScrollView? = null
+    private var nav: LinearLayout? = null
+    private var onPad = false
     private lateinit var ui: PhoneUi
     private var carUi: CarUi? = null
 
@@ -34,13 +39,97 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
         app.layby.tv.TvHealthWorker.schedule(this)
         ui = PhoneUi(this)
-        list = ui.page()
+        buildTabs()
+    }
+
+    /** Two tabs: Launchpad (the phone as the car's remote) and Settings (everything that was here before). */
+    private fun buildTabs() {
+        supportActionBar?.hide()
+        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(40)) }
+        val settings = ScrollView(this).apply { setBackgroundColor(PhoneUi.BG); addView(list) }
+        val lp = LaunchpadView(this)
+        val lps = ScrollView(this).apply { addView(lp) }
+        pad = lp; padScroll = lps; settingsScroll = settings
+        val content = android.widget.FrameLayout(this).apply {
+            addView(lps, android.widget.FrameLayout.LayoutParams(-1, -1))
+            addView(settings, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
+        val bar = LinearLayout(this)
+        nav = bar
+        setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            fitsSystemWindows = true
+            addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(bar, LinearLayout.LayoutParams(-1, ui.dp(60)))
+        })
+        lp.onState = { connected, driving ->
+            // While driving there are no tabs: settings wait until you park, and the launchpad stays in front.
+            bar.visibility = if (driving) android.view.View.GONE else android.view.View.VISIBLE
+            if (driving && !onPad) showTab(true)
+            if (connected && !driving && !userPicked) showTab(true)
+            styleNav()
+        }
+        showTab(CarController.ui != null)
+    }
+
+    private var userPicked = false
+
+    /** On the Settings tab the launchpad doesn't tick: this checks once a second whether the car started moving. */
+    private val drivingWatch = object : Runnable {
+        override fun run() {
+            if (!onPad && CarController.ui != null && CarController.isDriving) { showTab(true); pad?.refresh() }
+            else window.decorView.postDelayed(this, 1000)
+        }
+    }
+
+    private fun showTab(launchpad: Boolean) {
+        onPad = launchpad
+        padScroll?.visibility = if (launchpad) android.view.View.VISIBLE else android.view.View.GONE
+        settingsScroll?.visibility = if (launchpad) android.view.View.GONE else android.view.View.VISIBLE
+        if (launchpad) pad?.start() else pad?.stop()
+        window.decorView.removeCallbacks(drivingWatch)
+        if (!launchpad && carUi == null) window.decorView.postDelayed(drivingWatch, 1000)
+        styleNav()
+    }
+
+    private fun styleNav() {
+        val bar = nav ?: return
+        val p = if (onPad) Look.of(this) else Look.DARK
+        bar.removeAllViews()
+        bar.setBackgroundColor(if (onPad) p.card else 0xFF12121B.toInt())
+        window.decorView.setBackgroundColor(if (onPad) p.bg else PhoneUi.BG)
+        fun item(label: String, icon: Int, active: Boolean, go: () -> Unit) = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            val c = if (active) p.accentStrong.let { if (p.dark) p.accent else it } else p.muted
+            addView(android.widget.ImageView(this@MainActivity).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(c) }, LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)))
+            addView(TextView(this@MainActivity).apply { text = label; textSize = 12f; setTextColor(c); gravity = Gravity.CENTER })
+            contentDescription = label
+            setOnClickListener { userPicked = true; go() }
+        }
+        bar.addView(item(tr("Launchpad"), R.drawable.ms_tiles, onPad) { showTab(true) }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item(tr("Settings"), R.drawable.ms_edit, !onPad) { showTab(false) }, LinearLayout.LayoutParams(0, -1, 1f))
+    }
+
+    /** The cockpit's look: grouped like on the car; the car's cockpit switches to it at once if it's open. */
+    /** The team radio messages: tap one to play it on the car. */
+    private fun pickTeamRadio() {
+        val board = TeamRadio.BOARD
+        android.app.AlertDialog.Builder(this).setTitle(tr("F1 team radio"))
+            .setItems(board.map { "▶  " + it.text }.toTypedArray()) { _, i -> TeamRadio.press(this, board[i])?.let { toast(it) } }
+            .setNegativeButton(tr("Close"), null).show()
+    }
+
+    private fun pickCockpit() {
+        if (CockpitLooks.all(this).isEmpty()) return
+        startActivity(Intent(this, CockpitPickerActivity::class.java))
     }
 
     override fun onResume() {
         super.onResume()
         if (carUi == null && Sites.isFirstRun(this)) { startActivity(Intent(this, ServicesActivity::class.java)); Sites.save(this, Sites.load(this)) }
         if (carUi == null) render()
+        if (carUi == null && onPad) pad?.start()
+        if (carUi == null && !onPad) { window.decorView.removeCallbacks(drivingWatch); window.decorView.post(drivingWatch) }
         if (carUi == null) { showStatsNoticeOnce(); Stats.daily(this); Stats.flush(this) }
         if (carUi == null) Updates.check(this) { render() } // a quick look on GitHub, at most every 6 hours
         if (carUi == null && !Sites.isFirstRun(this)) Premium.maybeRemind(this)
@@ -64,10 +153,16 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) { if (!ui.handleBack()) finish() }
     }
 
+    override fun onPause() {
+        pad?.stop()
+        window.decorView.removeCallbacks(drivingWatch)
+        super.onPause()
+    }
+
     override fun onDestroy() {
         carUi?.let { ui ->
             if (CarController.activityUi === ui) CarController.activityUi = null
-            ui.web.destroy()
+            ui.destroy()
         }
         super.onDestroy()
     }
@@ -76,7 +171,7 @@ class MainActivity : AppCompatActivity() {
         if (!::list.isInitialized) return // opened on the car display: no phone page to draw
         list.removeAllViews()
         val u = ui
-        list.addView(u.title(tr("Layby"), tr("Sign in once here: the car uses the same sign-ins.")))
+        list.addView(u.title(tr("Settings"), tr("Sign in once here: the car uses the same sign-ins.")))
 
         // A new version is out
         Updates.available(this)?.let { up ->
@@ -136,6 +231,8 @@ class MainActivity : AppCompatActivity() {
         // Streaming services
         list.addView(u.section(tr("Streaming services")))
         val svc = u.card()
+        u.addRow(svc, u.row(u.icon(emoji = "🔎"), tr("Find a film or series"), tr("Which of your services has it, or which other one does"),
+            { startActivity(Intent(this, FindActivity::class.java)) }, u.chevron()))
         Sites.load(this).forEach { s ->
             u.addRow(svc, u.row(u.icon(url = Sites.iconUrl(s)), s.name, Site.shownHost(s.url), null,
                 u.pill(tr("Sign in"), PhoneUi.BLUE) { openOnPhone(s) },
@@ -161,7 +258,7 @@ class MainActivity : AppCompatActivity() {
         val sp = u.card()
         val follows = Follows.all(this)
         u.addRow(sp, u.row(u.icon(res = app.layby.R.drawable.ms_stadium), tr("My teams"),
-            if (follows.isEmpty()) tr("Pick teams or competitions (football, F1, NBA…) to see their next game on the car") else follows.joinToString(" · ") { it.name },
+            if (follows.isEmpty()) tr("Pick teams to see their next game on the car") else follows.joinToString(" · ") { it.name },
             { startActivity(Intent(this, TeamsActivity::class.java)) }, u.chevron()))
         list.addView(sp)
 
@@ -169,11 +266,10 @@ class MainActivity : AppCompatActivity() {
         list.addView(u.section(tr("Extras")))
         val ex = u.card()
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_landscape, bg = 0xFF1F4E79.toInt()), tr("Screensaver"), tr("Aerial videos, day or night by the clock"),
-            { startActivity(Intent(this, ScreensaverActivity::class.java)) },
-            u.pill(tr("Videos"), PhoneUi.BLUE) { startActivity(Intent(this, ScreensaverSettingsActivity::class.java)) }))
+            { startActivity(Intent(this, ScreensaverSettingsActivity::class.java)) }, u.chevron()))
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_screen, bg = 0xFF00439C.toInt()),
             if (Mirror.isRunning) tr("Stop showing the phone on the car") else tr("Phone screen on the car"),
-            tr("Use the car display as a monitor for any phone app, e.g. game streaming with a Bluetooth controller (parked only)"),
+            tr("Any phone app on the car screen, e.g. game streaming (parked only)"),
             {
                 if (Mirror.isRunning) { Mirror.stop(); toast(tr("Stopped showing the phone on the car screen")); render() }
                 else Mirror.start(this)
@@ -217,17 +313,28 @@ class MainActivity : AppCompatActivity() {
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_order), tr("Car screen tiles"), tr("Put the tiles in your order, hide the ones you don't use"),
             { startActivity(Intent(this, TilesActivity::class.java)) }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
-            WatchStore.all(this).forEach { WatchStore.remove(this, it.platform) }; toast(tr("Cleared"))
+            WatchStore.clear(this); toast(tr("Cleared"))
         }))
         list.addView(car)
         // Help
         list.addView(u.section(tr("Just for fun")))
         val fun_ = u.card()
-        u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ms_rocket, bg = 0xFF5A1050.toInt()), tr("Spaceship mode"),
-            tr("A glowing cockpit of speed, G-force, horizon, compass, altitude and more. Also a tile on the car. Tap the speed dial 3 times…"),
-            { startActivity(Intent(this, SpaceshipActivity::class.java)) }, u.chevron()))
+        // The cockpit runs on the car: here you only choose its look (the car shows it when it's open there).
+        u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ms_rocket, bg = 0xFF5A1050.toInt()), tr("Cockpit look"),
+            tr("%1\$s · speed, G-force, weather and more on the car screen. Tap to choose; open it on the car with the Cockpit tile.", CockpitLooks.chosenName(this)),
+            { pickCockpit() }, u.chevron()))
+        // F1 team radio: one row next to the cockpit look (only with an F1 look); the messages open in a list.
+        if (TeamRadio.f1Look(this)) {
+            val m = TeamRadio.mode(this)
+            u.addRow(fun_, u.row(u.icon(emoji = "🎧"), tr("F1 team radio"),
+                when (m) { TeamRadio.AUTO -> tr("Messages now and then on the car. Tap here to send one."); TeamRadio.BUTTONS -> tr("Only the ones you send: tap here."); else -> tr("Off") },
+                { if (TeamRadio.mode(this) != TeamRadio.OFF) pickTeamRadio() },
+                u.pill(when (m) { TeamRadio.AUTO -> tr("Auto"); TeamRadio.BUTTONS -> tr("Buttons"); else -> tr("Off") }, PhoneUi.BLUE, filled = m != TeamRadio.OFF) {
+                    TeamRadio.setMode(this, (m + 2) % 3); render() // Auto → Buttons → Off
+                }))
+        }
         u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ms_games, bg = 0xFF1F3FA8.toInt()), tr("Games · phone as controller"),
-            tr("Layby Grand Prix, Burraco, Briscola, the retro console and more on the car screen, played with this phone. Parked only."),
+            tr("Kart, card games and more, played with this phone. Parked only."),
             { startActivity(Intent(this, ControllerActivity::class.java)) }, u.chevron()))
         u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ic_handheld, bg = 0xFF4B2A8A.toInt()), tr("Retro console"),
             tr("Your own NES, Game Boy and GBA games."),
@@ -236,9 +343,9 @@ class MainActivity : AppCompatActivity() {
         list.addView(u.section(tr("Help")))
         val help = u.card()
         u.addRow(help, u.row(u.icon(res = app.layby.R.drawable.ms_link, bg = PhoneUi.ACCENT), tr("Send links to the car"),
-            tr("In YouTube, a browser or any app, tap Share › Layby: the video opens on the car screen"), null))
+            tr("In any app, tap Share › Layby to open a video on the car"), null))
         u.addRow(help, u.row(u.icon(res = app.layby.R.drawable.ms_shield), tr("Help & settings"),
-            tr("Block ads, Spotify lyrics, Android Auto setup, report a problem, beta, backup"), { startActivity(Intent(this, HelpActivity::class.java)) }, u.chevron()))
+            tr("Premium, music, language, updates, help"), { startActivity(Intent(this, HelpActivity::class.java)) }, u.chevron()))
         list.addView(help)
         list.addView(u.note(tr("In the car, the picture is hidden while the car is moving; sound keeps playing.")))
     }

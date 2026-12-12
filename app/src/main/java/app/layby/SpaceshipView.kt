@@ -38,10 +38,28 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
     private val trail = ArrayDeque<Pair<Float, Float>>()
     private var pitch = 0f; private var roll = 0f; private var heading = 0f
     private var rotRate = 0f
-    private var pressure = Float.NaN; private var altitude = Float.NaN
+    private var pressure = Float.NaN; private var baroAltitude = Float.NaN
+    /** Barometer altitude minus a good GPS altitude, learnt while both are there: the barometer then follows changes smoothly. */
+    private var baroOffset = Float.NaN
+
+    /** Altitude in metres: GPS-anchored barometer, else good GPS, else the barometer alone (standard atmosphere, approximate); NaN = none. */
+    private fun altitude(): Float {
+        val gps = CockpitData.freshGpsAltitude()?.toFloat()
+        val justIn = CockpitData.freshGpsAltitude(1500)?.toFloat()   // only a new fix moves the anchor
+        if (justIn != null && !baroAltitude.isNaN()) {
+            val off = justIn - baroAltitude
+            baroOffset = if (baroOffset.isNaN()) off else baroOffset + (off - baroOffset) * 0.02f   // slow: GPS altitude is noisy
+        }
+        return when {
+            !baroAltitude.isNaN() && !baroOffset.isNaN() -> baroAltitude + baroOffset
+            gps != null -> gps
+            else -> baroAltitude
+        }
+    }
     private var lux = Float.NaN; private var magField = Float.NaN
     private var battery = -1
     private var tripMeters = 0.0
+    val tripKm: Double get() = tripMeters / 1000.0
     private var lastSpeedAt = 0L
     private val departed = System.currentTimeMillis()
     private var bootAt = 0L
@@ -49,17 +67,32 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
     private val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private var listening = false
     private var driving = false
-    fun setDriving(on: Boolean) { if (on != driving) { driving = on; push() } }
+    fun setDriving(on: Boolean) { if (on != driving) { driving = on; player.setDriving(on); push() } }
 
-    private val web = WebView(ctx).apply {
+    /** The music player over the cockpit: big when parked, essential when moving. */
+    private val player = CockpitPlayer(ctx)
+    private var playerAt = 0L
+
+    private var web: WebView = newWeb()
+
+    private fun newWeb(): WebView = WebView(context).apply {
         setBackgroundColor(Color.BLACK)
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
-        webViewClient = object : WebViewClient() {
+        webViewClient = object : SafeWebClient({
+            // The web engine was ended: a fresh cockpit page, loaded again if the cockpit is on screen.
+            ready = false; loaded = false
+            web = newWeb(); addView(web, 0, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            if (listening) { loaded = true; web.loadUrl("file:///android_asset/cockpit/cockpit.html") }
+        }) {
             override fun onPageFinished(view: WebView?, url: String?) { ready = true; push(); view?.evaluateJavascript("C.boot()", null) }
         }
         addJavascriptInterface(Bridge(), "LaybyCockpit")
     }
+
+    /** The car session is over for good: free the page. */
+    fun destroy() { setActive(false); WebViews.dispose(web) }
+
     private var ready = false
     private var loaded = false
 
@@ -70,6 +103,9 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
     init {
         setBackgroundColor(Color.BLACK)
         addView(web, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(player, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL)
+            .apply { bottomMargin = (12 * resources.displayMetrics.density).toInt() })
+        player.setDriving(driving, animate = false)
     }
 
     // ---------- lifecycle ----------
@@ -78,8 +114,18 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
         override fun run() {
             if (!listening) return
             push()
+            val now = SystemClock.uptimeMillis()
+            if (now - playerAt > 1000) { playerAt = now; try { player.refresh() } catch (_: Exception) {}; fitAbovePlayer() }
             postDelayed(this, if (driving) 250 else 50)
         }
+    }
+
+    /** The cockpit (dials and look picker) is drawn above the music strip, never under it; full height when no music shows. */
+    private fun fitAbovePlayer() {
+        val gap = (12 * resources.displayMetrics.density).toInt()
+        val want = if (player.visibility == VISIBLE && player.height > 0) player.height + gap * 2 else 0
+        val lp = web.layoutParams as? LayoutParams ?: return
+        if (lp.bottomMargin != want) { lp.bottomMargin = want; web.layoutParams = lp }
     }
 
     /** Call when the screen is shown / hidden. */
@@ -90,9 +136,10 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
             gPeak = 0f; trail.clear()
             if (!loaded) { loaded = true; web.loadUrl("file:///android_asset/cockpit/cockpit.html") } else web.evaluateJavascript("C.boot()", null)
             web.onResume()
-            listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE, Sensor.TYPE_ROTATION_VECTOR,
-                Sensor.TYPE_PRESSURE, Sensor.TYPE_LIGHT, Sensor.TYPE_MAGNETIC_FIELD).forEach { t ->
-                sm.getDefaultSensor(t)?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+            // Each sensor only as often as its dial needs (all at game rate was ~300 readings a second).
+            mapOf(Sensor.TYPE_ACCELEROMETER to 40_000, Sensor.TYPE_GYROSCOPE to 40_000, Sensor.TYPE_ROTATION_VECTOR to 40_000, // 25 a second
+                Sensor.TYPE_MAGNETIC_FIELD to 200_000, Sensor.TYPE_PRESSURE to 500_000, Sensor.TYPE_LIGHT to 1_000_000).forEach { (t, us) ->
+                sm.getDefaultSensor(t)?.let { sm.registerListener(this, it, us) }
             }
             battery = readBattery()
             // GPS speed (for cars that don't share theirs) and the weather: ask for location once if needed.
@@ -118,7 +165,28 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
         if (l >= 0) l * 100 / s else -1
     } catch (e: Exception) { -1 }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    /** How each sensor is doing, for the cockpit's status lights: "ok", "weak" or "none". */
+    private val accuracy = HashMap<Int, Int>()
+    override fun onAccuracyChanged(sensor: Sensor?, acc: Int) { sensor?.let { accuracy[it.type] = acc } }
+
+    private fun sensorStatus(type: Int): String = when {
+        sm.getDefaultSensor(type) == null -> "none"
+        (accuracy[type] ?: SensorManager.SENSOR_STATUS_ACCURACY_HIGH) <= SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "weak"
+        else -> "ok"
+    }
+
+    private fun gpsStatus(): String = when {
+        !CockpitData.hasLocation(context) -> "none"
+        CockpitData.freshGpsSpeed() != null -> "ok"
+        else -> "weak"
+    }
+
+    private var night = false
+    /** Night colours in the cockpit (from the car screen's night mode). */
+    /** The next look, as a tap on the look's name does while driving (asked from the phone's launchpad). */
+    fun nextLook() { web.evaluateJavascript("window.C&&C.nextTheme&&C.nextTheme()", null) }
+
+    fun setNight(on: Boolean) { if (on != night) { night = on; push() } }
 
     override fun onSensorChanged(e: SensorEvent) {
         when (e.sensor.type) {
@@ -143,7 +211,7 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
             }
             Sensor.TYPE_PRESSURE -> {
                 pressure = e.values[0]
-                altitude = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, pressure)
+                baroAltitude = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, pressure)
             }
             Sensor.TYPE_LIGHT -> lux = e.values[0]
             Sensor.TYPE_MAGNETIC_FIELD -> magField = sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2])
@@ -157,11 +225,13 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
 
     /** Speed in km/h and where it came from: the car's if it shares it, else the phone's GPS. Also adds up the trip. */
     private fun speed(): Pair<Float?, String> {
-        val car = CarController.lastSpeed
+        // The car's speed only while it keeps arriving (3 s), else the phone's GPS (5 s); none = no speed, not 0.
+        val car = CarController.freshCarSpeed()
         val gps = CockpitData.freshGpsSpeed()
-        val (ms, src) = when { car != null -> car to "car"; gps != null -> gps to "gps"; else -> return null to "none" }
-        val now = SystemClock.uptimeMillis()
-        if (lastSpeedAt != 0L && now - lastSpeedAt < 5000) tripMeters += ms * (now - lastSpeedAt) / 1000.0
+        val now = SystemClock.elapsedRealtime()   // keeps counting while the phone sleeps, unlike uptimeMillis
+        val (ms, src) = when { car != null -> car to "car"; gps != null -> gps to "gps"; else -> { lastSpeedAt = 0L; return null to "none" } }
+        // The trip adds speed × time between valid readings; a gap (no speed, > 5 s) is not bridged.
+        if (lastSpeedAt != 0L && now - lastSpeedAt in 1L..5000L) tripMeters += ms * (now - lastSpeedAt) / 1000.0
         lastSpeedAt = now
         return ms * 3.6f to src
     }
@@ -176,28 +246,44 @@ class SpaceshipView(ctx: Context) : FrameLayout(ctx), SensorEventListener {
 
     private fun pushNow() {
         val (kmh, src) = speed()
+        val mi = Prefs.miles(context)
+        val k = if (mi) 0.621371 else 1.0   // km -> miles when the user drives in miles
         val o = JSONObject()
-            .put("speed", num(kmh?.toDouble()?.coerceAtLeast(0.0))).put("src", src).put("hasLoc", CockpitData.hasLocation(context))
+            .put("units", if (mi) "mph" else "kmh")
+            .put("speed", num(kmh?.toDouble()?.coerceAtLeast(0.0)?.times(k))).put("src", src).put("hasLoc", CockpitData.hasLocation(context))
             .put("pitch", num(pitch)).put("roll", num(roll)).put("heading", num(heading))
             .put("g", num(sqrt(gX * gX + gY * gY + gZ * gZ))).put("gPeak", num(gPeak))
             .put("lx", num(lateralX())).put("ly", num(lateralY()))
             .put("trail", JSONArray(trail.filter { it.first.isFinite() && it.second.isFinite() }.map { JSONArray(listOf(it.first.toDouble(), it.second.toDouble())) }))
-            .put("alt", if (altitude.isNaN()) JSONObject.NULL else altitude.toDouble())
+            .put("alt", altitude().let { if (it.isNaN()) JSONObject.NULL else it.toDouble() })
+            .put("altMsl", CockpitData.gpsAltitudeIsMsl)
             .put("press", if (pressure.isNaN()) JSONObject.NULL else pressure.toDouble())
             .put("lux", if (lux.isNaN()) JSONObject.NULL else lux.toDouble())
             .put("mag", if (magField.isNaN()) JSONObject.NULL else magField.toDouble())
             .put("rot", num(rotRate)).put("batt", if (battery < 0) JSONObject.NULL else battery)
-            .put("odo", CarController.odometerMeters?.let { it / 1000.0 } ?: JSONObject.NULL)
+            .put("odo", CarController.odometerMeters?.let { it / 1000.0 * k } ?: JSONObject.NULL)
             .put("fuel", CarController.energyPercent?.toDouble() ?: JSONObject.NULL)
-            .put("range", CarController.rangeMeters?.let { it / 1000.0 } ?: JSONObject.NULL)
-            .put("trip", tripMeters / 1000.0).put("driveMin", (System.currentTimeMillis() - departed) / 60000)
+            .put("range", CarController.rangeMeters?.let { it / 1000.0 * k } ?: JSONObject.NULL)
+            .put("trip", tripMeters / 1000.0 * k).put("driveMin", (System.currentTimeMillis() - departed) / 60000)
             .put("driving", driving)
+            .put("night", night)
+            .put("status", JSONObject().put("gps", gpsStatus()).put("gyro", sensorStatus(Sensor.TYPE_GYROSCOPE)).put("baro", sensorStatus(Sensor.TYPE_PRESSURE)))
             .put("theme", Prefs.sp(context).getString("cockpit_theme", "ship"))
-        nowPlaying(SystemClock.uptimeMillis())?.let { (l, t) -> o.put("np", JSONObject().put("label", l).put("time", t)) } ?: o.put("np", JSONObject.NULL)
+        // The player over the cockpit shows the music now; the page's own strip stays as the fallback.
+        if (player.visibility == VISIBLE) o.put("np", JSONObject.NULL).put("npOverlay", true)
+        else { o.put("npOverlay", false); nowPlaying(SystemClock.uptimeMillis())?.let { (l, t) -> o.put("np", JSONObject().put("label", l).put("time", t)) } ?: o.put("np", JSONObject.NULL) }
         CockpitData.weather?.let { w ->
-            o.put("wx", JSONObject().put("icon", w.icon).put("temp", num(w.tempC)).put("sky", w.sky).put("hum", w.humidity)
-                .put("press", num(w.pressureHpa)).put("wind", num(w.windKmh))
-                .put("aqi", w.aqi ?: JSONObject.NULL).put("pm25", num(w.pm25)))
+            o.put("wx", JSONObject().put("icon", w.icon).put("temp", num(w.tempC)).put("sky", w.sky).put("hum", w.humidity ?: JSONObject.NULL)
+                .put("press", num(w.pressureHpa)).put("wind", num(w.windKmh * k))
+                .put("aqi", w.aqi ?: JSONObject.NULL).put("pm25", num(w.pm25))
+                // Area data (model estimates for the area, not the car): null = not given.
+                .put("windFrom", num(w.windFromDeg)).put("gust", num(w.gustKmh?.times(k))).put("feels", num(w.feelsC))
+                .put("dew", num(w.dewC)).put("precip", num(w.precipMm)).put("cloud", w.cloudPct ?: JSONObject.NULL)
+                .put("vis", num(w.visibilityM?.let { it / 1000.0 * k })).put("uv", num(w.uv))
+                .put("pm10", num(w.pm10)).put("no2", num(w.no2)).put("o3", num(w.ozone))
+                .put("sunrise", w.sunrise ?: JSONObject.NULL).put("sunset", w.sunset ?: JSONObject.NULL)
+                .put("validTime", w.validTime ?: JSONObject.NULL).put("aqiValidTime", w.aqiValidTime ?: JSONObject.NULL)
+                .put("ageMin", (System.currentTimeMillis() - w.at) / 60000))
         } ?: o.put("wx", JSONObject.NULL)
         web.evaluateJavascript("window.C&&C.update($o)", null)
     }
