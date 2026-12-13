@@ -1028,5 +1028,13 @@
  "Any app as it is on the phone, e.g. game streaming (parked only)": "Herhangi bir uygulama telefondaki gibi, ör. oyun yayını (yalnızca park halinde)",
  "Signed in": "Giriş yapıldı",
  "Not signed in": "Giriş yapılmadı",
- "Account": "Hesap"
+ "Account": "Hesap",
+ "Car screen margins": "Araç ekranı kenar boşlukları",
+ "If Android Auto covers part of Layby, move it inward": "Android Auto Layby'nin bir kısmını kapatıyorsa içeri kaydır",
+ "Left %1$s · top %2$s · right %3$s · bottom %4$s": "Sol %1$s · üst %2$s · sağ %3$s · alt %4$s",
+ "Left": "Sol",
+ "Top": "Üst",
+ "Right": "Sağ",
+ "Bottom": "Alt",
+ "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "Bunu yalnızca Android Auto'nun kendi düğmeleri Layby'nin bir kısmını kapatıyorsa kullan. Kaydırıcıları hareket ettirirken araç ekranını izleyebilirsin."
 }

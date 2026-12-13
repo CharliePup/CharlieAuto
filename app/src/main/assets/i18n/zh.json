@@ -1028,5 +1028,13 @@
  "Any app as it is on the phone, e.g. game streaming (parked only)": "任意应用按手机上的样子显示，例如游戏串流（仅限停车时）",
  "Signed in": "已登录",
  "Not signed in": "未登录",
- "Account": "账户"
+ "Account": "账户",
+ "Car screen margins": "车机屏幕边距",
+ "If Android Auto covers part of Layby, move it inward": "如果 Android Auto 遮住了 Layby 的一部分，就把它向内移",
+ "Left %1$s · top %2$s · right %3$s · bottom %4$s": "左 %1$s · 上 %2$s · 右 %3$s · 下 %4$s",
+ "Left": "左",
+ "Top": "上",
+ "Right": "右",
+ "Bottom": "下",
+ "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "仅当 Android Auto 自带的按钮遮住 Layby 的一部分时使用。拖动滑块时可以看着车机屏幕。"
 }

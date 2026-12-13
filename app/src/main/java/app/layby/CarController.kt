@@ -56,10 +56,20 @@ object CarController {
         handler.post { applyVisibleArea() }
     }
 
+    /** Settings › Car screen margins changed: apply them now. */
+    fun refreshMargins() { handler.post { applyVisibleArea() } }
+
     private fun applyVisibleArea() {
         val v = presentation?.uiOrNull ?: return
+        // The user's own margins (Settings › Car screen margins), added to what Android Auto reports: a safety net for
+        // Android Auto versions that cover part of the screen without saying so (the new beta's side bar).
+        val m = Prefs.carMargins(v.context); val d = v.resources.displayMetrics.density
+        val ml = (m[0] * d).toInt(); val mt = (m[1] * d).toInt(); val mr = (m[2] * d).toInt(); val mb = (m[3] * d).toInt()
         val r = visibleArea
-        if (r == null || w <= 0 || h <= 0 || r.isEmpty) { v.setPadding(0, 0, 0, 0); return }
+        if (r == null || w <= 0 || h <= 0 || r.isEmpty) {
+            if (v.paddingLeft != ml || v.paddingTop != mt || v.paddingRight != mr || v.paddingBottom != mb) v.setPadding(ml, mt, mr, mb)
+            return
+        }
         val panel = w / 5 // a side panel, not a column of buttons
         val left = r.left.takeIf { it >= panel } ?: 0
         val right = (w - r.right).takeIf { it >= panel } ?: 0
@@ -68,8 +78,9 @@ object CarController {
         // clear, whatever its height. The top is left alone: some cars (Dacia, 3.2.1-beta13) report a strip there
         // that nothing covers, and keeping it clear left an empty black band above Layby.
         val bottom = (h - r.bottom).coerceIn(0, h / 2)
-        if (v.paddingLeft != left || v.paddingRight != right || v.paddingBottom != bottom || v.paddingTop != 0) {
-            v.setPadding(left, 0, right, bottom)
+        val pl = left + ml; val pt = mt; val pr = right + mr; val pb = bottom + mb
+        if (v.paddingLeft != pl || v.paddingRight != pr || v.paddingBottom != pb || v.paddingTop != pt) {
+            v.setPadding(pl, pt, pr, pb)
         }
     }
 

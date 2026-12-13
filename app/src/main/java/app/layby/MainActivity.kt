@@ -329,6 +329,10 @@ class MainActivity : AppCompatActivity() {
             u.pill(if (moving) tr("On") else tr("Off"), if (moving) PhoneUi.GREEN else PhoneUi.MUTED, filled = moving) {
                 AmbientView.setOn(this, !moving); render()
             }))
+        val mg = Prefs.carMargins(this)
+        u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_screen), tr("Car screen margins"),
+            if (mg.all { it == 0 }) tr("If Android Auto covers part of Layby, move it inward") else tr("Left %1\$s · top %2\$s · right %3\$s · bottom %4\$s", mg[0], mg[1], mg[2], mg[3]),
+            { pickMargins() }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_order), tr("Car screen tiles"), tr("Put the tiles in your order, hide the ones you don't use"),
             { startActivity(Intent(this, TilesActivity::class.java)) }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
@@ -387,6 +391,35 @@ class MainActivity : AppCompatActivity() {
 
     private fun openLink(url: String) {
         try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { toast(tr("Open %1\$s in your browser", url)) }
+    }
+
+    /** Four sliders, applied live on the car while you move them. */
+    private fun pickMargins() {
+        val d = resources.displayMetrics.density
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((20 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), 0) }
+        val names = listOf(tr("Left"), tr("Top"), tr("Right"), tr("Bottom"))
+        val now = Prefs.carMargins(this)
+        names.forEachIndexed { i, n ->
+            val label = android.widget.TextView(this).apply { textSize = 15f; text = "$n: ${now[i]}" }
+            box.addView(label)
+            box.addView(android.widget.SeekBar(this).apply {
+                max = 160; progress = now[i]
+                setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, user: Boolean) {
+                        if (!user) return
+                        label.text = "$n: $p"; Prefs.setCarMargin(this@MainActivity, i, p); CarController.refreshMargins()
+                    }
+                    override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+                    override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
+                })
+            })
+        }
+        android.app.AlertDialog.Builder(this).setTitle(tr("Car screen margins"))
+            .setMessage(tr("Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders."))
+            .setView(box)
+            .setPositiveButton(tr("Done")) { _, _ -> render() }
+            .setNeutralButton(tr("Reset")) { _, _ -> (0..3).forEach { Prefs.setCarMargin(this, it, 0) }; CarController.refreshMargins(); render() }
+            .show()
     }
 
     private fun openOnPhone(s: Site) {

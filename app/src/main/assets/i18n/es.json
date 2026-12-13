@@ -1028,5 +1028,13 @@
  "Any app as it is on the phone, e.g. game streaming (parked only)": "Cualquier app tal como está en el móvil, p. ej. game streaming (solo aparcado)",
  "Signed in": "Sesión iniciada",
  "Not signed in": "Sesión no iniciada",
- "Account": "Cuenta"
+ "Account": "Cuenta",
+ "Car screen margins": "Márgenes de la pantalla del coche",
+ "If Android Auto covers part of Layby, move it inward": "Si Android Auto tapa parte de Layby, muévelo hacia dentro",
+ "Left %1$s · top %2$s · right %3$s · bottom %4$s": "Izquierda %1$s · arriba %2$s · derecha %3$s · abajo %4$s",
+ "Left": "Izquierda",
+ "Top": "Arriba",
+ "Right": "Derecha",
+ "Bottom": "Abajo",
+ "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "Úsalo solo si los botones de Android Auto tapan parte de Layby. Puedes mirar la pantalla del coche mientras mueves los controles."
 }
