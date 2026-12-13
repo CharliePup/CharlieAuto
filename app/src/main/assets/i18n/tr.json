@@ -1019,5 +1019,11 @@
  "Every cockpit look, F1 included": "Tüm kokpit görünümleri, F1 dahil",
  "Lyrics and music videos for your songs": "Şarkıların için sözler ve müzik videoları",
  "A thank-you for any contribution on Ko-fi. Layby stays free.": "Ko-fi'deki her katkı için bir teşekkür. Layby ücretsiz kalır.",
- "See": "Gör"
+ "See": "Gör",
+ "Stop": "Durdur",
+ "Show": "Göster",
+ "Showing the phone screen on the car": "Telefon ekranı araçta",
+ "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "Telefon uygulamaları araçta kutucuk olarak ya da tüm telefon ekranı (yalnızca park halinde)",
+ "The whole phone screen": "Tüm telefon ekranı",
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "Herhangi bir uygulama telefondaki gibi, ör. oyun yayını (yalnızca park halinde)"
 }

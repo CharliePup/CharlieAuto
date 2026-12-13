@@ -1019,5 +1019,11 @@
  "Every cockpit look, F1 included": "所有驾驶舱外观，包括 F1",
  "Lyrics and music videos for your songs": "为你的歌曲显示歌词和音乐视频",
  "A thank-you for any contribution on Ko-fi. Layby stays free.": "感谢你在 Ko-fi 上的任意金额支持。Layby 永久免费。",
- "See": "查看"
+ "See": "查看",
+ "Stop": "停止",
+ "Show": "显示",
+ "Showing the phone screen on the car": "手机屏幕正在车上显示",
+ "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "手机应用以图块显示在车上，或显示整个手机屏幕（仅限停车时）",
+ "The whole phone screen": "整个手机屏幕",
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "任意应用按手机上的样子显示，例如游戏串流（仅限停车时）"
 }

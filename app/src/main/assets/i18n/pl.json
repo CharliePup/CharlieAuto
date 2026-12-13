@@ -1019,5 +1019,11 @@
  "Every cockpit look, F1 included": "Każdy wygląd kokpitu, także F1",
  "Lyrics and music videos for your songs": "Teksty i teledyski do twoich piosenek",
  "A thank-you for any contribution on Ko-fi. Layby stays free.": "Podziękowanie za każdy wkład na Ko-fi. Layby pozostaje darmowy.",
- "See": "Zobacz"
+ "See": "Zobacz",
+ "Stop": "Zatrzymaj",
+ "Show": "Pokaż",
+ "Showing the phone screen on the car": "Ekran telefonu jest w aucie",
+ "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "Aplikacje z telefonu jako kafelki w aucie albo cały ekran telefonu (tylko na postoju)",
+ "The whole phone screen": "Cały ekran telefonu",
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "Dowolna aplikacja tak jak na telefonie, np. streaming gier (tylko na postoju)"
 }

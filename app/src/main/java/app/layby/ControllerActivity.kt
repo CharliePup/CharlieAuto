@@ -38,6 +38,7 @@ import kotlin.math.min
 class ControllerActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var pad: PadView
     private var sm: SensorManager? = null
+    private lateinit var navBar: android.widget.LinearLayout
     private val gameListener: () -> Unit = { runOnUiThread { applyGame() } }
     private val stateListener: () -> Unit = { runOnUiThread { pad.invalidate() } }
 
@@ -51,7 +52,29 @@ class ControllerActivity : AppCompatActivity(), SensorEventListener {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         pad = PadView(this)
-        setContentView(pad)
+        // Back and Home always at the bottom of the games list (the app's own tab bar isn't on this screen).
+        navBar = android.widget.LinearLayout(this).apply {
+            setBackgroundColor(0xFF0E0F14.toInt())
+            val d = resources.displayMetrics.density
+            fun item(icon: Int, label: String, act: () -> Unit) = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+                isClickable = true; setOnClickListener { act() }
+                addView(android.widget.ImageView(context).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFE6E8F0.toInt()) },
+                    android.widget.LinearLayout.LayoutParams((24 * d).toInt(), (24 * d).toInt()))
+                addView(android.widget.TextView(context).apply { text = label; textSize = 13f; setTextColor(0xFFE6E8F0.toInt()); gravity = android.view.Gravity.CENTER })
+            }
+            addView(item(R.drawable.ic_back, tr("Back")) { finish() }, android.widget.LinearLayout.LayoutParams(0, -1, 1f))
+            addView(item(R.drawable.ic_home, tr("Home")) {
+                startActivity(android.content.Intent(this@ControllerActivity, MainActivity::class.java).putExtra("launchpad", true)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                finish()
+            }, android.widget.LinearLayout.LayoutParams(0, -1, 1f))
+        }
+        val navH = (64 * resources.displayMetrics.density).toInt()
+        setContentView(android.widget.FrameLayout(this).apply {
+            addView(pad, android.widget.FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = navH })
+            addView(navBar, android.widget.FrameLayout.LayoutParams(-1, navH, android.view.Gravity.BOTTOM))
+        })
         sm = getSystemService(SENSOR_SERVICE) as SensorManager
         startFrom(intent)
     }
@@ -95,6 +118,12 @@ class ControllerActivity : AppCompatActivity(), SensorEventListener {
     private fun applyGame() {
         val g = GameInput.current
         pad.game = g
+        // The bar is for the games list; a running game keeps the whole screen for its controls.
+        navBar.visibility = if (g == null) android.view.View.VISIBLE else android.view.View.GONE
+        (pad.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { lp ->
+            val b = if (g == null) (64 * resources.displayMetrics.density).toInt() else 0
+            if (lp.bottomMargin != b) { lp.bottomMargin = b; pad.layoutParams = lp }
+        }
         // The list of games reads best upright; the controller is held sideways once a game is running.
         val want = if (g == null) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         if (requestedOrientation != want) requestedOrientation = want

@@ -82,6 +82,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Home from the games list: back to the Launchpad tab. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent); setIntent(intent)
+        if (intent.getBooleanExtra("launchpad", false)) showTab(true)
+    }
+
     private fun showTab(launchpad: Boolean) {
         onPad = launchpad
         padScroll?.visibility = if (launchpad) android.view.View.VISIBLE else android.view.View.GONE
@@ -278,13 +284,6 @@ class MainActivity : AppCompatActivity() {
         val ex = u.card()
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_landscape, bg = 0xFF1F4E79.toInt()), tr("Screensaver"), tr("Aerial videos, day or night by the clock"),
             { startActivity(Intent(this, ScreensaverSettingsActivity::class.java)) }, u.chevron()))
-        u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_screen, bg = 0xFF00439C.toInt()),
-            if (Mirror.isRunning) tr("Stop showing the phone on the car") else tr("Phone screen on the car"),
-            tr("Any phone app on the car screen, e.g. game streaming (parked only)"),
-            {
-                if (Mirror.isRunning) { Mirror.stop(); toast(tr("Stopped showing the phone on the car screen")); render() }
-                else Mirror.start(this)
-            }, u.chevron()))
         val vidsOn = VideosView.hasAccess(this)
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_video, bg = 0xFF00695C.toInt()), tr("Phone videos on the car"),
             if (vidsOn) tr("On · the Phone videos tile plays the videos saved on this phone")
@@ -305,8 +304,13 @@ class MainActivity : AppCompatActivity() {
             }))
         val nApps = PhoneApps.chosen(this).size
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_apps, bg = 0xFF2E7D32.toInt()), tr("Phone apps on the car"),
-            if (nApps == 0) tr("Add any app from your phone as a tile on the car screen") else tr("%1\$s app%2\$s on the car screen", nApps, if (nApps == 1) "" else "s"),
-            { startActivity(Intent(this, PhoneAppsActivity::class.java)) }, u.chevron()))
+            // One row for both ways (it used to be two): apps as tiles, or the whole phone screen.
+            if (Mirror.isRunning) tr("Showing the phone screen on the car")
+            else if (nApps == 0) tr("Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)")
+            else tr("%1\$s app%2\$s on the car screen", nApps, if (nApps == 1) "" else "s"),
+            { startActivity(Intent(this, PhoneAppsActivity::class.java)) },
+            if (Mirror.isRunning) u.pill(tr("Stop"), PhoneUi.RED) { Mirror.stop(); toast(tr("Stopped showing the phone on the car screen")); render() }
+            else u.chevron()))
         list.addView(ex)
 
         // Car screen

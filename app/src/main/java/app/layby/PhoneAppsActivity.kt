@@ -50,11 +50,21 @@ class PhoneAppsActivity : AppCompatActivity() {
         setImageDrawable(a.icon); layoutParams = LinearLayout.LayoutParams(ui.dp(40), ui.dp(40))
     }
 
+    override fun onResume() { super.onResume(); if (::col.isInitialized) render() }
+
     private fun render() {
         col.removeAllViews()
         val u = ui
         val chosen = PhoneApps.chosen(this)
         val mine = PhoneApps.chosenApps(this)
+        // The whole phone screen on the car (was its own row in Settings).
+        val c0 = u.card()
+        u.addRow(c0, u.row(u.icon(res = app.layby.R.drawable.ms_screen, bg = 0xFF00439C.toInt()), tr("The whole phone screen"),
+            tr("Any app as it is on the phone, e.g. game streaming (parked only)"), null,
+            if (Mirror.isRunning) u.pill(tr("Stop"), PhoneUi.RED) { Mirror.stop(); render() }
+            else u.pill(tr("Show"), PhoneUi.ACCENT, filled = true) { Mirror.start(this) }))
+        col.addView(c0)
+
         col.addView(u.section(tr("On the car screen")))
         val c1 = u.card()
         mine.forEach { a ->
