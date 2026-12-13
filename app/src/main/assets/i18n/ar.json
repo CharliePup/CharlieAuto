@@ -1043,5 +1043,14 @@
  "Last streaming service watched": "آخر خدمة بث تمت مشاهدتها",
  "Second side button": "زر الجانب الثاني",
  "Lyrics": "كلمات الأغنية",
- "Player": "المشغل"
+ "Player": "المشغل",
+ "%1$s saves exported": "تم تصدير %1$s من الحفظات",
+ "Couldn't save the file": "تعذّر حفظ الملف",
+ "%1$s saves restored": "تمت استعادة %1$s من الحفظات",
+ "No retro saves in that file": "لا توجد حفظات ريترو في هذا الملف",
+ "Saves": "الحفظات",
+ "Export saves": "تصدير الحفظات",
+ "Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play.": "تقدّمك في كل لعبة في ملف واحد لتحتفظ به (مثل Drive). يحفظ Layby أثناء اللعب.",
+ "Import saves": "استيراد الحفظات",
+ "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "من ملف حفظات، بعد إعادة تثبيت Layby أو على هاتف جديد. أضف ملفات الألعاب نفسها أيضًا."
 }

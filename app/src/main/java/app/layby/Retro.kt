@@ -78,6 +78,41 @@ object Retro {
         try { stateFile(c, file).writeBytes(Base64.decode(b64, Base64.DEFAULT)) } catch (e: Exception) {}
     }
 
+    /** How many games have a save. */
+    fun saveCount(c: Context) = states(c).listFiles { f -> f.name.endsWith(".state") }?.size ?: 0
+
+    /** All the saves (not the games themselves) as one small zip, to keep them outside Layby. */
+    fun exportSaves(c: Context, out: java.io.OutputStream): Int {
+        var n = 0
+        java.util.zip.ZipOutputStream(out).use { z ->
+            (states(c).listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".state") }.forEach { f ->
+                z.putNextEntry(java.util.zip.ZipEntry("layby-retro-saves/" + f.name)); f.inputStream().use { it.copyTo(z) }; z.closeEntry(); n++
+            }
+        }
+        return n
+    }
+
+    /** Puts saves from such a zip back (a game's save is replaced by the one in the file). */
+    fun importSaves(c: Context, input: java.io.InputStream): Int {
+        var n = 0
+        java.util.zip.ZipInputStream(input).use { z ->
+            while (true) {
+                val e = z.nextEntry ?: break
+                val name = e.name.substringAfterLast('/')
+                if (!e.isDirectory && name.endsWith(".state") && !name.startsWith(".") && name.length < 300) {
+                    val dest = File(states(c), name)
+                    if (dest.parentFile == states(c)) {
+                        var size = 0L; val buf = ByteArray(65536)
+                        dest.outputStream().use { o -> while (true) { val r = z.read(buf); if (r <= 0) break; size += r; if (size > 64_000_000) break; o.write(buf, 0, r) } }
+                        n++
+                    }
+                }
+                z.closeEntry()
+            }
+        }
+        return n
+    }
+
     fun loadState(c: Context, file: String): String {
         val f = stateFile(c, file)
         return if (f.isFile) Base64.encodeToString(f.readBytes(), Base64.NO_WRAP) else ""

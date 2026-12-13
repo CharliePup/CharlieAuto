@@ -1043,5 +1043,14 @@
  "Last streaming service watched": "Último servicio de streaming visto",
  "Second side button": "Segundo botón lateral",
  "Lyrics": "Letra",
- "Player": "Reproductor"
+ "Player": "Reproductor",
+ "%1$s saves exported": "%1$s partidas guardadas exportadas",
+ "Couldn't save the file": "No se pudo guardar el archivo",
+ "%1$s saves restored": "%1$s partidas guardadas restauradas",
+ "No retro saves in that file": "Ese archivo no tiene partidas retro guardadas",
+ "Saves": "Partidas guardadas",
+ "Export saves": "Exportar partidas",
+ "Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play.": "Tu progreso en cada juego, en un solo archivo para guardar (p. ej. en Drive). Layby guarda mientras juegas.",
+ "Import saves": "Importar partidas",
+ "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "Desde un archivo de partidas, tras reinstalar Layby o en un móvil nuevo. Añade también los mismos archivos de juego."
 }

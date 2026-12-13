@@ -26,6 +26,25 @@ class RetroLibraryActivity : AppCompatActivity() {
         }
     }
 
+    // Saves: out to a file you keep (Drive, Downloads…) and back in, e.g. after reinstalling Layby or on a new phone.
+    private val exportSaves = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        uri ?: return@registerForActivityResult
+        Net.io.execute {
+            val n = try { contentResolver.openOutputStream(uri)?.use { Retro.exportSaves(this, it) } ?: -1 } catch (_: Exception) { -1 }
+            runOnUiThread { Toast.makeText(this, if (n >= 0) tr("%1\$s saves exported", n) else tr("Couldn't save the file"), Toast.LENGTH_LONG).show() }
+        }
+    }
+    private val importSaves = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@registerForActivityResult
+        Net.io.execute {
+            val n = try { contentResolver.openInputStream(uri)?.use { Retro.importSaves(this, it) } ?: -1 } catch (_: Exception) { -1 }
+            runOnUiThread {
+                Toast.makeText(this, if (n > 0) tr("%1\$s saves restored", n) else tr("No retro saves in that file"), Toast.LENGTH_LONG).show()
+                render()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = tr("My retro games")
@@ -63,6 +82,17 @@ class RetroLibraryActivity : AppCompatActivity() {
         }
         col.addView(card)
         col.addView(ui.note(tr("To play: start Layby on the car, open Games › Retro console, choose a game with the D-pad and press A.")))
+        // Saves (the game files stay as they are: add them again after reinstalling)
+        val n = Retro.saveCount(this)
+        col.addView(ui.section(tr("Saves") + " · " + n))
+        val sv = ui.card()
+        ui.addRow(sv, ui.row(ui.icon(res = R.drawable.ms_folder), tr("Export saves"),
+            tr("Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play."),
+            { exportSaves.launch("Layby-retro-saves.zip") }, ui.chevron()))
+        ui.addRow(sv, ui.row(ui.icon(res = R.drawable.ms_folder), tr("Import saves"),
+            tr("From a saves file, after reinstalling Layby or on a new phone. Add the same game files too."),
+            { importSaves.launch(arrayOf("application/zip", "application/octet-stream")) }, ui.chevron()))
+        col.addView(sv)
         col.addView(ui.space(24))
     }
 }

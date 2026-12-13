@@ -1043,5 +1043,14 @@
  "Last streaming service watched": "En son izlenen yayın hizmeti",
  "Second side button": "İkinci yan düğme",
  "Lyrics": "Şarkı sözleri",
- "Player": "Oynatıcı"
+ "Player": "Oynatıcı",
+ "%1$s saves exported": "%1$s kayıt dışa aktarıldı",
+ "Couldn't save the file": "Dosya kaydedilemedi",
+ "%1$s saves restored": "%1$s kayıt geri yüklendi",
+ "No retro saves in that file": "Bu dosyada retro kayıt yok",
+ "Saves": "Kayıtlar",
+ "Export saves": "Kayıtları dışa aktar",
+ "Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play.": "Her oyundaki ilerlemen, saklaman için tek bir dosyada (ör. Drive'da). Layby sen oynarken kaydeder.",
+ "Import saves": "Kayıtları içe aktar",
+ "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "Bir kayıt dosyasından, Layby'yi yeniden yükledikten sonra veya yeni bir telefonda. Aynı oyun dosyalarını da ekle."
 }
