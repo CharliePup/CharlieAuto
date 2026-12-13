@@ -11,8 +11,8 @@ android {
         applicationId = "app.layby"
         minSdk = 26
         targetSdk = 35
-        versionCode = 87
-        versionName = "3.2.2-beta2"
+        versionCode = 88
+        versionName = "3.2.2-beta3"
     }
 
     // Release signing: the key is never stored in the repository. GitHub Actions passes it in from

@@ -27,21 +27,40 @@ function since(p) {
   if (p === 3) { d.setMonth(0); d.setDate(1); }
   return d.toISOString();
 }
+// Last scores seen, shown at once while fresh ones load (the first answer can take a few seconds).
+try { cache = JSON.parse(localStorage.getItem('scores_cache') || '{}') || {}; } catch (e) { cache = {}; }
+async function fetchOne(g, p) {
+  const key = g + ':' + p, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch(API, { method: 'POST', signal: ctl.signal, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_game: GAMES[g], p_since: since(p), p_limit: 10 }) });
+    if (!r.ok) throw 0; cache[key] = await r.json();
+    try { localStorage.setItem('scores_cache', JSON.stringify(cache)); } catch (e) {}
+    return true;
+  } catch (e) { return false; } finally { clearTimeout(t); }
+}
 async function load() {
   const key = gi + ':' + pi; rows = cache[key] || null; err = false;
-  try {
-    const r = await fetch(API, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_game: GAMES[gi], p_since: since(pi), p_limit: 10 }) });
-    if (!r.ok) throw 0; const j = await r.json(); cache[key] = j; if (key === gi + ':' + pi) rows = j;
-  } catch (e) { if (key === gi + ':' + pi && !rows) err = true; }
+  const ok = await fetchOne(gi, pi);
+  if (key === gi + ':' + pi) { rows = cache[key] || null; if (!ok && !rows) err = true; }
 }
-load(); setInterval(() => { cache = {}; load(); }, 60000);
+// The tab on screen first, then the others in the background, so switching is instant.
+load().then(() => { for (let g = 0; g < GAMES.length; g++) for (let p = 0; p < 4; p++) if (g !== gi || p !== pi) fetchOne(g, p); });
+setInterval(load, 60000);
+function pick(g, p) { if (g === gi && p === pi) return; gi = g; pi = p; beep(660, 40); load(); }
+// Tabs can be tapped on the car screen too (before, only the phone's pad changed them).
+let hits = [];
+addEventListener('pointerdown', e => {
+  const x = e.clientX * devicePixelRatio, y = e.clientY * devicePixelRatio;
+  const h = hits.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+  if (h) pick(h.g ?? gi, h.p ?? pi);
+});
 L.input = (x, y, a, b) => {
   const moved = (Math.abs(x) > 0.5 && Math.abs(last.x) <= 0.5) || (Math.abs(y) > 0.5 && Math.abs(last.y) <= 0.5);
-  if (moved) { if (Math.abs(x) > Math.abs(y)) gi = (gi + (x > 0 ? 1 : GAMES.length - 1)) % GAMES.length; else pi = (pi + (y > 0 ? 1 : 3)) % 4; beep(660, 40); load(); }
+  if (moved) { if (Math.abs(x) > Math.abs(y)) pick((gi + (x > 0 ? 1 : GAMES.length - 1)) % GAMES.length, pi); else pick(gi, (pi + (y > 0 ? 1 : 3)) % 4); }
   last = { x, y };
 };
 loop(dt => {
-  const g = ctx, u = U();
+  const g = ctx, u = U(); hits = [];
   const bgG = g.createRadialGradient(W / 2, H * 0.18, H * 0.05, W / 2, H * 0.5, W * 0.72);
   bgG.addColorStop(0, '#182145'); bgG.addColorStop(0.55, '#0c1126'); bgG.addColorStop(1, '#060814');
   g.fillStyle = bgG; g.fillRect(0, 0, W, H);
@@ -53,6 +72,7 @@ loop(dt => {
   const gw = Math.min(W * 0.36, u * 36), gh = u * 6.2, gy = u * 12.2;
   GAMES.forEach((k, i) => {
     const x = W / 2 + (i - 0.5) * (gw + u * 3), on = i === gi;
+    hits.push({ x: x - gw / 2, y: gy - u, w: gw, h: gh + u * 2, g: i });
     g.fillStyle = on ? '#2a6df4' : 'rgba(255,255,255,0.07)';
     g.strokeStyle = on ? '#7ab2ff' : 'rgba(255,255,255,0.14)'; g.lineWidth = on ? 2.5 : 1.5;
     g.beginPath(); g.roundRect(x - gw / 2, gy, gw, gh, gh / 2); g.fill(); g.stroke();
@@ -63,6 +83,7 @@ loop(dt => {
   const pw = Math.min((W * 0.88 - u * 6) / 4, u * 24), ph = u * 5.2, py = u * 20.5;
   T.periods.forEach((p, i) => {
     const x = W / 2 + (i - 1.5) * (pw + u * 1.8), on = i === pi;
+    hits.push({ x: x - pw / 2, y: py - u, w: pw, h: ph + u * 2, p: i });
     g.fillStyle = on ? '#ffd54f' : 'rgba(255,255,255,0.06)';
     g.beginPath(); g.roundRect(x - pw / 2, py, pw, ph, ph / 2); g.fill();
     txt(p, x, py + ph / 2, Math.min(u * 2.4, pw * 0.14), on ? '#12182b' : '#9aa6c4', 'center', false);
