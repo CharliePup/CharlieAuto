@@ -329,6 +329,12 @@ class MainActivity : AppCompatActivity() {
             u.pill(if (moving) tr("On") else tr("Off"), if (moving) PhoneUi.GREEN else PhoneUi.MUTED, filled = moving) {
                 AmbientView.setOn(this, !moving); render()
             }))
+        u.addRow(car, u.row(u.icon(res = SideButton.icon(this)), tr("Second side button"), SideButton.label(this), {
+            val ch = SideButton.choices(this); val cur = SideButton.get(this)
+            android.app.AlertDialog.Builder(this).setTitle(tr("Second side button"))
+                .setSingleChoiceItems(ch.map { it.second }.toTypedArray(), ch.indexOfFirst { it.first == cur }) { d, i -> SideButton.set(this, ch[i].first); d.dismiss(); render() }
+                .setNegativeButton(tr("Cancel"), null).show()
+        }, u.chevron()))
         val mg = Prefs.carMargins(this)
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_screen), tr("Car screen margins"),
             if (mg.all { it == 0 }) tr("If Android Auto covers part of Layby, move it inward") else tr("Left %1\$s · top %2\$s · right %3\$s · bottom %4\$s", mg[0], mg[1], mg[2], mg[3]),

@@ -352,6 +352,10 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         return true
     }
 
+    /** The second side button: Live TV, the music player, a streaming service or the last one watched (Settings). */
+    private var sideTwo: ImageView? = null
+    fun refreshSideButton() { sideTwo?.setImageResource(SideButton.icon(context)) }
+
     /** Icon sidebar on the left, like Android Auto's own: Home, Back, Keyboard, Fill screen, Reload. */
     private fun buildSidebar(): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -377,7 +381,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }
         fun add(v: View) = addView(v, LinearLayout.LayoutParams(dp(56), dp(56)).apply { topMargin = dp(8); bottomMargin = dp(8) })
         add(icon(R.drawable.ic_home) { showHome() })
-        add(icon(R.drawable.ic_tv) { showTv() })
+        sideTwo = icon(SideButton.icon(context)) { SideButton.press(this@CarUi) }
+        add(sideTwo!!)
         add(icon(R.drawable.ic_back) { back() })
         add(icon(R.drawable.ic_keyboard) { CarController.openKeyboard?.invoke() })
         add(icon(R.drawable.ic_fill) { toggleFill() }.apply { setOnLongClickListener { moveFill(); true } })

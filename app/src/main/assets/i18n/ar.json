@@ -1038,5 +1038,8 @@
  "Bottom": "أسفل",
  "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "استخدم هذا فقط إذا غطّت أزرار Android Auto جزءًا من Layby. يمكنك مشاهدة شاشة السيارة أثناء تحريك المنزلقات.",
  "Vibration on the phone": "الاهتزاز على الهاتف",
- "A short tick when you press a button for the car or play a game": "نقرة قصيرة عند الضغط على زر للسيارة أو أثناء اللعب"
+ "A short tick when you press a button for the car or play a game": "نقرة قصيرة عند الضغط على زر للسيارة أو أثناء اللعب",
+ "Music player": "مشغل الموسيقى",
+ "Last streaming service watched": "آخر خدمة بث تمت مشاهدتها",
+ "Second side button": "زر الجانب الثاني"
 }

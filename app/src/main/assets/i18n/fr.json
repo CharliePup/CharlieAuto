@@ -1038,5 +1038,8 @@
  "Bottom": "Bas",
  "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "À utiliser seulement si les boutons d'Android Auto cachent une partie de Layby. Vous pouvez regarder l'écran de la voiture en bougeant les curseurs.",
  "Vibration on the phone": "Vibration sur le téléphone",
- "A short tick when you press a button for the car or play a game": "Un petit tic quand vous appuyez sur un bouton pour la voiture ou jouez"
+ "A short tick when you press a button for the car or play a game": "Un petit tic quand vous appuyez sur un bouton pour la voiture ou jouez",
+ "Music player": "Lecteur de musique",
+ "Last streaming service watched": "Dernier service de streaming regardé",
+ "Second side button": "Deuxième bouton latéral"
 }
