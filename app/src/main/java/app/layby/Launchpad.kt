@@ -118,7 +118,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
             addView(text(tr("Find a film or series"), 15f, p.muted))
             isClickable = true; isFocusable = true
             contentDescription = tr("Find a film or series")
-            setOnClickListener { a.startActivity(Intent(a, FindActivity::class.java)) }
+            setOnClickListener { Haptics.tap(a); a.startActivity(Intent(a, FindActivity::class.java)) }
         }, lp(top = 12, h = 50))
 
         // Continue watching
@@ -140,7 +140,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
                     addView(frame, LayoutParams(dp(148), dp(84)))
                     addView(text(e.title, 13f, p.text).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(4), 0, 0) }, LayoutParams(dp(148), WRAP))
                     contentDescription = e.title
-                    setOnClickListener { result(CarController.ui?.openUrlFromPhone(e.resumeUrl, site?.desktop ?: true)) }
+                    setOnClickListener { Haptics.tap(a); result(CarController.ui?.openUrlFromPhone(e.resumeUrl, site?.desktop ?: true)) }
                 }, LayoutParams(WRAP, WRAP).apply { rightMargin = dp(10) })
             }
             addView(HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; addView(row) })
@@ -269,7 +269,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
                     LayoutParams(dp(64), WRAP))
                 contentDescription = act.name
                 isClickable = true; isFocusable = true
-                setOnClickListener { try { c.transportControls.sendCustomAction(act, null) } catch (_: Exception) {}; postDelayed({ extrasKey = ""; refresh() }, 500) }
+                setOnClickListener { Haptics.tap(a); try { c.transportControls.sendCustomAction(act, null) } catch (_: Exception) {}; postDelayed({ extrasKey = ""; refresh() }, 500) }
             }, LayoutParams(0, WRAP, 1f))
         }
     }
@@ -336,7 +336,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
         })
         tag = iv
         contentDescription = if (enabled) label else label + ". " + tr("When parked")
-        if (enabled) { isClickable = true; isFocusable = true; setOnClickListener { onClick() } }
+        if (enabled) { isClickable = true; isFocusable = true; setOnClickListener { Haptics.tap(a); onClick() } }
     }
 
     private fun <T> grid(items: List<T>, cols: Int, height: Int = 108, make: (T) -> View) {
@@ -355,7 +355,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
         addView(text(label, 12f, p.text).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(dp(2), dp(4), dp(2), 0) })
         contentDescription = label
         isClickable = true; isFocusable = true
-        setOnClickListener { if (CarController.ui == null) result(tr("Car not connected")) else onClick() }
+        setOnClickListener { Haptics.tap(a); if (CarController.ui == null) result(tr("Car not connected")) else onClick() }
     }
 
     private fun roundButton(ic: Int, label: String, bg: Int, fg: Int, size: Int, onClick: () -> Unit) = ImageView(a).apply {
@@ -364,7 +364,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
         background = round(bg, 99)
         contentDescription = label
         layoutParams = LayoutParams(dp(size), dp(size))
-        setOnClickListener { onClick() }
+        setOnClickListener { Haptics.tap(a); onClick() }
     }
 
     /** Says on the phone why the car didn't open it (e.g. "When parked"); nothing when it worked. */

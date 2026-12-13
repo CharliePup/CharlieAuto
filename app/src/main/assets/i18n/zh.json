@@ -1036,5 +1036,7 @@
  "Top": "上",
  "Right": "右",
  "Bottom": "下",
- "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "仅当 Android Auto 自带的按钮遮住 Layby 的一部分时使用。拖动滑块时可以看着车机屏幕。"
+ "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "仅当 Android Auto 自带的按钮遮住 Layby 的一部分时使用。拖动滑块时可以看着车机屏幕。",
+ "Vibration on the phone": "手机振动",
+ "A short tick when you press a button for the car or play a game": "按下车机按钮或玩游戏时轻轻振动一下"
 }

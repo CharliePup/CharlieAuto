@@ -1036,5 +1036,7 @@
  "Top": "Üst",
  "Right": "Sağ",
  "Bottom": "Alt",
- "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "Bunu yalnızca Android Auto'nun kendi düğmeleri Layby'nin bir kısmını kapatıyorsa kullan. Kaydırıcıları hareket ettirirken araç ekranını izleyebilirsin."
+ "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "Bunu yalnızca Android Auto'nun kendi düğmeleri Layby'nin bir kısmını kapatıyorsa kullan. Kaydırıcıları hareket ettirirken araç ekranını izleyebilirsin.",
+ "Vibration on the phone": "Telefonda titreşim",
+ "A short tick when you press a button for the car or play a game": "Araç için bir düğmeye bastığında veya oyun oynarken kısa bir titreşim"
 }

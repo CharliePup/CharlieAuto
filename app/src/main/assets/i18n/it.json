@@ -1036,5 +1036,7 @@
  "Top": "Sopra",
  "Right": "Destra",
  "Bottom": "Sotto",
- "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "Usalo solo se i pulsanti di Android Auto coprono una parte di Layby. Puoi guardare lo schermo dell'auto mentre muovi i cursori."
+ "Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders.": "Usalo solo se i pulsanti di Android Auto coprono una parte di Layby. Puoi guardare lo schermo dell'auto mentre muovi i cursori.",
+ "Vibration on the phone": "Vibrazione sul telefono",
+ "A short tick when you press a button for the car or play a game": "Un breve tocco quando premi un pulsante per l'auto o giochi"
 }

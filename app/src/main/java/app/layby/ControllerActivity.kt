@@ -145,13 +145,7 @@ class ControllerActivity : AppCompatActivity(), SensorEventListener {
     }
     override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 
-    fun vibrate(ms: Int) {
-        try {
-            val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
-            else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
-            v.vibrate(VibrationEffect.createOneShot(ms.toLong(), min(255, 60 + ms)))
-        } catch (_: Exception) {}
-    }
+    fun vibrate(ms: Int) = Haptics.pulse(this, ms)
 
     /** What a game is and who can play it, from the "i" on its tile. */
     fun gameInfo(g: Game) {
@@ -919,7 +913,7 @@ class PadView(private val act: ControllerActivity) : View(act) {
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val g = game
         if (g == null) { pickerTouch(e); return true }
-        if (g.mode == Game.CARDS) { cardsTouch(e); return true }
+        if (g.mode == Game.CARDS) { if (e.actionMasked == MotionEvent.ACTION_DOWN) Haptics.tap(context); cardsTouch(e); return true }
         val i = e.actionIndex
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> down(e.getPointerId(i), e.getX(i), e.getY(i), g)
