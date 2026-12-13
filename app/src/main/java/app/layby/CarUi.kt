@@ -56,7 +56,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val saver = ScreensaverView(ctx) { showHome() }.apply { visibility = GONE }
     private val mirror = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = GONE }
     private val mirrorHint = TextView(ctx)
-    private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { showMirror(NowPlaying.SPOTIFY) } }
+    private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { showMirror(NowPlaying.SPOTIFY) }; onOpenPlayer = { openMusic() } }
     private val books = BooksView(ctx).apply { visibility = GONE }
     private val videos = VideosView(ctx).apply { visibility = GONE }
     private val media = MediaView(ctx).apply { visibility = GONE }
@@ -599,6 +599,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     fun setDriving(driving: Boolean) {
         isDriving = driving
+        driveMusic.setParked(!driving)
         if (driving) fillMusicRow()
         nowPlaying.text = web.title?.takeIf { web.url != null } ?: ""
         // Spaceship mode turns into a calm drive view (speed, heading, odometer, fuel…) instead of being covered.
@@ -677,7 +678,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private var musicOpen = false
     fun openMusic() {
         if (isDriving) return
-        musicOpen = true; fillMusicRow(); setCover(true)
+        musicOpen = true; fillMusicRow(); driveMusic.setParked(true); setCover(true)
+    }
+    /** The player's Lyrics button: the lyrics screen, whose Player button comes back. */
+    fun lyricsFromPlayer() {
+        if (isDriving) return
+        musicOpen = false; setCover(false)
+        if (lyrics.visibility != VISIBLE) showLyrics()
     }
     private fun closeMusic(): Boolean {
         if (!musicOpen) return false
