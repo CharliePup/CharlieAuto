@@ -1025,5 +1025,8 @@
  "Showing the phone screen on the car": "Ekran telefonu jest w aucie",
  "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "Aplikacje z telefonu jako kafelki w aucie albo cały ekran telefonu (tylko na postoju)",
  "The whole phone screen": "Cały ekran telefonu",
- "Any app as it is on the phone, e.g. game streaming (parked only)": "Dowolna aplikacja tak jak na telefonie, np. streaming gier (tylko na postoju)"
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "Dowolna aplikacja tak jak na telefonie, np. streaming gier (tylko na postoju)",
+ "Signed in": "Zalogowano",
+ "Not signed in": "Nie zalogowano",
+ "Account": "Konto"
 }

@@ -1025,5 +1025,8 @@
  "Showing the phone screen on the car": "شاشة الهاتف معروضة في السيارة",
  "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "تطبيقات هاتفك كمربعات في السيارة، أو شاشة الهاتف كاملة (عند التوقف فقط)",
  "The whole phone screen": "شاشة الهاتف كاملة",
- "Any app as it is on the phone, e.g. game streaming (parked only)": "أي تطبيق كما هو على الهاتف، مثل بث الألعاب (عند التوقف فقط)"
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "أي تطبيق كما هو على الهاتف، مثل بث الألعاب (عند التوقف فقط)",
+ "Signed in": "تم تسجيل الدخول",
+ "Not signed in": "لم يتم تسجيل الدخول",
+ "Account": "الحساب"
 }

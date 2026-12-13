@@ -1025,5 +1025,8 @@
  "Showing the phone screen on the car": "手机屏幕正在车上显示",
  "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "手机应用以图块显示在车上，或显示整个手机屏幕（仅限停车时）",
  "The whole phone screen": "整个手机屏幕",
- "Any app as it is on the phone, e.g. game streaming (parked only)": "任意应用按手机上的样子显示，例如游戏串流（仅限停车时）"
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "任意应用按手机上的样子显示，例如游戏串流（仅限停车时）",
+ "Signed in": "已登录",
+ "Not signed in": "未登录",
+ "Account": "账户"
 }

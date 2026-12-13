@@ -1025,5 +1025,8 @@
  "Showing the phone screen on the car": "Telefon ekranı araçta",
  "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "Telefon uygulamaları araçta kutucuk olarak ya da tüm telefon ekranı (yalnızca park halinde)",
  "The whole phone screen": "Tüm telefon ekranı",
- "Any app as it is on the phone, e.g. game streaming (parked only)": "Herhangi bir uygulama telefondaki gibi, ör. oyun yayını (yalnızca park halinde)"
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "Herhangi bir uygulama telefondaki gibi, ör. oyun yayını (yalnızca park halinde)",
+ "Signed in": "Giriş yapıldı",
+ "Not signed in": "Giriş yapılmadı",
+ "Account": "Hesap"
 }

@@ -1025,5 +1025,8 @@
  "Showing the phone screen on the car": "L'écran du téléphone est dans la voiture",
  "Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)": "Les applis du téléphone en tuiles dans la voiture, ou tout l'écran du téléphone (à l'arrêt)",
  "The whole phone screen": "Tout l'écran du téléphone",
- "Any app as it is on the phone, e.g. game streaming (parked only)": "N'importe quelle appli telle qu'elle est sur le téléphone, ex. game streaming (à l'arrêt)"
+ "Any app as it is on the phone, e.g. game streaming (parked only)": "N'importe quelle appli telle qu'elle est sur le téléphone, ex. game streaming (à l'arrêt)",
+ "Signed in": "Connecté",
+ "Not signed in": "Non connecté",
+ "Account": "Compte"
 }

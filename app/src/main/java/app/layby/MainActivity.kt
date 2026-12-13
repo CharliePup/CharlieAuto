@@ -251,8 +251,12 @@ class MainActivity : AppCompatActivity() {
         u.addRow(svc, u.row(u.icon(emoji = "🔎"), tr("Find a film or series"), tr("Which of your services has it, or which other one does"),
             { startActivity(Intent(this, FindActivity::class.java)) }, u.chevron()))
         Sites.load(this).forEach { s ->
-            u.addRow(svc, u.row(u.icon(url = Sites.iconUrl(s)), s.name, Site.shownHost(s.url), null,
-                u.pill(tr("Sign in"), PhoneUi.BLUE) { openOnPhone(s) },
+            // ✓ once you're signed in to it (from the service's own cookies in Layby's browser)
+            val st = SignIn.state(this, s)
+            u.addRow(svc, u.row(u.icon(url = Sites.iconUrl(s)), s.name,
+                when (st) { SignIn.State.IN -> "✓ " + tr("Signed in") + " · " + Site.shownHost(s.url); SignIn.State.OUT -> tr("Not signed in") + " · " + Site.shownHost(s.url); else -> Site.shownHost(s.url) },
+                null,
+                if (st == SignIn.State.IN) u.pill(tr("Account"), PhoneUi.GREEN) { openOnPhone(s) } else u.pill(tr("Sign in"), PhoneUi.BLUE) { openOnPhone(s) },
                 u.pill(tr("On car"), PhoneUi.ACCENT, filled = true) {
                     toast(CarController.openFromPhone(s.url, s.desktop) ?: tr("Opened on the car screen"))
                 }))
