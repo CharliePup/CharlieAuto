@@ -146,6 +146,13 @@ class HelpActivity : AppCompatActivity() {
             { showPerfReport() }, u.chevron()))
         page.addView(diag)
 
+        // ---- Android Auto install ----
+        val fixCard = u.card()
+        u.addRow(fixCard, u.row(u.icon(res = R.drawable.ms_folder), tr("Fix for Android Auto"),
+            tr("Installed by %1\$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.", Diagnostics.installerName(Diagnostics.installer(this))),
+            { AaInstall.start(this) }, u.chevron()))
+        page.addView(fixCard, u.lp(12))
+
         // ---- Backup ----
         page.addView(u.section(tr("Backup")))
         val bk = u.card()

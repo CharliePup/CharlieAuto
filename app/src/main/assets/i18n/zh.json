@@ -1052,5 +1052,12 @@
  "Export saves": "导出存档",
  "Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play.": "每个游戏的进度保存为一个文件，可妥善保存（例如存到云端硬盘）。Layby 会在你玩的时候自动保存。",
  "Import saves": "导入存档",
- "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "从存档文件导入，适用于重新安装 Layby 后或新手机。也请添加相同的游戏文件。"
+ "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "从存档文件导入，适用于重新安装 Layby 后或新手机。也请添加相同的游戏文件。",
+ "Allow Layby to install apps, then tap again": "请允许 Layby 安装应用，然后再点一次",
+ "Preparing Layby…": "正在准备 Layby…",
+ "Couldn't prepare the install. Try again.": "无法准备安装，请重试。",
+ "Fix": "修复",
+ "Fix for Android Auto": "为 Android Auto 修复",
+ "Installed by %1$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.": "由 %1$s 安装。重新安装 Layby（或安装最新版本），让 Android Auto 显示它。设置和游戏会保留。",
+ "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "由 %1$s 安装。Android Auto 只显示看起来来自 Google Play 的应用：点按“修复”，或用第 1 步中的应用重新安装。"
 }

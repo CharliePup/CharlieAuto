@@ -1052,5 +1052,12 @@
  "Export saves": "Eksportuj zapisy",
  "Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play.": "Postęp w każdej grze w jednym pliku do przechowania (np. na Dysku). Layby zapisuje podczas gry.",
  "Import saves": "Importuj zapisy",
- "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "Z pliku z zapisami, po ponownej instalacji Layby lub na nowym telefonie. Dodaj też te same pliki gier."
+ "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "Z pliku z zapisami, po ponownej instalacji Layby lub na nowym telefonie. Dodaj też te same pliki gier.",
+ "Allow Layby to install apps, then tap again": "Zezwól Layby na instalowanie aplikacji i dotknij ponownie",
+ "Preparing Layby…": "Przygotowuję Layby…",
+ "Couldn't prepare the install. Try again.": "Nie udało się przygotować instalacji. Spróbuj ponownie.",
+ "Fix": "Napraw",
+ "Fix for Android Auto": "Napraw dla Android Auto",
+ "Installed by %1$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.": "Zainstalowane przez %1$s. Instaluje Layby ponownie (lub najnowszą wersję), aby Android Auto je pokazywał. Ustawienia i gry zostają.",
+ "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "Zainstalowane przez %1$s. Android Auto pokazuje tylko aplikacje, które wyglądają na pobrane z Google Play: dotknij Napraw albo zainstaluj ponownie jedną z aplikacji z kroku 1."
 }

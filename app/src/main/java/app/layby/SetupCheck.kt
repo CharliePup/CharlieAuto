@@ -51,7 +51,8 @@ object SetupCheck {
         val okInstall = Diagnostics.installerLooksOk(inst)
         out += Item(okInstall, if (okInstall) tr("Installed the right way") else tr("Android Auto may hide Layby"),
             if (okInstall) tr("Installed by %1\$s. Android Auto should list Layby.", Diagnostics.installerName(inst))
-            else tr("Installed by %1\$s. Android Auto only lists apps that look like they came from Google Play: reinstall with one of the apps in step 1.", Diagnostics.installerName(inst)))
+            else tr("Installed by %1\$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.", Diagnostics.installerName(inst)),
+            if (okInstall) null else tr("Fix"), if (okInstall) null else { c -> (c as? android.app.Activity)?.let { AaInstall.start(it) } })
 
         val aa = aaVersion(c)
         out += if (aa == null) Item(false, tr("Android Auto isn't installed"), tr("Install Android Auto from Google Play, then connect the car."),

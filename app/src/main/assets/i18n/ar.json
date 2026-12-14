@@ -1052,5 +1052,12 @@
  "Export saves": "تصدير الحفظات",
  "Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play.": "تقدّمك في كل لعبة في ملف واحد لتحتفظ به (مثل Drive). يحفظ Layby أثناء اللعب.",
  "Import saves": "استيراد الحفظات",
- "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "من ملف حفظات، بعد إعادة تثبيت Layby أو على هاتف جديد. أضف ملفات الألعاب نفسها أيضًا."
+ "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "من ملف حفظات، بعد إعادة تثبيت Layby أو على هاتف جديد. أضف ملفات الألعاب نفسها أيضًا.",
+ "Allow Layby to install apps, then tap again": "اسمح لـ Layby بتثبيت التطبيقات، ثم اضغط مرة أخرى",
+ "Preparing Layby…": "جارٍ تجهيز Layby…",
+ "Couldn't prepare the install. Try again.": "تعذّر تجهيز التثبيت. حاول مرة أخرى.",
+ "Fix": "إصلاح",
+ "Fix for Android Auto": "إصلاح لـ Android Auto",
+ "Installed by %1$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.": "مثبّت بواسطة %1$s. يعيد تثبيت Layby (أو يثبّت أحدث إصدار) ليعرضه Android Auto. تبقى الإعدادات والألعاب.",
+ "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "مثبّت بواسطة %1$s. يعرض Android Auto فقط التطبيقات التي تبدو أنها من Google Play: اضغط إصلاح، أو أعد التثبيت بأحد التطبيقات في الخطوة 1."
 }

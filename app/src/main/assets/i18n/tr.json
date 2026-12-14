@@ -1052,5 +1052,12 @@
  "Export saves": "Kayıtları dışa aktar",
  "Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play.": "Her oyundaki ilerlemen, saklaman için tek bir dosyada (ör. Drive'da). Layby sen oynarken kaydeder.",
  "Import saves": "Kayıtları içe aktar",
- "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "Bir kayıt dosyasından, Layby'yi yeniden yükledikten sonra veya yeni bir telefonda. Aynı oyun dosyalarını da ekle."
+ "From a saves file, after reinstalling Layby or on a new phone. Add the same game files too.": "Bir kayıt dosyasından, Layby'yi yeniden yükledikten sonra veya yeni bir telefonda. Aynı oyun dosyalarını da ekle.",
+ "Allow Layby to install apps, then tap again": "Layby'nin uygulama yüklemesine izin ver, sonra tekrar dokun",
+ "Preparing Layby…": "Layby hazırlanıyor…",
+ "Couldn't prepare the install. Try again.": "Yükleme hazırlanamadı. Tekrar dene.",
+ "Fix": "Düzelt",
+ "Fix for Android Auto": "Android Auto için düzelt",
+ "Installed by %1$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.": "%1$s tarafından yüklendi. Android Auto'nun göstermesi için Layby'yi yeniden yükler (veya en yeni sürümü yükler). Ayarlar ve oyunlar korunur.",
+ "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "%1$s tarafından yüklendi. Android Auto yalnızca Google Play'den gelmiş gibi görünen uygulamaları gösterir: Düzelt'e dokun veya 1. adımdaki uygulamalardan biriyle yeniden yükle."
 }
