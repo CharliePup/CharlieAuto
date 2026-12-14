@@ -78,6 +78,12 @@ JustWatch) and Streaming Availability and sends back where it's available. The a
 under the search words, country and language only, so the same search isn't looked up twice; nothing says
 who searched.
 
+## Phone screen, sign-ins and installing (3.2.2)
+
+- **Sound through the car** (Phone apps on the car, off unless you turn it on): while you share the phone's screen, Layby takes the shared app's sound and plays it on to the car. For this Android asks for audio access. The sound is only passed straight through: it is never recorded, kept or sent anywhere. Layby doesn't use the microphone.
+- **"Signed in" next to each streaming service**: Layby checks on your phone whether that service has set its sign-in cookies in Layby's own browser. Nothing about it leaves the phone.
+- **Fix for Android Auto / Install** (experimental): Layby downloads its own APK from this GitHub project, or copies the one already installed, and hands it to Android's installer. For this Android asks you to allow Layby to install apps; Layby only ever installs itself.
+
 ## Layby Premium (3.0)
 
 Entering a Premium code sends the code and an anonymous fingerprint of your phone (a one-way hash, not the phone's ID) to Layby's Supabase project, once, to check it. Nothing else is sent.
