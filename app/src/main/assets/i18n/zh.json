@@ -1059,5 +1059,10 @@
  "Fix": "修复",
  "Fix for Android Auto": "为 Android Auto 修复",
  "Installed by %1$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.": "由 %1$s 安装。重新安装 Layby（或安装最新版本），让 Android Auto 显示它。设置和游戏会保留。",
- "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "由 %1$s 安装。Android Auto 只显示看起来来自 Google Play 的应用：点按“修复”，或用第 1 步中的应用重新安装。"
+ "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "由 %1$s 安装。Android Auto 只显示看起来来自 Google Play 的应用：点按“修复”，或用第 1 步中的应用重新安装。",
+ "Videos fill the screen": "视频全屏播放",
+ "When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back.": "节目开始播放时占满整个车机屏幕。点 ✕ 或返回可恢复按钮。",
+ "Installed by %1$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.": "由 %1$s 安装，所以 Layby 不会出现在车上。点按“立即修复”：Layby 会按 Android Auto 要求的方式重新安装自己，不会丢失任何内容。",
+ "Fix now": "立即修复",
+ "Install": "安装"
 }

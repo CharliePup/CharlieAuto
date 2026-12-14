@@ -46,6 +46,7 @@ object Js {
   D.querySelectorAll('[data-chfill]').forEach(function(e){ e.removeAttribute('data-chfill'); });
   D.querySelectorAll('[data-chfill-up]').forEach(function(e){ e.removeAttribute('data-chfill-up'); });
   var o=D.getElementById('__chFill'); if(o) o.remove(); }
+ if(op=='off'){ off(); return 'off'; }
  if(op=='toggle' && s){ off(); return 'off'; }
  function pick(){ var vs=Array.prototype.slice.call(D.querySelectorAll('video')); if(!vs.length) return null;
   vs.sort(function(a,b){ return (b.clientWidth*b.clientHeight+(b.paused?0:1e7)) - (a.clientWidth*a.clientHeight+(a.paused?0:1e7)); }); return vs[0]; }
@@ -143,6 +144,17 @@ object Js {
      * Car screen: tapping a text box (sign-in email, search…) opens the car's keyboard. Only right after a
      * tap, so a page that puts the cursor in a box by itself doesn't pop the keyboard up.
      */
+    /**
+     * Car screen: tells Layby when a real programme starts playing (not a short clip or a muted preview), so
+     * "Videos fill the screen" can take the whole car screen. Once per video element.
+     */
+    const val PLAY_HOOK = """
+(function(){ if(window.__laybyPlay||!window.LaybyCarKeys) return; window.__laybyPlay=1;
+ document.addEventListener('playing',function(ev){ var v=ev.target; if(!v||v.tagName!='VIDEO'||v.__lbFull) return;
+  var d=v.duration; if(v.muted||v.clientWidth<200||!(d===Infinity||d>90)) return; v.__lbFull=1;
+  try{ LaybyCarKeys.videoPlaying(); }catch(x){} },true);
+})()"""
+
     const val KEYBOARD_HOOK = """
 (function(){ if(window.__laybyKeys||!window.LaybyCarKeys) return; window.__laybyKeys=1; var t=0;
  ['touchstart','pointerdown','mousedown'].forEach(function(e){ document.addEventListener(e,function(){ t=Date.now(); },true); });

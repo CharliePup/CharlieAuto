@@ -287,6 +287,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showHome() {
+        webFill(false)
         closeMusic()
         exitFullscreen()
         hideMirror()
@@ -326,6 +327,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun back() {
+        if (webFull) { webFill(false); return }
         if (closeMusic()) return
         if (books.visibility == VISIBLE) { if (!books.back()) showHome(); return }
         if (videos.visibility == VISIBLE) { if (!videos.back()) showHome(); return }
@@ -389,9 +391,42 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         add(icon(R.drawable.ic_reload) { if (home.visibility != VISIBLE) web.reload() })
     }
 
-    /** Fill button: the page's video fills the screen (tap again to undo). Hold it to move the picture. */
+    /**
+     * Fill button: the page's video fills the WHOLE car screen — the sidebar and the page's title bar step aside
+     * too, like a site's own full screen. A faint ✕ in the corner or the car's back button bring them back.
+     */
     fun toggleFill() {
-        if (home.visibility != VISIBLE) web.evaluateJavascript(Js.fillVideo("toggle", fillPos(), tr("Full video · hold the button to move it")), null)
+        if (home.visibility == VISIBLE) return
+        if (webFull) { webFill(false); return }
+        web.evaluateJavascript(Js.fillVideo("on", fillPos(), tr("Full video · hold the button to move it"))) { r -> if (r?.contains("on") == true) webFill(true) }
+    }
+
+    /** "Videos fill the screen" (Settings › Car screen, on by default): a programme starting to play fills the car screen. */
+    fun autoFill() {
+        if (webFull || isDriving || home.visibility == VISIBLE || web.visibility != VISIBLE || fullscreen.visibility == VISIBLE) return
+        if (!Prefs.sp(context).getBoolean("video_fill", true)) return
+        web.evaluateJavascript(Js.fillVideo("on", fillPos(), "")) { r -> if (r?.contains("on") == true) webFill(true) }
+    }
+
+    private var webFull = false
+    private val fillExit by lazy {
+        TextView(context).apply {
+            text = "✕"; textSize = 18f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; alpha = 0.45f; visibility = GONE
+            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
+            contentDescription = tr("Exit full screen")
+            setOnClickListener { webFill(false) }
+        }.also { addView(it, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { leftMargin = dp(10); topMargin = dp(10) }) }
+    }
+
+    private fun webFill(on: Boolean) {
+        if (on == webFull) return
+        webFull = on
+        if (!on) web.evaluateJavascript(Js.fillVideo("off", fillPos(), ""), null)
+        (web.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = if (on) 0 else dp(SIDEBAR_DP); it.topMargin = if (on) 0 else dp(WEB_BAR_DP); web.layoutParams = it }
+        sidebar.visibility = if (on) GONE else VISIBLE
+        webBar.visibility = if (on) GONE else VISIBLE
+        fillExit.visibility = if (on) VISIBLE else GONE
+        if (on) fillExit.bringToFront()
     }
 
     /** Hold the fill button: the filled video moves centre → left → right (for a passenger in the back). */

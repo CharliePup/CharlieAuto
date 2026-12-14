@@ -1059,5 +1059,10 @@
  "Fix": "Düzelt",
  "Fix for Android Auto": "Android Auto için düzelt",
  "Installed by %1$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.": "%1$s tarafından yüklendi. Android Auto'nun göstermesi için Layby'yi yeniden yükler (veya en yeni sürümü yükler). Ayarlar ve oyunlar korunur.",
- "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "%1$s tarafından yüklendi. Android Auto yalnızca Google Play'den gelmiş gibi görünen uygulamaları gösterir: Düzelt'e dokun veya 1. adımdaki uygulamalardan biriyle yeniden yükle."
+ "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "%1$s tarafından yüklendi. Android Auto yalnızca Google Play'den gelmiş gibi görünen uygulamaları gösterir: Düzelt'e dokun veya 1. adımdaki uygulamalardan biriyle yeniden yükle.",
+ "Videos fill the screen": "Videolar tam ekran",
+ "When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back.": "Bir program başladığında tüm araç ekranını kaplar. ✕ veya Geri düğmeleri geri getirir.",
+ "Installed by %1$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.": "%1$s tarafından yüklendi, bu yüzden Layby araçta görünmüyor. Şimdi düzelt'e dokun: Layby kendini Android Auto'nun beklediği şekilde yeniden yükler. Hiçbir şey kaybolmaz.",
+ "Fix now": "Şimdi düzelt",
+ "Install": "Yükle"
 }

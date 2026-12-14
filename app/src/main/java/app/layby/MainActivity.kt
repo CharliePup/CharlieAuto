@@ -179,6 +179,31 @@ class MainActivity : AppCompatActivity() {
         val u = ui
         list.addView(u.title(tr("Settings"), tr("Sign in once here: the car uses the same sign-ins.")))
 
+        // Installed (or updated) without one of the installers: Android Auto then hides Layby. First thing on the
+        // page, with the fix right there: Layby reinstalls itself through Android's installer as if from Google Play.
+        val inst = Diagnostics.installer(this)
+        val hideKey = "installer_warn_hidden_" + (inst ?: "none") + "_" + Updates.current(this)
+        if (!Diagnostics.installerLooksOk(inst) && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(hideKey, false)) {
+            val card = u.card()
+            u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
+                tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
+                    Diagnostics.installerName(inst)), null))
+            u.addRow(card, LinearLayout(this).apply {
+                gravity = Gravity.END
+                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(10))
+                addView(u.pill(tr("It works, hide"), PhoneUi.MUTED) {
+                    getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(hideKey, true).apply(); render()
+                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
+                addView(u.pill(tr("How to"), PhoneUi.BLUE) {
+                    val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
+                    val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
+                    openLink("https://github.com/macchinina/layby/blob/main/docs/$f")
+                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
+                addView(u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) })
+            })
+            list.addView(card, u.lp(4))
+        }
+
         // Layby's only ad: Premium, on the phone, hidden for Premium users
         if (Premium.showCard(this)) {
             val card = u.card()
@@ -202,34 +227,8 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
                 addView(u.pill(tr("What's new"), PhoneUi.BLUE) { openLink(Updates.PAGE) },
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
-                addView(u.pill(tr("Download"), PhoneUi.GREEN, filled = true) {
-                    toast(tr("Install it the same way as before (AA Enabler, UnknownAuto or KingInstaller) so Android Auto keeps showing Layby"))
-                    openLink(up.apkUrl)
-                })
-            })
-            list.addView(card, u.lp(4))
-        }
-
-        // Installed (or updated) without one of the installers: Android Auto then hides Layby. The usual cause is
-        // tapping the downloaded update file instead of opening it with AA Enabler, UnknownAuto or KingInstaller.
-        val inst = Diagnostics.installer(this)
-        val hideKey = "installer_warn_hidden_" + (inst ?: "none") + "_" + Updates.current(this)
-        if (!Diagnostics.installerLooksOk(inst) && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(hideKey, false)) {
-            val card = u.card()
-            u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
-                tr("This version was installed by %1\$s, so Layby doesn't show up in the car. Install the same file again with AA Enabler, UnknownAuto or KingInstaller, over this one: no need to uninstall, nothing is lost.",
-                    Diagnostics.installerName(inst)), null))
-            u.addRow(card, LinearLayout(this).apply {
-                gravity = Gravity.END
-                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(10))
-                addView(u.pill(tr("It works, hide"), PhoneUi.MUTED) {
-                    getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(hideKey, true).apply(); render()
-                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
-                addView(u.pill(tr("How to"), PhoneUi.BLUE, filled = true) {
-                    val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
-                    val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
-                    openLink("https://github.com/macchinina/layby/blob/main/docs/$f")
-                })
+                // Downloads it and installs it the way Android Auto expects (as if from Google Play), over this one.
+                addView(u.pill(tr("Install"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) })
             })
             list.addView(card, u.lp(4))
         }
@@ -329,6 +328,10 @@ class MainActivity : AppCompatActivity() {
             u.pill(if (moving) tr("On") else tr("Off"), if (moving) PhoneUi.GREEN else PhoneUi.MUTED, filled = moving) {
                 AmbientView.setOn(this, !moving); render()
             }))
+        val vf = Prefs.sp(this).getBoolean("video_fill", true)
+        u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ic_fill), tr("Videos fill the screen"),
+            tr("When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back."), null,
+            u.pill(if (vf) tr("On") else tr("Off"), if (vf) PhoneUi.GREEN else PhoneUi.MUTED, filled = vf) { Prefs.sp(this).edit().putBoolean("video_fill", !vf).apply(); render() }))
         u.addRow(car, u.row(u.icon(res = SideButton.icon(this)), tr("Second side button"), SideButton.label(this), {
             val ch = SideButton.choices(this); val cur = SideButton.get(this)
             android.app.AlertDialog.Builder(this).setTitle(tr("Second side button"))

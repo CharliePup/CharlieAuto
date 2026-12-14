@@ -1059,5 +1059,10 @@
  "Fix": "Corriger",
  "Fix for Android Auto": "Corriger pour Android Auto",
  "Installed by %1$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.": "Installé par %1$s. Réinstalle Layby (ou installe la dernière version) pour qu'Android Auto l'affiche. Réglages et jeux conservés.",
- "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "Installé par %1$s. Android Auto n'affiche que les applis qui semblent venir de Google Play : touchez Corriger, ou réinstallez avec une des applis de l'étape 1."
+ "Installed by %1$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.": "Installé par %1$s. Android Auto n'affiche que les applis qui semblent venir de Google Play : touchez Corriger, ou réinstallez avec une des applis de l'étape 1.",
+ "Videos fill the screen": "Vidéos en plein écran",
+ "When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back.": "Quand un programme démarre, il occupe tout l'écran de la voiture. ✕ ou Retour ramène les boutons.",
+ "Installed by %1$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.": "Installé par %1$s, donc Layby n'apparaît pas dans la voiture. Touchez Corriger : Layby se réinstalle comme Android Auto l'attend. Rien n'est perdu.",
+ "Fix now": "Corriger",
+ "Install": "Installer"
 }
