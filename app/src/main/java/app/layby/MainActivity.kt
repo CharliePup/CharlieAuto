@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
             val card = u.card()
             u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
                 tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
-                    Diagnostics.installerName(inst)), null))
+                    Diagnostics.installerName(inst)) + " " + tr("Experimental: it may not work on every phone."), null))
             u.addRow(card, LinearLayout(this).apply {
                 gravity = Gravity.END
                 setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(10))

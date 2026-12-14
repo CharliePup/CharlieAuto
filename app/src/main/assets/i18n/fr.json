@@ -1067,5 +1067,6 @@
  "Install": "Installer",
  "Sound through the car (test)": "Son dans la voiture (test)",
  "The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it.": "Le son de l'appli partagée passe aussi dans la voiture. Android demande l'accès audio une fois : Layby ne fait que transmettre le son, il ne l'enregistre jamais. Certaines applis ne le permettent pas.",
- "Applies the next time you share the screen": "S'applique au prochain partage d'écran"
+ "Applies the next time you share the screen": "S'applique au prochain partage d'écran",
+ "Experimental: it may not work on every phone.": "Expérimental : peut ne pas fonctionner sur tous les téléphones."
 }

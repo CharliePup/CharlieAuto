@@ -1067,5 +1067,6 @@
  "Install": "安装",
  "Sound through the car (test)": "声音从车上播放（测试）",
  "The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it.": "共享应用的声音也会从车上播放。Android 会询问一次音频权限：Layby 只转发声音，从不录制。部分应用不允许这样做。",
- "Applies the next time you share the screen": "下次共享屏幕时生效"
+ "Applies the next time you share the screen": "下次共享屏幕时生效",
+ "Experimental: it may not work on every phone.": "实验功能：可能不适用于所有手机。"
 }
