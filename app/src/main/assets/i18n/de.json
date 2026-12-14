@@ -1064,5 +1064,8 @@
  "When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back.": "Startet eine Sendung, füllt sie den ganzen Autobildschirm. ✕ oder Zurück holt die Tasten zurück.",
  "Installed by %1$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.": "Installiert von %1$s, deshalb erscheint Layby nicht im Auto. Tippe auf Jetzt beheben: Layby installiert sich so neu, wie Android Auto es erwartet. Nichts geht verloren.",
  "Fix now": "Jetzt beheben",
- "Install": "Installieren"
+ "Install": "Installieren",
+ "Sound through the car (test)": "Ton im Auto (Test)",
+ "The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it.": "Auch der Ton der geteilten App kommt im Auto. Android fragt einmal nach Audiozugriff: Layby gibt den Ton nur weiter und nimmt ihn nie auf. Manche Apps erlauben es nicht.",
+ "Applies the next time you share the screen": "Gilt ab der nächsten Bildschirmfreigabe"
 }

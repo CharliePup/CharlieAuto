@@ -1064,5 +1064,8 @@
  "When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back.": "节目开始播放时占满整个车机屏幕。点 ✕ 或返回可恢复按钮。",
  "Installed by %1$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.": "由 %1$s 安装，所以 Layby 不会出现在车上。点按“立即修复”：Layby 会按 Android Auto 要求的方式重新安装自己，不会丢失任何内容。",
  "Fix now": "立即修复",
- "Install": "安装"
+ "Install": "安装",
+ "Sound through the car (test)": "声音从车上播放（测试）",
+ "The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it.": "共享应用的声音也会从车上播放。Android 会询问一次音频权限：Layby 只转发声音，从不录制。部分应用不允许这样做。",
+ "Applies the next time you share the screen": "下次共享屏幕时生效"
 }

@@ -29,6 +29,7 @@ import androidx.core.app.ServiceCompat
 object Mirror {
 
     @Volatile var projection: MediaProjection? = null; private set
+    @Volatile var appContext: Context? = null
     private var display: VirtualDisplay? = null
     private var surface: Surface? = null
     private var w = 1280; private var h = 720; private var dpi = 160
@@ -76,6 +77,7 @@ object Mirror {
     @Synchronized
     internal fun started(p: MediaProjection) {
         projection = p; endedAt = 0L; locked = false
+        appContext?.let { MirrorAudio.start(it, p) } // the shared apps' sound to the car too, if turned on
         p.registerCallback(object : MediaProjection.Callback() {
             // Only for this session: a late "stopped" from an earlier session must not end the new one.
             override fun onStop() {
@@ -123,6 +125,7 @@ object Mirror {
         try { display?.release() } catch (e: Exception) {}
         display = null
         projection = null
+        MirrorAudio.stop()
         val s = serviceStop; serviceStop = null
         Net.main.post { s?.invoke(); listeners.forEach { it(false) } }
     }
@@ -132,6 +135,19 @@ object Mirror {
 class MirrorActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Mirror.appContext = applicationContext
+        // "Sound through the car" needs Android's audio permission once; asked before the sharing dialog.
+        if (MirrorAudio.supported() && MirrorAudio.on(this) && !MirrorAudio.allowed(this))
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 7)
+        else askShare()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7) askShare()
+    }
+
+    private fun askShare() {
         val mpm = getSystemService(MediaProjectionManager::class.java)
         @Suppress("DEPRECATION")
         startActivityForResult(mpm.createScreenCaptureIntent(), 1)
@@ -203,6 +219,7 @@ class MirrorService : Service() {
         Mirror.stop()
         val p = try { getSystemService(MediaProjectionManager::class.java).getMediaProjection(code, data) } catch (e: Exception) { null }
         if (p == null) { Mirror.markFailed(); stopSelf(); return START_NOT_STICKY }
+        Mirror.appContext = applicationContext
         Mirror.serviceStop = { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE); stopSelf() }
         Mirror.started(p)
         if (Mirror.isRunning) keepAwake()

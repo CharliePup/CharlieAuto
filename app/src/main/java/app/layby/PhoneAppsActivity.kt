@@ -1,6 +1,7 @@
 package app.layby
 
 import android.os.Bundle
+import android.widget.Toast
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
@@ -63,6 +64,17 @@ class PhoneAppsActivity : AppCompatActivity() {
             tr("Any app as it is on the phone, e.g. game streaming (parked only)"), null,
             if (Mirror.isRunning) u.pill(tr("Stop"), PhoneUi.RED) { Mirror.stop(); render() }
             else u.pill(tr("Show"), PhoneUi.ACCENT, filled = true) { Mirror.start(this) }))
+        if (MirrorAudio.supported()) {
+            val snd = MirrorAudio.on(this)
+            u.addRow(c0, u.row(u.icon(emoji = "🔊"), tr("Sound through the car (test)"),
+                tr("The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it."), null,
+                u.pill(if (snd) tr("On") else tr("Off"), if (snd) PhoneUi.GREEN else PhoneUi.MUTED, filled = snd) {
+                    MirrorAudio.set(this, !snd)
+                    if (!snd && !MirrorAudio.allowed(this)) requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 7)
+                    if (Mirror.isRunning) Toast.makeText(this, tr("Applies the next time you share the screen"), Toast.LENGTH_LONG).show()
+                    render()
+                }))
+        }
         col.addView(c0)
 
         col.addView(u.section(tr("On the car screen")))
