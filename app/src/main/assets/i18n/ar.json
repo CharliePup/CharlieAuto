@@ -1072,5 +1072,8 @@
  "The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.": "لم ينجح الإصلاح التلقائي على هذا الهاتف: احتفظ Android بأداة التثبيت القديمة. استخدم خيار Android Auto بدلاً من ذلك: افتح Android Auto، واضغط على الإصدار 10 مرات، ثم ⋮ › إعدادات المطوّر › فعّل المصادر غير المعروفة. ثم أعد توصيل السيارة.",
  "Open Android Auto": "فتح Android Auto",
  "Try the fix again": "أعد محاولة الإصلاح",
- "How to fix": "طريقة الإصلاح"
+ "How to fix": "طريقة الإصلاح",
+ "Send full configuration": "إرسال الإعدادات الكاملة",
+ "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "ملف يتضمن إعدادات Layby وهاتفك وإصدارات Android وAndroid Auto وتطبيقات Google وآخر حالة للسيارة، لتصحيح الأخطاء. لا يتضمن تسجيلات الدخول أو الرموز أو الروابط أو السجل. أنت تختار لمن ترسله.",
+ "Couldn't prepare the file. Try again.": "تعذّر تجهيز الملف. حاول مرة أخرى."
 }

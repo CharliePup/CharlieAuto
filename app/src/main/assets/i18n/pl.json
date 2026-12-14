@@ -1072,5 +1072,8 @@
  "The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.": "Automatyczna poprawka nie zadziałała na tym telefonie: Android zachował poprzedni instalator. Użyj opcji Android Auto: otwórz Android Auto, dotknij Wersja 10 razy, potem ⋮ › Ustawienia programisty › zaznacz Nieznane źródła. Następnie podłącz ponownie samochód.",
  "Open Android Auto": "Otwórz Android Auto",
  "Try the fix again": "Spróbuj poprawki ponownie",
- "How to fix": "Jak naprawić"
+ "How to fix": "Jak naprawić",
+ "Send full configuration": "Wyślij pełną konfigurację",
+ "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "Plik z ustawieniami Layby, Twoim telefonem, wersjami Androida, Android Auto i aplikacji Google oraz ostatnim stanem samochodu, do debugowania. Bez logowań, kodów, linków i historii. Ty wybierasz, komu go wysłać.",
+ "Couldn't prepare the file. Try again.": "Nie udało się przygotować pliku. Spróbuj ponownie."
 }

@@ -1072,5 +1072,8 @@
  "The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.": "自动修复在这部手机上没有生效：Android 保留了原来的安装程序。请改用 Android Auto 自带的开关：打开 Android Auto，点按“版本”10 次，然后 ⋮ › 开发者设置 › 勾选“未知来源”。然后重新连接汽车。",
  "Open Android Auto": "打开 Android Auto",
  "Try the fix again": "再试一次修复",
- "How to fix": "如何修复"
+ "How to fix": "如何修复",
+ "Send full configuration": "发送完整配置",
+ "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "一个用于调试的文件，包含 Layby 的设置、你的手机、Android、Android Auto 和 Google 应用的版本以及汽车的最新状态。不含登录信息、代码、链接或历史记录。由你决定发给谁。",
+ "Couldn't prepare the file. Try again.": "无法准备文件。请重试。"
 }

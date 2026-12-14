@@ -1072,5 +1072,8 @@
  "The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.": "Otomatik düzeltme bu telefonda işe yaramadı: Android eski yükleyiciyi korudu. Bunun yerine Android Auto'nun ayarını kullanın: Android Auto'yu açın, Sürüm'e 10 kez dokunun, ardından ⋮ › Geliştirici ayarları › Bilinmeyen kaynakları işaretleyin. Sonra arabayı yeniden bağlayın.",
  "Open Android Auto": "Android Auto'yu aç",
  "Try the fix again": "Düzeltmeyi tekrar dene",
- "How to fix": "Nasıl düzeltilir"
+ "How to fix": "Nasıl düzeltilir",
+ "Send full configuration": "Tam yapılandırmayı gönder",
+ "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "Hata ayıklama için Layby ayarlarını, telefonunuzu, Android, Android Auto ve Google uygulama sürümlerini ve arabanın son durumunu içeren bir dosya. Oturum açma bilgisi, kod, bağlantı veya geçmiş yok. Kime göndereceğinizi siz seçersiniz.",
+ "Couldn't prepare the file. Try again.": "Dosya hazırlanamadı. Tekrar deneyin."
 }

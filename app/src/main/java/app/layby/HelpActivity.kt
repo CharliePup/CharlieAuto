@@ -144,6 +144,9 @@ class HelpActivity : AppCompatActivity() {
         u.addRow(diag, u.row(u.icon(res = R.drawable.ms_list, bg = 0xFF455A64.toInt()), tr("Performance report"),
             tr("If Layby gets slow or freezes on the car: memory, slow frames and screen changes from the last drive. Nothing is sent unless you share it."),
             { showPerfReport() }, u.chevron()))
+        u.addRow(diag, u.row(u.icon(res = R.drawable.ms_list, bg = PhoneUi.GREEN), tr("Send full configuration"),
+            tr("A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it."),
+            { ConfigReport.share(this) }, u.chevron()))
         page.addView(diag)
 
         // ---- Android Auto install ----
