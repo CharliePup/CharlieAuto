@@ -7,6 +7,7 @@ import android.view.Display
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.activity.addCallback
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
@@ -59,6 +60,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
+            addView(buildInstallerBanner().also { banner = it }, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(bar, LinearLayout.LayoutParams(-1, ui.dp(60)))
         })
@@ -67,12 +69,46 @@ class MainActivity : AppCompatActivity() {
             bar.visibility = if (driving) android.view.View.GONE else android.view.View.VISIBLE
             if (driving && !onPad) showTab(true)
             if (connected && !driving && !userPicked) showTab(true)
-            styleNav()
+            styleNav(); refreshInstallerBanner()
         }
         showTab(CarController.ui != null)
     }
 
     private var userPicked = false
+
+    /** Hidden only when the user taps "It works, hide" (per installer, so it comes back if Layby is reinstalled badly). */
+    private fun installerHideKey() = "installer_warn_hidden_" + (Diagnostics.installer(this) ?: "none")
+
+    private fun installerWarning() = !Diagnostics.installerLooksOk(Diagnostics.installer(this)) &&
+        !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(installerHideKey(), false)
+
+    private fun allTexts(v: View): List<TextView> = when (v) {
+        is TextView -> listOf(v)
+        is ViewGroup -> (0 until v.childCount).flatMap { allTexts(v.getChildAt(it)) }
+        else -> emptyList()
+    }
+
+    private var banner: LinearLayout? = null
+
+    /** The same warning, short, above both tabs: many people never open Settings. Hidden while driving and on
+     *  the Settings tab (the full card is there). */
+    private fun refreshInstallerBanner() {
+        val b = banner ?: return
+        val show = installerWarning() && onPad && !(CarController.ui != null && CarController.isDriving)
+        b.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
+    private fun buildInstallerBanner(): LinearLayout = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setBackgroundColor(0xFF3A2A06.toInt())
+        setPadding(ui.dp(16), ui.dp(10), ui.dp(12), ui.dp(10))
+        addView(TextView(this@MainActivity).apply {
+            text = "⚠️  " + tr("Android Auto is hiding Layby"); textSize = 14f
+            setTextColor(0xFFFFE08A.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        addView(ui.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) })
+        setOnClickListener { userPicked = true; showTab(false); settingsScroll?.scrollTo(0, 0) }
+    }
 
     /** On the Settings tab the launchpad doesn't tick: this checks once a second whether the car started moving. */
     private val drivingWatch = object : Runnable {
@@ -93,6 +129,7 @@ class MainActivity : AppCompatActivity() {
         padScroll?.visibility = if (launchpad) android.view.View.VISIBLE else android.view.View.GONE
         settingsScroll?.visibility = if (launchpad) android.view.View.GONE else android.view.View.VISIBLE
         if (launchpad) pad?.start() else pad?.stop()
+        refreshInstallerBanner()
         window.decorView.removeCallbacks(drivingWatch)
         if (!launchpad && carUi == null) window.decorView.postDelayed(drivingWatch, 1000)
         styleNav()
@@ -182,24 +219,31 @@ class MainActivity : AppCompatActivity() {
         // Installed (or updated) without one of the installers: Android Auto then hides Layby. First thing on the
         // page, with the fix right there: Layby reinstalls itself through Android's installer as if from Google Play.
         val inst = Diagnostics.installer(this)
-        val hideKey = "installer_warn_hidden_" + (inst ?: "none") + "_" + Updates.current(this)
-        if (!Diagnostics.installerLooksOk(inst) && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(hideKey, false)) {
+        val hideKey = installerHideKey()
+        refreshInstallerBanner()
+        if (installerWarning()) {
             val card = u.card()
             u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
                 tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
                     Diagnostics.installerName(inst)) + " " + tr("Experimental: it may not work on every phone."), null))
+            (card.getChildAt(card.childCount - 1) as? ViewGroup)?.let { allTexts(it).forEach { t -> t.maxLines = 12 } }
             u.addRow(card, LinearLayout(this).apply {
-                gravity = Gravity.END
-                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(10))
-                addView(u.pill(tr("It works, hide"), PhoneUi.MUTED) {
-                    getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(hideKey, true).apply(); render()
-                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
-                addView(u.pill(tr("How to"), PhoneUi.BLUE) {
-                    val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
-                    val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
-                    openLink("https://github.com/macchinina/layby/blob/main/docs/$f")
-                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
-                addView(u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) })
+                orientation = LinearLayout.VERTICAL
+                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
+                addView(u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) }.apply {
+                    textSize = 15f; setPadding(u.dp(14), u.dp(12), u.dp(14), u.dp(12))
+                }, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+                addView(LinearLayout(this@MainActivity).apply {
+                    setPadding(0, u.dp(8), 0, 0)
+                    addView(u.pill(tr("How to"), PhoneUi.BLUE) {
+                        val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
+                        val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
+                        openLink("https://github.com/macchinina/layby/blob/main/docs/$f")
+                    }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
+                    addView(u.pill(tr("It works, hide"), PhoneUi.MUTED) {
+                        getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(hideKey, true).apply(); render()
+                    }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                })
             })
             list.addView(card, u.lp(4))
         }
