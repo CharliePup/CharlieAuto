@@ -1068,5 +1068,9 @@
  "Sound through the car (test)": "Sonido en el coche (prueba)",
  "The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it.": "El sonido de la app compartida también suena en el coche. Android pide acceso al audio una vez: Layby solo pasa el sonido, nunca lo graba. Algunas apps no lo permiten.",
  "Applies the next time you share the screen": "Se aplica la próxima vez que compartas la pantalla",
- "Experimental: it may not work on every phone.": "Experimental: puede que no funcione en todos los móviles."
+ "Experimental: it may not work on every phone.": "Experimental: puede que no funcione en todos los móviles.",
+ "The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.": "La corrección automática no funcionó en este teléfono: Android mantuvo el instalador anterior. Usa la opción de Android Auto: abre Android Auto, toca Versión 10 veces, luego ⋮ › Ajustes para desarrolladores › marca Fuentes desconocidas. Después vuelve a conectar el coche.",
+ "Open Android Auto": "Abrir Android Auto",
+ "Try the fix again": "Reintentar la corrección",
+ "How to fix": "Cómo solucionarlo"
 }

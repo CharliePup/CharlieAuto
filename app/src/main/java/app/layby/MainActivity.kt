@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
             text = "⚠️  " + tr("Android Auto is hiding Layby"); textSize = 14f
             setTextColor(0xFFFFE08A.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD)
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        addView(ui.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) })
+        addView(ui.pill(tr("How to fix"), PhoneUi.GREEN, filled = true) { userPicked = true; showTab(false); settingsScroll?.scrollTo(0, 0) })
         setOnClickListener { userPicked = true; showTab(false); settingsScroll?.scrollTo(0, 0) }
     }
 
@@ -222,20 +222,25 @@ class MainActivity : AppCompatActivity() {
         val hideKey = installerHideKey()
         refreshInstallerBanner()
         if (installerWarning()) {
+            val failed = AaInstall.triedAndFailed(this)
             val card = u.card()
             u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
-                tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
+                if (failed) tr("The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.")
+                else tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
                     Diagnostics.installerName(inst)) + " " + tr("Experimental: it may not work on every phone."), null))
             (card.getChildAt(card.childCount - 1) as? ViewGroup)?.let { allTexts(it).forEach { t -> t.maxLines = 12 } }
             u.addRow(card, LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
-                addView(u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) }.apply {
+                addView((if (failed) u.pill(tr("Open Android Auto"), PhoneUi.GREEN, filled = true) { AaInstall.openAndroidAuto(this@MainActivity) }
+                    else u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) }).apply {
                     textSize = 15f; setPadding(u.dp(14), u.dp(12), u.dp(14), u.dp(12))
                 }, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
                 addView(LinearLayout(this@MainActivity).apply {
                     setPadding(0, u.dp(8), 0, 0)
-                    addView(u.pill(tr("How to"), PhoneUi.BLUE) {
+                    if (failed) addView(u.pill(tr("Try the fix again"), PhoneUi.BLUE) { AaInstall.start(this@MainActivity) },
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
+                    else addView(u.pill(tr("How to"), PhoneUi.BLUE) {
                         val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
                         val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
                         openLink("https://github.com/macchinina/layby/blob/main/docs/$f")

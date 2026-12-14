@@ -1068,5 +1068,9 @@
  "Sound through the car (test)": "声音从车上播放（测试）",
  "The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it.": "共享应用的声音也会从车上播放。Android 会询问一次音频权限：Layby 只转发声音，从不录制。部分应用不允许这样做。",
  "Applies the next time you share the screen": "下次共享屏幕时生效",
- "Experimental: it may not work on every phone.": "实验功能：可能不适用于所有手机。"
+ "Experimental: it may not work on every phone.": "实验功能：可能不适用于所有手机。",
+ "The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.": "自动修复在这部手机上没有生效：Android 保留了原来的安装程序。请改用 Android Auto 自带的开关：打开 Android Auto，点按“版本”10 次，然后 ⋮ › 开发者设置 › 勾选“未知来源”。然后重新连接汽车。",
+ "Open Android Auto": "打开 Android Auto",
+ "Try the fix again": "再试一次修复",
+ "How to fix": "如何修复"
 }

@@ -1,6 +1,7 @@
 package app.layby
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -27,6 +28,7 @@ object AaInstall {
             return
         }
         Toast.makeText(a, tr("Preparing Layby…"), Toast.LENGTH_SHORT).show()
+        a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("aa_fix_tried", true).apply()
         Net.io.execute {
             val f = try { newest(a) ?: own(a) } catch (e: Exception) { null }
             a.runOnUiThread {
@@ -62,5 +64,18 @@ object AaInstall {
             .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
             .putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, PLAY)
         try { a.startActivity(i) } catch (e: Exception) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show() }
+    }
+
+    /** True when the fix ran but Android kept the old installer (Honor, realme… ignore the request). */
+    fun triedAndFailed(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_fix_tried", false)
+
+    /** Opens Android Auto's own settings (where Version → Developer settings → Unknown sources lives). */
+    fun openAndroidAuto(a: Activity) {
+        val pm = a.packageManager
+        val i = pm.getLaunchIntentForPackage(SetupCheck.AA)
+            ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + SetupCheck.AA))
+        try { a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {
+            Toast.makeText(a, tr("Android Auto isn't installed"), Toast.LENGTH_LONG).show()
+        }
     }
 }

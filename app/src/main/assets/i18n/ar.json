@@ -1068,5 +1068,9 @@
  "Sound through the car (test)": "الصوت عبر السيارة (تجربة)",
  "The shared app's sound plays in the car too. Android asks for audio access once: Layby only passes the sound on, it never records it. Some apps don't allow it.": "يُشغَّل صوت التطبيق المُشارَك في السيارة أيضًا. يطلب Android إذن الصوت مرة واحدة: يمرر Layby الصوت فقط ولا يسجله أبدًا. بعض التطبيقات لا تسمح بذلك.",
  "Applies the next time you share the screen": "يُطبَّق في المرة القادمة التي تشارك فيها الشاشة",
- "Experimental: it may not work on every phone.": "تجريبي: قد لا يعمل على كل الهواتف."
+ "Experimental: it may not work on every phone.": "تجريبي: قد لا يعمل على كل الهواتف.",
+ "The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.": "لم ينجح الإصلاح التلقائي على هذا الهاتف: احتفظ Android بأداة التثبيت القديمة. استخدم خيار Android Auto بدلاً من ذلك: افتح Android Auto، واضغط على الإصدار 10 مرات، ثم ⋮ › إعدادات المطوّر › فعّل المصادر غير المعروفة. ثم أعد توصيل السيارة.",
+ "Open Android Auto": "فتح Android Auto",
+ "Try the fix again": "أعد محاولة الإصلاح",
+ "How to fix": "طريقة الإصلاح"
 }
