@@ -143,16 +143,32 @@ class MirrorActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == RESULT_OK && data != null) {
             val i = Intent(this, MirrorService::class.java).putExtra("code", resultCode).putExtra("data", data)
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+            try { if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i) }
+            catch (e: Exception) { CrashLog.note("MirrorService refused: ${e.javaClass.simpleName}"); Toast.makeText(this, tr("Screen sharing not allowed"), Toast.LENGTH_SHORT).show(); finish(); return }
+            // The result arrives while Android is still bringing this screen back from behind its sharing dialog.
+            // Opening another app (or Home) and closing this screen right then made Android 16+ try to start it a
+            // second time ("Can't start activity that is not stopped"): wait until it is fully back first.
+            pendingOpen = true
+        } else {
+            Toast.makeText(this, tr("Screen sharing not allowed"), Toast.LENGTH_SHORT).show()
+            finish()
+        }
+    }
+
+    private var pendingOpen = false
+
+    override fun onResume() {
+        super.onResume()
+        if (!pendingOpen) return
+        pendingOpen = false
+        window.decorView.post {
             val app = intent.getStringExtra("open")
             if (app == null || !PhoneApps.launch(this, app)) {
                 Toast.makeText(this, tr("Your phone screen is now on the car display. Open the app you want."), Toast.LENGTH_LONG).show()
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-        } else {
-            Toast.makeText(this, tr("Screen sharing not allowed"), Toast.LENGTH_SHORT).show()
+            finish()
         }
-        finish()
     }
 }
 

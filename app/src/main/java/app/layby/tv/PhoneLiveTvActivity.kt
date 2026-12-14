@@ -189,6 +189,12 @@ class PhoneLiveTvActivity : AppCompatActivity() {
         val i = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(r.uri), "video/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try { startActivity(Intent.createChooser(i, tr("Play recording with"))) }
         catch (e: ActivityNotFoundException) { toast(tr("No video player app found. VLC works well.")) }
+        catch (e: SecurityException) {
+            // Layby can't pass on access to this file any more (e.g. recorded before Layby was reinstalled, or the
+            // file was removed): open it without passing access, players with media access can still read it.
+            try { startActivity(Intent.createChooser(i.setFlags(0), tr("Play recording with"))) }
+            catch (e2: Exception) { toast(tr("Not found")) }
+        }
     }
 
     /** Planned recordings start on time only with the "Alarms & reminders" permission. */
