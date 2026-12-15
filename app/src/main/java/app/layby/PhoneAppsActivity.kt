@@ -88,7 +88,7 @@ class PhoneAppsActivity : AppCompatActivity() {
         col.addView(u.section(tr("Your apps")))
         val c2 = u.card()
         if (all.isEmpty()) u.addRow(c2, u.row(null, tr("Loading your apps…"), null))
-        all.filter { it.pkg !in chosen && (query.isEmpty() || it.label.lowercase().contains(query)) }.take(150).forEach { a ->
+        all.filter { it.pkg !in chosen && (query.isEmpty() || it.label.lowercase().contains(query)) }.forEach { a ->
             u.addRow(c2, u.row(icon(a), a.label, null, null, u.pill(tr("Add"), PhoneUi.ACCENT, filled = true) { PhoneApps.add(this, a.pkg); render() }))
         }
         col.addView(c2)
