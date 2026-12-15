@@ -72,14 +72,14 @@ function onEvent(ev, k, a) {
     say(k.lapc === r.laps - 1 ? KT.finalLap : KT.lap + ' ' + (k.lapc + 1) + '/' + r.laps, '#ffd23f', (nb ? KT.newBest + '  ' : '') + fmt(a), 2.4); beep(660, 100, 'triangle'); setTimeout(() => beep(880, 160, 'triangle'), 110); }
   else if (ev === 'fin') { const lt = k.laps[k.laps.length - 1], id = r.track.id; if (!bests[id] || lt < bests[id]) { bests[id] = lt; L.save('kartbest', { t: bests }); }
     say(KT.finish, '#ffd23f', '', 4); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 200, 'triangle', 0.08), i * 140)); L.rumble(200); }
-  else if (ev === 'pick') beep(990, 60, 'square', 0.04);
-  else if (ev === 'got') beep(1320, 120, 'triangle', 0.06);
+  else if (ev === 'pick') sfx('coin', 0.6);
+  else if (ev === 'got') sfx('pick');
   else if (ev === 'use') beep(a === 1 ? 300 : 520, 180, 'sawtooth', 0.05);
-  else if (ev === 'turbo') { beep(240, 260, 'sawtooth', 0.06); say(KT.turbo, '#ff9f1c', '', 0.7); }
-  else if (ev === 'hit') { beep(120, 450, 'sawtooth', 0.09); L.rumble(350); }
+  else if (ev === 'turbo') { sfx('power', 0.8); J.shake(0.12); say(KT.turbo, '#ff9f1c', '', 0.7); }
+  else if (ev === 'hit') { sfx('boom', 0.8); J.shake(0.6); J.flash('#fff', 0.18); L.rumble(350); }
   else if (ev === 'pop') { beep(1500, 90, 'sine', 0.06); L.rumble(60); }
-  else if (ev === 'bump') { beep(160, 70, 'square', 0.05); L.rumble(70); }
-  else if (ev === 'wall') { beep(90, 60, 'sawtooth', 0.05); L.rumble(45); }
+  else if (ev === 'bump') { sfx('thud', 0.7); J.shake(0.22); L.rumble(70); }
+  else if (ev === 'wall') { sfx('thud', 0.5); J.shake(0.15); L.rumble(45); }
 }
 
 // ---- starting things

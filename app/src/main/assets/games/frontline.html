@@ -1,0 +1,330 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script src="lib.js"></script><script>
+// Frontline: a top-down Conquest battle. You and 4 computer teammates (blue) against 5 computer soldiers (red).
+// Three flags, A B C: stand next to one to take it. The team holding more flags drains the other team's tickets,
+// and every soldier who falls costs a ticket too. A team at 0 tickets loses.
+// Stick: move. A: shoot (it aims at the nearest enemy you can see). B: throw a grenade.
+// Every soldier on the field thinks for itself (game-ai skill): it picks a flag, finds a way there round the
+// buildings (A* on a grid), fights what it sees, and throws grenades. Easy, Normal and Hard change the red side.
+L.useLevels = true;
+const MAP = { w: 200, h: 112 };
+const WORDS = {
+  en: { win: 'Victory!', lose: 'Defeat', back: 'Back in action in %s', took: 'We took flag %s', lost: 'We lost flag %s', kills: 'Kills', deaths: 'Falls', flags: 'Flags taken', you: 'You', hint: 'Hold more flags to drain their tickets' },
+  it: { win: 'Vittoria!', lose: 'Sconfitta', back: 'Di nuovo in campo tra %s', took: 'Bandiera %s conquistata', lost: 'Bandiera %s persa', kills: 'Abbattuti', deaths: 'Caduto', flags: 'Bandiere prese', you: 'Tu', hint: 'Tieni più bandiere per consumare i loro punti' },
+  es: { win: '¡Victoria!', lose: 'Derrota', back: 'Vuelves en %s', took: 'Bandera %s capturada', lost: 'Bandera %s perdida', kills: 'Bajas', deaths: 'Caídas', flags: 'Banderas', you: 'Tú', hint: 'Controla más banderas para gastar sus puntos' },
+  de: { win: 'Sieg!', lose: 'Niederlage', back: 'Zurück in %s', took: 'Flagge %s erobert', lost: 'Flagge %s verloren', kills: 'Treffer', deaths: 'Gefallen', flags: 'Flaggen', you: 'Du', hint: 'Halte mehr Flaggen, um ihre Punkte zu senken' },
+  pl: { win: 'Zwycięstwo!', lose: 'Porażka', back: 'Powrót za %s', took: 'Flaga %s zdobyta', lost: 'Flaga %s stracona', kills: 'Trafienia', deaths: 'Upadki', flags: 'Flagi', you: 'Ty', hint: 'Trzymaj więcej flag, by zabierać im punkty' },
+  fr: { win: 'Victoire !', lose: 'Défaite', back: 'De retour dans %s', took: 'Drapeau %s pris', lost: 'Drapeau %s perdu', kills: 'Éliminations', deaths: 'Chutes', flags: 'Drapeaux', you: 'Vous', hint: 'Tenez plus de drapeaux pour vider leurs points' },
+  tr: { win: 'Zafer!', lose: 'Yenilgi', back: '%s içinde geri dönüyorsun', took: '%s bayrağı alındı', lost: '%s bayrağı kaybedildi', kills: 'Vuruş', deaths: 'Düşüş', flags: 'Bayrak', you: 'Sen', hint: 'Puanlarını eritmek için daha çok bayrak tut' },
+  zh: { win: '胜利！', lose: '失败', back: '%s 后复活', took: '占领旗帜 %s', lost: '失去旗帜 %s', kills: '击倒', deaths: '倒下', flags: '占领旗帜', you: '你', hint: '占领更多旗帜来消耗对方点数' },
+  ar: { win: 'نصر!', lose: 'هزيمة', back: 'تعود بعد %s', took: 'استولينا على العلم %s', lost: 'خسرنا العلم %s', kills: 'إصابات', deaths: 'سقوط', flags: 'أعلام', you: 'أنت', hint: 'احتفظ بأعلام أكثر لتستنزف نقاطهم' },
+};
+const WT = WORDS[L.lang] || WORDS.en, wf = (s, v) => s.replace('%s', v);
+const TEAM = [{ col: '#4db8ff', dark: '#1d5f8f', light: '#a8dcff' }, { col: '#ff5a5a', dark: '#8f1d1d', light: '#ffb0b0' }];
+const LV = [ // red side per level: aim error, reaction (s), tickets [blue, red]
+  { err: 0.24, react: 0.75, tickets: [90, 60] },
+  { err: 0.13, react: 0.45, tickets: [80, 80] },
+  { err: 0.07, react: 0.26, tickets: [70, 95] },
+];
+// ---- the map: buildings and sandbags (boxes), trees (circles)
+const BOX = [[40, 8, 18, 14], [142, 90, 18, 14], [86, 6, 16, 12], [98, 94, 16, 12], [88, 42, 7, 7], [105, 63, 7, 7],
+  [60, 40, 3, 15], [137, 57, 3, 15], [28, 72, 15, 3], [157, 37, 15, 3], [118, 28, 3, 12], [79, 72, 3, 12], [24, 22, 10, 3], [166, 87, 10, 3]];
+const TREE = [[50, 60, 4], [150, 52, 4], [70, 96, 5], [130, 16, 5], [18, 44, 3.5], [182, 68, 3.5], [114, 46, 3], [86, 66, 3], [36, 96, 4], [164, 16, 4]];
+const FLAGS = [{ n: 'A', x: 70, y: 28 }, { n: 'B', x: 100, y: 56 }, { n: 'C', x: 130, y: 84 }];
+const BASE = [{ x: 10, y: 56 }, { x: 190, y: 56 }];
+function solid(x, y, r = 0) {
+  if (x < 2 + r || y < 2 + r || x > MAP.w - 2 - r || y > MAP.h - 2 - r) return true;
+  for (const [bx, by, bw, bh] of BOX) if (x > bx - r && x < bx + bw + r && y > by - r && y < by + bh + r) return true;
+  for (const [tx, ty, tr] of TREE) if (Math.hypot(x - tx, y - ty) < tr + r) return true;
+  return false;
+}
+function sight(ax, ay, bx, by) { const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / 1.5); for (let i = 1; i < n; i++) { const k = i / n; if (solid(ax + (bx - ax) * k, ay + (by - ay) * k)) return false; } return true; }
+// ---- A* on a 4-unit grid, cells blocked where a soldier wouldn't fit
+const G = 4, GW = Math.ceil(MAP.w / G), GH = Math.ceil(MAP.h / G), BLOCK = new Uint8Array(GW * GH);
+for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) BLOCK[j * GW + i] = solid(i * G + G / 2, j * G + G / 2, 2.2) ? 1 : 0;
+function cellOf(x, y) { return [clip(Math.floor(x / G), 0, GW - 1), clip(Math.floor(y / G), 0, GH - 1)]; }
+function nearestFree(i, j) { if (!BLOCK[j * GW + i]) return [i, j]; for (let r = 1; r < 6; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < GW && b < GH && !BLOCK[b * GW + a]) return [a, b]; } return [i, j]; }
+function path(ax, ay, bx, by) {
+  const [si, sj] = nearestFree(...cellOf(ax, ay)), [ti, tj] = nearestFree(...cellOf(bx, by)), S = sj * GW + si, T = tj * GW + ti;
+  const gs = new Float32Array(GW * GH).fill(1e9), from = new Int32Array(GW * GH).fill(-1), closed = new Uint8Array(GW * GH), open = [S]; gs[S] = 0;
+  const h = c => Math.hypot(c % GW - ti, (c / GW | 0) - tj);
+  while (open.length) {
+    let bi = 0; for (let k = 1; k < open.length; k++) if (gs[open[k]] + h(open[k]) < gs[open[bi]] + h(open[bi])) bi = k;
+    const c = open[bi]; open.splice(bi, 1); if (c === T) break; if (closed[c]) continue; closed[c] = 1;
+    const ci = c % GW, cj = c / GW | 0;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const ni = ci + di, nj = cj + dj; if (ni < 0 || nj < 0 || ni >= GW || nj >= GH) continue; const n = nj * GW + ni;
+      if (BLOCK[n] || closed[n] || (di && dj && (BLOCK[cj * GW + ni] || BLOCK[nj * GW + ci]))) continue;
+      const g = gs[c] + (di && dj ? 1.414 : 1); if (g < gs[n]) { gs[n] = g; from[n] = c; open.push(n); }
+    }
+  }
+  const out = []; let c = T; while (c !== -1 && c !== S) { out.push({ x: (c % GW) * G + G / 2, y: (c / GW | 0) * G + G / 2 }); c = from[c]; }
+  out.reverse(); if (out.length) out[out.length - 1] = { x: bx, y: by };
+  // smooth: skip waypoints that can be seen directly
+  const sm = []; let px = ax, py = ay;
+  for (let k = 0; k < out.length; k++) { const nx = out[k + 1]; if (nx && sight(px, py, nx.x, nx.y) && Math.hypot(nx.x - px, nx.y - py) < 40) continue; sm.push(out[k]); px = out[k].x; py = out[k].y; }
+  return sm;
+}
+// ---- the battle
+const NAMES = ['Alfa', 'Bravo', 'Delta', 'Echo', 'Fox', 'Golf', 'Kilo', 'Lima', 'Mike', 'Oscar'];
+let men, me, bullets, nades, fx, flags, tickets, over, won, feed, bleed, stats, banner, msgT, msg, deadT;
+function soldier(team, i, isMe) { return { team, i, isMe, name: isMe ? WT.you : NAMES[team * 5 + i], x: 0, y: 0, a: team ? Math.PI : 0, hp: 100, alive: false, respawn: isMe ? 0.01 : 0.3 + i * 0.4,
+  cool: 0, gren: 2 + Math.random() * 4, path: [], pathT: 0, obj: -1, target: null, seen: 0, think: Math.random() * 0.2, hurtT: 0, strafe: Math.random() < 0.5 ? 1 : -1, flashT: 0, kills: 0 }; }
+function reset() {
+  men = []; for (let t = 0; t < 2; t++) for (let i = 0; i < 5; i++) men.push(soldier(t, i, t === 0 && i === 0));
+  me = men[0]; bullets = []; nades = []; fx = []; feed = []; bleed = [0, 0]; stats = { kills: 0, deaths: 0, flags: 0 };
+  flags = FLAGS.map(f => ({ ...f, own: -1, prog: 0 })); tickets = LV[L.level].tickets.slice(); over = false; won = false; banner = 2.2; msgT = 0; deadT = 0;
+}
+reset();
+function spawnPoint(team) { // the owned flag nearest the fight, if it's quiet there; otherwise home
+  const opts = [BASE[team], ...flags.filter(f => f.own === team)];
+  const safe = opts.filter(o => !men.some(m => m.alive && m.team !== team && Math.hypot(m.x - o.x, m.y - o.y) < 28));
+  const pick = (safe.length ? safe : [BASE[team]]).sort((a, b) => Math.abs(a.x - BASE[1 - team].x) - Math.abs(b.x - BASE[1 - team].x))[0];
+  for (let k = 0; k < 20; k++) { const x = pick.x + (Math.random() - 0.5) * 16, y = pick.y + (Math.random() - 0.5) * 16; if (!solid(x, y, 2.5)) return { x, y }; }
+  return { x: BASE[team].x, y: BASE[team].y };
+}
+function respawn(m) { const p = spawnPoint(m.team); Object.assign(m, { x: p.x, y: p.y, hp: 100, alive: true, path: [], pathT: 0, target: null, seen: 0, safe: 1.5, obj: -1 }); }
+function say(s, col) { msg = s; msgT = 2.4; msgCol = col; }
+let msgCol = '#fff';
+function move(m, vx, vy, sp, dt) {
+  const ox = m.x, oy = m.y, nx = m.x + vx * sp * dt, ny = m.y + vy * sp * dt;
+  if (!solid(nx, m.y, 2.1)) m.x = nx; if (!solid(m.x, ny, 2.1)) m.y = ny;
+  if (m.x === ox && m.y === oy && (vx || vy)) { // stuck on a corner or a tree trunk: slide round it
+    for (const off of [0.9, -0.9, 1.5, -1.5]) { const a = Math.atan2(vy, vx) + off, tx = ox + Math.cos(a) * sp * dt, ty = oy + Math.sin(a) * sp * dt; if (!solid(tx, ty, 2.1)) { m.x = tx; m.y = ty; break; } }
+  }
+}
+function enemiesSeen(m, range) {
+  let best = null, bd = range;
+  for (const o of men) { if (!o.alive || o.team === m.team || o.safe > 0.8) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd && sight(m.x, m.y, o.x, o.y)) { bd = d; best = o; } }
+  return best;
+}
+function shoot(m, err) {
+  if (m.cool > 0) return; m.cool = 0.16 + Math.random() * 0.05; m.flashT = 0.06;
+  const a = m.a + (Math.random() - 0.5) * err, sx = m.x + Math.cos(m.a) * 3.2, sy = m.y + Math.sin(m.a) * 3.2;
+  bullets.push({ x: sx, y: sy, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, team: m.team, from: m, life: 0.7 });
+  sfx('pew', m.isMe ? 0.7 : 0.18); if (m.isMe) L.rumble(12);
+}
+function throwNade(m, tx, ty) {
+  if (m.gren > 0) return; m.gren = m.isMe ? 6 : 9 + Math.random() * 5;
+  const d = Math.min(45, Math.hypot(tx - m.x, ty - m.y)), a = Math.atan2(ty - m.y, tx - m.x);
+  nades.push({ x: m.x, y: m.y, sx: m.x, sy: m.y, tx: m.x + Math.cos(a) * d, ty: m.y + Math.sin(a) * d, t: 0, fly: 0.6, fuse: 1.3, from: m, team: m.team });
+  sfx('whoosh', m.isMe ? 1 : 0.4);
+}
+function hurt(o, dmg, by) {
+  if (!o.alive || o.safe > 0) return;
+  o.hp -= dmg; o.hurtT = 0; if (o.isMe) { L.rumble(40); J.shake(0.12); }
+  for (let i = 0; i < 4; i++) fx.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, life: 0.25, r: 0.6, col: '#ffe08a' });
+  if (o.hp <= 0) die(o, by);
+}
+function die(o, by) {
+  o.alive = false; o.respawn = o.isMe ? 3.5 : 4 + Math.random() * 2; tickets[o.team] = Math.max(0, tickets[o.team] - 1);
+  for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, v = 8 + Math.random() * 22; fx.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4 + Math.random() * 0.3, r: 0.8 + Math.random(), col: TEAM[o.team].col }); }
+  fx.push({ x: o.x, y: o.y, vx: 0, vy: 0, life: 6, r: 2.2, col: 'mark', team: o.team });
+  sfx('thud', o.isMe || (by && by.isMe) ? 0.9 : 0.3);
+  if (by) { by.kills++; feed.unshift({ a: by.name, at: by.team, b: o.name, bt: o.team, t: 5 }); if (feed.length > 4) feed.pop(); }
+  if (by && by.isMe) { stats.kills++; L.rumble(60); J.hit('small'); const v = view(); J.pop('+1', v.ox + o.x * v.k, v.oy + o.y * v.k - U() * 3, '#ffe14a'); }
+  if (o.isMe) { stats.deaths++; J.hit('medium'); L.rumble(250); deadT = o.respawn; }
+}
+// ---- computer soldiers ---------------------------------------------------------------------------------------
+function pickObjective(m) {
+  // flags we don't hold, nearest first; a flag of ours with enemies on it needs defending
+  const want = flags.map((f, k) => { const d = Math.hypot(f.x - m.x, f.y - m.y), threat = men.some(o => o.alive && o.team !== m.team && Math.hypot(o.x - f.x, o.y - f.y) < 14);
+    let s = d; if (f.own === m.team) s += threat ? -10 : 120; if (f.own === -1) s -= 8; return { k, s }; }).sort((a, b) => a.s - b.s);
+  return want[Math.min(want.length - 1, m.i % 2 && want.length > 1 && want[1].s - want[0].s < 50 ? 1 : 0)].k;
+}
+function bot(m, dt) {
+  const P = m.team === 1 ? LV[L.level] : LV[1];
+  m.think -= dt;
+  if (m.think <= 0) { m.think = 0.18;
+    m.target = enemiesSeen(m, 75);
+    const ob = pickObjective(m); if (ob !== m.obj || m.pathT <= 0) { m.obj = ob; const f = flags[ob], a = Math.random() * 6.283, r = Math.random() * 6; m.path = path(m.x, m.y, f.x + Math.cos(a) * r, f.y + Math.sin(a) * r); m.pathT = 3 + Math.random() * 2; }
+    if (m.target && m.gren <= 0 && L.level + (m.team === 0 ? 1 : 0) > 0) { const d = Math.hypot(m.target.x - m.x, m.target.y - m.y), group = men.filter(o => o.alive && o.team !== m.team && Math.hypot(o.x - m.target.x, o.y - m.target.y) < 10).length;
+      if (d > 18 && d < 45 && (group > 1 || Math.random() < 0.15)) throwNade(m, m.target.x, m.target.y); }
+    // grenade close by: get away from it
+    m.flee = nades.find(n => n.team !== m.team && Math.hypot(n.tx - m.x, n.ty - m.y) < 16) || null;
+  }
+  m.pathT -= dt;
+  let vx = 0, vy = 0, sp = 21;
+  if (m.flee) { const a = Math.atan2(m.y - m.flee.ty, m.x - m.flee.tx); vx = Math.cos(a); vy = Math.sin(a); sp = 24; }
+  else if (m.path.length) { const w = m.path[0], d = Math.hypot(w.x - m.x, w.y - m.y); if (d < 2.5) m.path.shift(); else { vx = (w.x - m.x) / d; vy = (w.y - m.y) / d; } }
+  else { m.wander = (m.wander || 0) - dt; if (m.wander <= 0) { m.wander = 1 + Math.random(); m.wa = Math.random() * 6.283; } vx = Math.cos(m.wa) * 0.4; vy = Math.sin(m.wa) * 0.4; }
+  if (m.target && m.target.alive) {
+    m.seen += dt; sp = 12; // fighting: slow down and sidestep while still pushing on
+    const ta = Math.atan2(m.target.y - m.y, m.target.x - m.x); vx += -Math.sin(ta) * m.strafe * 0.6; vy += Math.cos(ta) * m.strafe * 0.6;
+    if (Math.random() < dt * 0.6) m.strafe *= -1;
+    let d = ta - m.a; d = Math.atan2(Math.sin(d), Math.cos(d)); m.a += d * Math.min(1, dt * 10);
+    if (m.seen > P.react && Math.abs(d) < 0.25) shoot(m, P.err + (m.hp < 40 ? 0.05 : 0));
+  } else { m.seen = 0; if (vx || vy) { const ta = Math.atan2(vy, vx); let d = ta - m.a; d = Math.atan2(Math.sin(d), Math.cos(d)); m.a += d * Math.min(1, dt * 8); } }
+  const l = Math.hypot(vx, vy); if (l > 0.01) move(m, vx / Math.max(1, l), vy / Math.max(1, l), sp, dt);
+}
+// ---- one frame -------------------------------------------------------------------------------------------------
+let _view = { ox: 0, oy: 0, k: 1 };
+const view = () => _view;
+function update(dt) {
+  if (banner > 0) { banner -= dt; return; }
+  for (const m of men) {
+    m.cool -= dt; m.gren -= dt; m.flashT -= dt; m.hurtT += dt; if (m.safe > 0) m.safe -= dt;
+    if (!m.alive) { m.respawn -= dt; if (m.respawn <= 0 && tickets[m.team] > 0) respawn(m); continue; }
+    if (m.hurtT > 4 && m.hp < 100) m.hp = Math.min(100, m.hp + dt * 18); // patched up when out of the fight
+    if (m.isMe) {
+      const st = L.stick(); move(m, st.x, st.y, 26, dt);
+      const tgt = enemiesSeen(m, 85);
+      if (L.a && tgt) { const ta = Math.atan2(tgt.y - m.y, tgt.x - m.x); let d = ta - m.a; d = Math.atan2(Math.sin(d), Math.cos(d)); m.a += d * Math.min(1, dt * 18); if (Math.abs(d) < 0.3) shoot(m, 0.06); }
+      else { if (st.m > 0.1) m.a = Math.atan2(st.y, st.x); if (L.a) shoot(m, 0.06); }
+      if (L.tapB()) { if (m.gren <= 0) { const t = tgt || { x: m.x + Math.cos(m.a) * 35, y: m.y + Math.sin(m.a) * 35 }; throwNade(m, t.x, t.y); } else sfx('tick'); }
+      m.ring = tgt;
+    } else bot(m, dt);
+  }
+  if (!me.alive) { deadT = Math.max(0, me.respawn); L.tapB(); }
+  for (const b of bullets) {
+    b.life -= dt; const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt;
+    if (solid(nx, ny)) { b.life = 0; fx.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.15, r: 0.9, col: '#d8c79a' }); continue; }
+    for (const o of men) if (o.alive && o.team !== b.team && Math.hypot(o.x - nx, o.y - ny) < 2.4) { b.life = 0; hurt(o, 22, b.from); break; }
+    b.x = nx; b.y = ny;
+  }
+  bullets = bullets.filter(b => b.life > 0);
+  for (const n of nades) {
+    n.t += dt; const k = Math.min(1, n.t / n.fly); n.x = lerp(n.sx, n.tx, Ease.outCubic(k)); n.y = lerp(n.sy, n.ty, Ease.outCubic(k)); n.h = Math.sin(Math.min(1, n.t / n.fly) * Math.PI) * 6;
+    if (n.t >= n.fly + n.fuse) { n.done = true;
+      for (const o of men) { if (!o.alive) continue; const d = Math.hypot(o.x - n.x, o.y - n.y); if (d < 14 && sight(n.x, n.y, o.x, o.y) && o.team !== n.team) hurt(o, 95 * (1 - d / 16), n.from); }
+      for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 10 + Math.random() * 40; fx.push({ x: n.x, y: n.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35 + Math.random() * 0.35, r: 1 + Math.random() * 1.8, col: i % 3 ? '#ffb02e' : '#fff3c4' }); }
+      for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283, v = 3 + Math.random() * 8; fx.push({ x: n.x, y: n.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 + Math.random() * 0.6, r: 3 + Math.random() * 2, grow: 4, col: 'rgba(80,80,74,0.5)' }); }
+      fx.push({ x: n.x, y: n.y, vx: 0, vy: 0, life: 8, r: 5, col: 'scorch' });
+      const near = Math.hypot(me.x - n.x, me.y - n.y); sfx('boom', near < 40 ? 1 : 0.4); J.shake(near < 30 ? 0.6 : 0.25); if (near < 30) L.rumble(120);
+    }
+  }
+  nades = nades.filter(n => !n.done);
+  for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.life -= dt; if (p.grow) p.r += p.grow * dt; }
+  fx = fx.filter(p => p.life > 0);
+  // flags
+  for (const f of flags) {
+    const n = [0, 0]; for (const m of men) if (m.alive && Math.hypot(m.x - f.x, m.y - f.y) < 11) n[m.team]++;
+    f.busy = n[0] && n[1]; const diff = n[0] - n[1];
+    if (diff) { const before = f.own; f.prog = clip(f.prog + diff * dt * 0.16 * (1 + Math.min(2, Math.abs(diff)) * 0.25) / Math.max(1, Math.abs(diff)) * Math.min(3, Math.abs(diff)), -1, 1);
+      if (f.own === 0 && f.prog < 0) f.own = -1; if (f.own === 1 && f.prog > 0) f.own = -1;
+      if (f.prog >= 1 && f.own !== 0) { f.own = 0; say(wf(WT.took, f.n), TEAM[0].col); sfx('capture'); if (Math.hypot(me.x - f.x, me.y - f.y) < 12 && me.alive) { stats.flags++; J.hit('small'); } }
+      if (f.prog <= -1 && f.own !== 1) { f.own = 1; say(wf(WT.lost, f.n), TEAM[1].col); sfx('lose', 0.5); }
+      if (before !== f.own && f.own === -1) sfx('tick'); }
+  }
+  // tickets drain from the side holding fewer flags
+  const held = [flags.filter(f => f.own === 0).length, flags.filter(f => f.own === 1).length];
+  for (const t of [0, 1]) { const lead = held[1 - t] - held[t]; if (lead > 0) { bleed[t] += dt; if (bleed[t] > 4 / lead) { bleed[t] = 0; tickets[t] = Math.max(0, tickets[t] - 1); } } else bleed[t] = 0; }
+  for (const f of feed) f.t -= dt; feed = feed.filter(f => f.t > 0); msgT -= dt;
+  const deadOut = t => tickets[t] <= 0 && !men.some(m => m.team === t && m.alive);
+  if (tickets[0] <= 0 || tickets[1] <= 0 || deadOut(0) || deadOut(1)) { over = true; won = tickets[1] <= 0 || (tickets[0] > 0 && deadOut(1)); sfx(won ? 'win' : 'lose'); L.rumble(won ? 300 : 120); }
+}
+// ---- drawing ---------------------------------------------------------------------------------------------------
+let ground = null, groundK = 0;
+function makeGround(k) { // the field, drawn once per screen size: grass, dirt paths, buildings, trees
+  const c = document.createElement('canvas'); c.width = Math.ceil(MAP.w * k); c.height = Math.ceil(MAP.h * k); const g = c.getContext('2d'); g.scale(k, k);
+  const gr = g.createLinearGradient(0, 0, 0, MAP.h); gr.addColorStop(0, '#3d5a2c'); gr.addColorStop(1, '#2f4a24'); g.fillStyle = gr; g.fillRect(0, 0, MAP.w, MAP.h);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(80,110,50,0.35)' : 'rgba(30,50,20,0.3)'; g.beginPath(); g.arc(rnd() * MAP.w, rnd() * MAP.h, 0.6 + rnd() * 2.4, 0, 6.283); g.fill(); }
+  g.strokeStyle = 'rgba(140,115,70,0.55)'; g.lineCap = 'round'; g.lineWidth = 7;                                   // dirt tracks between bases and flags
+  g.beginPath(); g.moveTo(BASE[0].x, BASE[0].y); g.bezierCurveTo(40, 40, 55, 28, FLAGS[0].x, FLAGS[0].y); g.lineTo(FLAGS[1].x, FLAGS[1].y); g.lineTo(FLAGS[2].x, FLAGS[2].y); g.bezierCurveTo(145, 84, 160, 72, BASE[1].x, BASE[1].y); g.stroke();
+  g.beginPath(); g.moveTo(BASE[0].x, BASE[0].y); g.lineTo(FLAGS[1].x, FLAGS[1].y); g.lineTo(BASE[1].x, BASE[1].y); g.stroke();
+  g.strokeStyle = 'rgba(160,135,90,0.25)'; g.lineWidth = 3; g.stroke();
+  for (const t of [0, 1]) { const b = BASE[t]; g.fillStyle = t ? 'rgba(255,90,90,0.12)' : 'rgba(77,184,255,0.12)'; g.beginPath(); g.arc(b.x, b.y, 14, 0, 6.283); g.fill(); g.strokeStyle = TEAM[t].col; g.globalAlpha = 0.4; g.lineWidth = 0.6; g.setLineDash([2, 2]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+  for (const [x, y, w, h] of BOX) {
+    const bag = w < 4 || h < 4;
+    g.fillStyle = 'rgba(0,0,0,0.38)'; g.fillRect(x + 1.2, y + 1.6, w, h);
+    if (bag) { g.fillStyle = '#b39d6b'; g.fillRect(x, y, w, h); g.strokeStyle = '#7d6b45'; g.lineWidth = 0.3; const n = Math.max(w, h) / 2.2;
+      for (let i = 0; i < n; i++) { g.beginPath(); if (w > h) g.ellipse(x + (i + 0.5) * w / n, y + h / 2, w / n / 2, h / 2, 0, 0, 6.283); else g.ellipse(x + w / 2, y + (i + 0.5) * h / n, w / 2, h / n / 2, 0, 0, 6.283); g.fillStyle = '#c4ad7a'; g.fill(); g.stroke(); } }
+    else { const rg = g.createLinearGradient(x, y, x + w, y + h); rg.addColorStop(0, '#8a7a6a'); rg.addColorStop(1, '#5a4d42'); g.fillStyle = rg; g.fillRect(x, y, w, h);
+      g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 0.4; g.strokeRect(x + 0.2, y + 0.2, w - 0.4, h - 0.4);
+      g.strokeStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke();                      // roof ridge
+      if (w > 10) { g.fillStyle = '#3a332c'; g.fillRect(x + w * 0.2, y + h * 0.25, 2, 2); g.fillRect(x + w * 0.7, y + h * 0.6, 2, 2); } }
+  }
+  for (const [x, y, r] of TREE) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(x + 1, y + 1.5, r, 0, 6.283); g.fill();
+    g.fillStyle = '#21451c'; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); g.fillStyle = '#2f6127'; g.beginPath(); g.arc(x - r * 0.2, y - r * 0.2, r * 0.7, 0, 6.283); g.fill();
+    g.fillStyle = '#3f7a33'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.35, 0, 6.283); g.fill(); }
+  return c;
+}
+function drawSoldier(m, t) {
+  const tc = TEAM[m.team];
+  ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1.3, 1.3);
+  if (m.safe > 0 && Math.sin(t * 30) > 0.4) ctx.globalAlpha = 0.45;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0.5, 0.9, 2.2, 1.6, 0, 0, 6.283); ctx.fill();
+  if (m.isMe) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(0, 0, 3.6 + Math.sin(t * 5) * 0.3, 0, 6.283); ctx.stroke(); }
+  ctx.rotate(m.a);
+  ctx.fillStyle = '#2b2b2b'; ctx.fillRect(1, 0.4, 3.6, 0.9);                                              // rifle
+  if (m.flashT > 0) { ctx.fillStyle = '#fff2a8'; ctx.beginPath(); ctx.moveTo(4.6, 0.85); ctx.lineTo(7, 0.2); ctx.lineTo(6.4, 0.85); ctx.lineTo(7, 1.5); ctx.fill(); }
+  ctx.fillStyle = tc.dark; ctx.beginPath(); ctx.ellipse(0, 0, 1.6, 2.3, 0, 0, 6.283); ctx.fill();          // shoulders
+  ctx.fillStyle = tc.col; ctx.beginPath(); ctx.arc(0.2, 0, 1.45, 0, 6.283); ctx.fill();                    // helmet
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(-0.2, -0.4, 0.55, 0, 6.283); ctx.fill();
+  ctx.restore(); ctx.globalAlpha = 1;
+  if (m.hp < 100) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(m.x - 2.5, m.y - 4.6, 5, 0.8); ctx.fillStyle = m.hp > 50 ? '#7dff6a' : m.hp > 25 ? '#ffd23f' : '#ff5a5a'; ctx.fillRect(m.x - 2.5, m.y - 4.6, 5 * m.hp / 100, 0.8); }
+}
+loop(dt => {
+  if (over) { if (L.tapA()) reset(); } else update(dt);
+  const t = performance.now() / 1000, u = U();
+  ctx.fillStyle = '#10160c'; ctx.fillRect(0, 0, W, H);
+  const top = Math.max(u * 10, H * 0.1), k = Math.min((W - u * 3) / MAP.w, (H - top - u * 2) / MAP.h);
+  const ox = (W - MAP.w * k) / 2, oy = top + (H - top - u * 2 - MAP.h * k) / 2; _view = { ox, oy, k };
+  if (!ground || Math.abs(groundK - k) > 0.01) { ground = makeGround(k); groundK = k; }
+  ctx.drawImage(ground, ox, oy);
+  ctx.save(); ctx.translate(ox, oy); ctx.scale(k, k);
+  // scorch marks and fallen-soldier markers under everything
+  for (const p of fx) if (p.col === 'scorch') { ctx.globalAlpha = Math.min(0.5, p.life * 0.15); ctx.fillStyle = '#1a1a14'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    else if (p.col === 'mark') { ctx.globalAlpha = Math.min(0.6, p.life * 0.2); ctx.strokeStyle = TEAM[p.team].col; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(p.x - 1.2, p.y - 1.2); ctx.lineTo(p.x + 1.2, p.y + 1.2); ctx.moveTo(p.x + 1.2, p.y - 1.2); ctx.lineTo(p.x - 1.2, p.y + 1.2); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  // flags: a ring that fills with the capturing side's colour
+  for (const f of flags) {
+    const col = f.own === 0 ? TEAM[0].col : f.own === 1 ? TEAM[1].col : '#d8d8d8';
+    ctx.fillStyle = f.own === -1 ? 'rgba(255,255,255,0.06)' : f.own === 0 ? 'rgba(77,184,255,0.12)' : 'rgba(255,90,90,0.12)'; ctx.beginPath(); ctx.arc(f.x, f.y, 11, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.5; ctx.setLineDash([1.5, 1.5]); ctx.stroke(); ctx.setLineDash([]);
+    if (f.prog) { ctx.strokeStyle = f.prog > 0 ? TEAM[0].col : TEAM[1].col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(f.x, f.y, 11, -Math.PI / 2, -Math.PI / 2 + Math.abs(f.prog) * 6.283 * Math.sign(f.prog), f.prog < 0); ctx.stroke(); }
+    ctx.fillStyle = '#ddd'; ctx.fillRect(f.x - 0.3, f.y - 7, 0.6, 7.5);                                         // pole + waving cloth
+    const wv = Math.sin(t * 4 + f.x) * 0.6; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(f.x + 0.3, f.y - 7); ctx.quadraticCurveTo(f.x + 3, f.y - 6.6 + wv, f.x + 5.5, f.y - 6 + wv); ctx.lineTo(f.x + 0.3, f.y - 4); ctx.fill();
+    txt(f.n, f.x, f.y + 3.6, 3.6, f.busy && Math.sin(t * 8) > 0 ? '#fff' : col);
+  }
+  // grenades in the air / on the ground
+  for (const n of nades) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(n.x + 0.4, n.y + 0.6, 0.9, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#3c4a2c'; ctx.beginPath(); ctx.arc(n.x, n.y - (n.h || 0), 0.95, 0, 6.283); ctx.fill();
+    if (n.t > n.fly && Math.sin(n.t * 30) > 0) { ctx.fillStyle = '#ff4040'; ctx.beginPath(); ctx.arc(n.x, n.y, 0.4, 0, 6.283); ctx.fill(); ctx.strokeStyle = 'rgba(255,64,64,0.35)'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.arc(n.x, n.y, 14, 0, 6.283); ctx.stroke(); } }
+  // soldiers, you on top; the enemy you're aiming at gets a red corner box
+  for (const m of men) if (m.alive && !m.isMe) drawSoldier(m, t);
+  if (me.alive) { drawSoldier(me, t); if (me.ring && me.ring.alive) { const r = me.ring, s = 3.8; ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 0.45;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.beginPath(); ctx.moveTo(r.x + sx * s, r.y + sy * s * 0.4); ctx.lineTo(r.x + sx * s, r.y + sy * s); ctx.lineTo(r.x + sx * s * 0.4, r.y + sy * s); ctx.stroke(); } } }
+  // tracers
+  ctx.lineCap = 'round';
+  for (const b of bullets) { ctx.strokeStyle = b.team ? 'rgba(255,160,120,0.9)' : 'rgba(170,230,255,0.9)'; ctx.lineWidth = 0.55; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx * 0.018, b.y - b.vy * 0.018); ctx.stroke(); }
+  for (const p of fx) { if (p.col === 'scorch' || p.col === 'mark') continue; ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2.5)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // your grenade, ready or recharging, next to you
+  if (me.alive && !over) { const g = clip(1 - me.gren / 6, 0, 1); ctx.strokeStyle = g >= 1 ? '#ffd23f' : 'rgba(255,210,63,0.4)'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(me.x + 4, me.y + 3.5, 1.1, -Math.PI / 2, -Math.PI / 2 + g * 6.283); ctx.stroke();
+    if (g >= 1) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(me.x + 4, me.y + 3.5, 0.5, 0, 6.283); ctx.fill(); } }
+  ctx.restore();
+  // ---- HUD: tickets either side, the three flags in the middle
+  const hb = top - u * 2.4, hy = u * 1.2, bw = Math.min(W * 0.3, u * 50);
+  for (const tm of [0, 1]) {
+    const x = tm ? W - u * 2 - bw : u * 2, full = LV[L.level].tickets[tm], v = tickets[tm];
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; rr(x, hy, bw, hb, hb / 2); ctx.fill();
+    ctx.fillStyle = TEAM[tm].col; const fw = (bw - hb * 0.3) * v / full; ctx.globalAlpha = 0.85; rr(tm ? x + bw - hb * 0.15 - fw : x + hb * 0.15, hy + hb * 0.15, Math.max(hb * 0.7, fw), hb * 0.7, hb * 0.35); ctx.fill(); ctx.globalAlpha = 1;
+    txt(String(v), tm ? x + hb * 0.9 : x + bw - hb * 0.9, hy + hb / 2, hb * 0.55, '#fff', 'center', false);
+  }
+  const fs = hb * 0.95; flags.forEach((f, i) => { const x = W / 2 + (i - 1) * fs * 1.3, col = f.own === 0 ? TEAM[0].col : f.own === 1 ? TEAM[1].col : '#777';
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; rr(x - fs / 2, hy, fs, hb, hb * 0.25); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, u * 0.35); ctx.stroke();
+    txt(f.n, x, hy + hb / 2, hb * 0.55, col, 'center', false); });
+  // kill feed, bottom left
+  feed.forEach((f, i) => { const y = H - u * 3 - i * u * 4.2, a = Math.min(1, f.t); ctx.globalAlpha = a;
+    ctx.font = `bold ${u * 2.8}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const s1 = f.a + '  ', s2 = '✕  ', w1 = ctx.measureText(s1).width, w2 = ctx.measureText(s2).width, w3 = ctx.measureText(f.b).width;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; rr(u * 2, y - u * 1.9, w1 + w2 + w3 + u * 2.4, u * 3.8, u * 1.2); ctx.fill();
+    ctx.fillStyle = TEAM[f.at].col; ctx.fillText(s1, u * 3.2, y); ctx.fillStyle = '#ddd'; ctx.fillText(s2, u * 3.2 + w1, y); ctx.fillStyle = TEAM[f.bt].col; ctx.fillText(f.b, u * 3.2 + w1 + w2, y); });
+  ctx.globalAlpha = 1;
+  if (msgT > 0) { ctx.globalAlpha = Math.min(1, msgT * 2); txt(msg, W / 2, top + u * 5, u * 4.4, msgCol); ctx.globalAlpha = 1; }
+  if (banner > 0) { const a = Math.min(1, banner * 2), z = Ease.outBack(Math.min(1, (2.2 - banner) * 3)); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, H * 0.38, W, H * 0.24);
+    txt('FRONTLINE', W / 2, H * 0.47, u * 9 * z, '#ffd23f'); txt(WT.hint, W / 2, H * 0.56, u * 3.4, '#fff', 'center', false); ctx.globalAlpha = 1; }
+  if (!me.alive && !over && banner <= 0) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, H * 0.42, W, H * 0.16); txt(wf(WT.back, Math.ceil(deadT)), W / 2, H / 2, u * 5, '#fff'); }
+  if (over) {
+    ctx.fillStyle = 'rgba(5,8,4,0.72)'; ctx.fillRect(0, 0, W, H);
+    const mw = Math.min(W * 0.7, u * 90), mh = Math.min(H * 0.62, u * 56), mx = (W - mw) / 2, my = (H - mh) / 2, col = won ? '#ffd23f' : '#ff6b6b';
+    ctx.fillStyle = 'rgba(16,22,14,0.97)'; ctx.strokeStyle = col; ctx.lineWidth = 3; rr(mx, my, mw, mh, u * 3.5); ctx.fill(); ctx.stroke();
+    txt(won ? WT.win : WT.lose, W / 2, my + mh * 0.2, Math.min(u * 8, mw * 0.1), col);
+    [[WT.kills, stats.kills], [WT.deaths, stats.deaths], [WT.flags, stats.flags]].forEach(([l, v], i) => { const cx = W / 2 + (i - 1) * mw * 0.3;
+      txt(String(v), cx, my + mh * 0.45, u * 7, '#fff', 'center', false); txt(l, cx, my + mh * 0.58, u * 2.8, 'rgba(255,255,255,0.65)', 'center', false); });
+    const bw2 = Math.min(mw * 0.7, u * 54), bh2 = u * 8.4, by2 = my + mh * 0.74;
+    ctx.fillStyle = col; rr(W / 2 - bw2 / 2, by2, bw2, bh2, bh2 / 2); ctx.fill(); txt(L.t('again'), W / 2, by2 + bh2 / 2, Math.min(u * 3.6, bw2 * 0.08), '#14180f', 'center', false);
+  }
+});
+</script></body></html>

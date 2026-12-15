@@ -138,7 +138,7 @@ location. Details: [docs/PRIVACY.md](docs/PRIVACY.md).
 **New in 3.0**
 
 - **17 cockpits in Spaceship mode:** futuristic, classic GT and cartoon looks, with a picker on the car screen.
-- **Games on the car, your phone as the controller** (parked): Kart with tilt steering, Briscola and Burraco against the computer or friends online, Snake, Four in a row, Tanks, Tilt racer and more. One free game a day; all of them with Premium.
+- **Games on the car, your phone as the controller** (parked): Kart with tilt steering, Briscola and Burraco against the computer or friends online, Frontline (a 5 vs 5 flag battle), Air hockey, Bumper sumo, Snake, Four in a row, Tanks, Tilt racer and more. Easy, Normal and Hard levels for the games against the computer. One free game a day; all of them with Premium.
 - **Fill the screen:** a button stretches the video over the whole car display; long-press to choose which part stays in view.
 - **Sound and picture in sync:** if the car plays sound ahead of the picture, set a small delay in Help & settings.
 - **VPN for Layby:** send only Layby's pages and Live TV through your own VPN (WireGuard, SOCKS5 or HTTP); the rest of the phone is untouched.

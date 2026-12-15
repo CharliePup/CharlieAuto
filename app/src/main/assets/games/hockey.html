@@ -1,0 +1,128 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script src="lib.js"></script><script>
+// Air hockey vs the computer. Stick: move your mallet (your half of the table). Hold A for a harder strike.
+// First to 7. The computer reads where the puck will bounce and comes out to attack a slow puck in its half.
+// Easy, Normal and Hard change how fast it moves and how well it predicts.
+L.useLevels = true;
+const T = { w: 160, h: 90, goal: 30 }, PR = 3.2, MR = 5.6, WIN = 7;
+const LV = [{ sp: 62, look: 0.25, err: 10, attack: 0.5 }, { sp: 95, look: 0.6, err: 5, attack: 0.8 }, { sp: 125, look: 1, err: 1.5, attack: 1 }];
+const HW = { en: 'GOAL!', it: 'GOL!', es: '¡GOL!', de: 'TOR!', pl: 'GOL!', fr: 'BUT !', tr: 'GOL!', zh: '进球！', ar: 'هدف!' };
+let puck, you, cpu, score, over, serveT, trail, fx, lastHit = 0;
+function reset(full) {
+  puck = { x: T.w / 2, y: T.h / 2, vx: 0, vy: 0 }; you = { x: 22, y: T.h / 2, vx: 0, vy: 0 }; cpu = { x: T.w - 22, y: T.h / 2, vx: 0, vy: 0, mode: 'guard', think: 0, tx: T.w - 22, ty: T.h / 2 };
+  if (full) { score = [0, 0]; over = false; fx = []; } trail = []; serveT = 0.9;
+}
+reset(true);
+function burst(x, y, col, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.3 + Math.random()); fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.3 + Math.random() * 0.4, col, r: 0.5 + Math.random() * 0.9 }); } }
+function moveMallet(m, tx, ty, maxSp, dt, xmin, xmax) { // chase a point at up to maxSp, with a little acceleration
+  const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), want = Math.min(maxSp, d * 12), wx = d > 0.01 ? dx / d * want : 0, wy = d > 0.01 ? dy / d * want : 0;
+  m.vx += (wx - m.vx) * Math.min(1, dt * 14); m.vy += (wy - m.vy) * Math.min(1, dt * 14);
+  m.x = clip(m.x + m.vx * dt, xmin, xmax); m.y = clip(m.y + m.vy * dt, MR, T.h - MR);
+}
+function collide(m, power) {
+  const dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy);
+  if (d >= PR + MR || d < 0.001) return;
+  const nx = dx / d, ny = dy / d; puck.x = m.x + nx * (PR + MR); puck.y = m.y + ny * (PR + MR);
+  puck.y = clip(puck.y, PR, T.h - PR); if (Math.abs(puck.y - T.h / 2) >= T.goal / 2) puck.x = clip(puck.x, PR, T.w - PR);
+  const rv = (puck.vx - m.vx) * nx + (puck.vy - m.vy) * ny;
+  if (rv < 0) { const k = (1 + 0.9) * rv; puck.vx -= k * nx * power; puck.vy -= k * ny * power;
+    const sp = Math.hypot(puck.vx, puck.vy), cap = 190; if (sp > cap) { puck.vx *= cap / sp; puck.vy *= cap / sp; }
+    const hit = Math.min(1, Math.abs(rv) / 160);
+    if (Math.abs(rv) > 18 && performance.now() - lastHit > 90) { lastHit = performance.now(); sfx(hit > 0.5 ? 'thud' : 'tick', 0.5 + hit * 0.6);   // one effect per real hit, not per frame of contact
+      burst(puck.x - nx * PR, puck.y - ny * PR, '#fff', 3 + hit * 7 | 0, 20 + hit * 40); J.shake(hit * 0.22); if (m === you) L.rumble(15 + hit * 50 | 0); } }
+}
+// Where will the puck cross x = lx? Follows the bounces off the side walls.
+function predictY(lx) {
+  if (Math.abs(puck.vx) < 1) return puck.y;
+  const t = (lx - puck.x) / puck.vx; if (t < 0) return puck.y;
+  let y = puck.y + puck.vy * t; const lo = PR, hi = T.h - PR, span = hi - lo;
+  y = ((y - lo) % (2 * span) + 2 * span) % (2 * span); return lo + (y > span ? 2 * span - y : y);
+}
+function cpuThink(dt) {
+  const P = LV[L.level]; cpu.think -= dt;
+  if (cpu.think <= 0) { cpu.think = 0.08;
+    const mine = puck.x > T.w / 2, toward = puck.vx > 5, slow = Math.hypot(puck.vx, puck.vy) < 45;
+    if (mine && (slow || !toward) && Math.random() < P.attack) { // get behind the puck and strike it towards your goal
+      const gx = 0, gy = T.h / 2 + (Math.random() - 0.5) * T.goal * 0.6, a = Math.atan2(puck.y - gy, puck.x - gx);
+      const behind = Math.hypot(cpu.x - puck.x, cpu.y - puck.y) < MR + PR + 6 && cpu.x > puck.x;
+      cpu.tx = behind ? puck.x - Math.cos(a) * 4 : puck.x + Math.cos(a) * (MR + PR + 2); cpu.ty = behind ? puck.y - Math.sin(a) * 4 : puck.y + Math.sin(a) * (MR + PR + 2); cpu.mode = 'attack';
+    } else if (toward) { // block where it's going (as well as this level can read it)
+      const lx = T.w - 18, y = lerp(puck.y, predictY(lx), P.look) + (Math.random() - 0.5) * P.err; cpu.tx = lx; cpu.ty = clip(y, T.h / 2 - T.goal * 0.8, T.h / 2 + T.goal * 0.8); cpu.mode = 'block';
+    } else { cpu.tx = T.w - 16; cpu.ty = lerp(T.h / 2, puck.y, 0.4); cpu.mode = 'guard'; }
+  }
+  moveMallet(cpu, cpu.tx, cpu.ty, LV[L.level].sp, dt, T.w / 2 + MR, T.w - MR);
+}
+function goal(side) { // side 0: you scored
+  score[side]++; const x = side ? 0 : T.w, col = side ? '#ff4d8d' : '#4de1ff';
+  for (let i = 0; i < 40; i++) burst(x, T.h / 2, i % 2 ? col : '#ffd23f', 1, 70);
+  J.hit('large'); J.flash(col, 0.25); sfx(side ? 'lose' : 'win', 0.8); L.rumble(side ? 250 : 120);
+  const v = _view; J.pop(HW[L.lang] || HW.en, v.ox + T.w / 2 * v.k, v.oy + T.h * 0.42 * v.k, col, U() * 9);
+  if (score[0] >= WIN || score[1] >= WIN) { over = true; return; }
+  setTimeout(() => { if (!over) { const s = score; reset(false); score = s; puck.x = side ? T.w / 2 - 15 : T.w / 2 + 15; } }, 1100);
+  puck.vx = 0; puck.vy = 0; puck.x = -100;
+}
+let _view = { ox: 0, oy: 0, k: 1 };
+loop(dt => {
+  if (over) { if (L.tapA()) reset(true); }
+  else {
+    serveT -= dt;
+    const st = L.stick(0.1), sp = L.a ? 150 : 115;
+    moveMallet(you, you.x + st.x * 30, you.y + st.y * 30, sp * st.m + 0.01, dt, MR, T.w / 2 - MR);
+    if (puck.x > -50) {
+      cpuThink(dt);
+      // a few small steps so a fast puck can't pass through a mallet
+      const n = 4; for (let i = 0; i < n; i++) { const h = dt / n;
+        if (serveT <= 0) { puck.x += puck.vx * h; puck.y += puck.vy * h; }
+        if (puck.y < PR) { puck.y = PR; puck.vy = Math.abs(puck.vy) * 0.92; sfx('tick', 0.3); } if (puck.y > T.h - PR) { puck.y = T.h - PR; puck.vy = -Math.abs(puck.vy) * 0.92; sfx('tick', 0.3); }
+        const inMouth = Math.abs(puck.y - T.h / 2) < T.goal / 2;
+        if (puck.x < PR) { if (inMouth) { if (puck.x < -PR) { goal(1); break; } } else { puck.x = PR; puck.vx = Math.abs(puck.vx) * 0.92; sfx('tick', 0.3); } }
+        if (puck.x > T.w - PR) { if (inMouth) { if (puck.x > T.w + PR) { goal(0); break; } } else { puck.x = T.w - PR; puck.vx = -Math.abs(puck.vx) * 0.92; sfx('tick', 0.3); } }
+        collide(you, L.a ? 1.25 : 1); collide(cpu, 1);
+      }
+      puck.vx *= 1 - dt * 0.12; puck.vy *= 1 - dt * 0.12;
+      trail.push({ x: puck.x, y: puck.y }); if (trail.length > 14) trail.shift();
+    }
+  }
+  for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy *= 0.93; p.life -= dt; } fx = fx.filter(p => p.life > 0);
+
+  // ---- table
+  const u = U(); bg('#05070f', '#0c1226');
+  const top = Math.max(u * 10, H * 0.1), k = Math.min((W - u * 8) / T.w, (H - top - u * 4) / T.h), ox = (W - T.w * k) / 2, oy = top + (H - top - u * 4 - T.h * k) / 2; _view = { ox, oy, k };
+  // scoreboard
+  const sb = Math.min(W * 0.5, u * 70), sh = top - u * 3; ctx.fillStyle = 'rgba(255,255,255,0.06)'; rr(W / 2 - sb / 2, u * 1.5, sb, sh, sh / 2); ctx.fill();
+  txt(L.t('you'), W / 2 - sb * 0.36, u * 1.5 + sh / 2, sh * 0.45, '#4de1ff'); txt(L.t('cpu'), W / 2 + sb * 0.36, u * 1.5 + sh / 2, sh * 0.45, '#ff4d8d');
+  txt(score[0] + '  :  ' + score[1], W / 2, u * 1.5 + sh / 2, sh * 0.6, '#fff', 'center', false);
+  ctx.save(); ctx.translate(ox, oy); ctx.scale(k, k);
+  ctx.shadowColor = '#2a6cff'; ctx.shadowBlur = 30; ctx.fillStyle = '#0d1a3a'; rr(-3, -3, T.w + 6, T.h + 6, 8); ctx.fill(); ctx.shadowBlur = 0;
+  const ice = ctx.createLinearGradient(0, 0, 0, T.h); ice.addColorStop(0, '#dff3ff'); ice.addColorStop(1, '#bfe2fb'); ctx.fillStyle = ice; rr(0, 0, T.w, T.h, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(40,90,160,0.08)'; for (let x = 4; x < T.w; x += 6) for (let y = 4; y < T.h; y += 6) { ctx.beginPath(); ctx.arc(x, y, 0.35, 0, 6.283); ctx.fill(); } // air holes
+  ctx.strokeStyle = 'rgba(255,60,90,0.55)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(T.w / 2, 0); ctx.lineTo(T.w / 2, T.h); ctx.stroke();
+  ctx.beginPath(); ctx.arc(T.w / 2, T.h / 2, 12, 0, 6.283); ctx.stroke();
+  ctx.strokeStyle = 'rgba(40,110,255,0.5)'; for (const gx of [0, T.w]) { ctx.beginPath(); ctx.arc(gx, T.h / 2, T.goal * 0.75, gx ? Math.PI / 2 : -Math.PI / 2, gx ? Math.PI * 1.5 : Math.PI / 2); ctx.stroke(); }
+  // goals: dark slots in the rail
+  ctx.fillStyle = '#081024'; ctx.fillRect(-3, T.h / 2 - T.goal / 2, 3.5, T.goal); ctx.fillRect(T.w - 0.5, T.h / 2 - T.goal / 2, 3.5, T.goal);
+  ctx.fillStyle = '#4de1ff'; ctx.fillRect(-3, T.h / 2 - T.goal / 2 - 1, 3.5, 1); ctx.fillRect(-3, T.h / 2 + T.goal / 2, 3.5, 1);
+  ctx.fillStyle = '#ff4d8d'; ctx.fillRect(T.w - 0.5, T.h / 2 - T.goal / 2 - 1, 3.5, 1); ctx.fillRect(T.w - 0.5, T.h / 2 + T.goal / 2, 3.5, 1);
+  // puck trail and puck
+  trail.forEach((p, i) => { ctx.globalAlpha = i / trail.length * 0.35; ctx.fillStyle = '#ff9f1c'; ctx.beginPath(); ctx.arc(p.x, p.y, PR * (0.4 + i / trail.length * 0.6), 0, 6.283); ctx.fill(); }); ctx.globalAlpha = 1;
+  if (puck.x > -50) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(puck.x + 0.6, puck.y + 0.9, PR, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#1b1b1f'; ctx.beginPath(); ctx.arc(puck.x, puck.y, PR, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#ff9f1c'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(puck.x, puck.y, PR * 0.65, 0, 6.283); ctx.stroke();
+    if (serveT > 0) { ctx.strokeStyle = 'rgba(255,159,28,' + (0.5 + Math.sin(performance.now() / 80) * 0.4) + ')'; ctx.beginPath(); ctx.arc(puck.x, puck.y, PR + 2, 0, 6.283); ctx.stroke(); } }
+  for (const [m, col, dark] of [[you, '#4de1ff', '#0a6a8a'], [cpu, '#ff4d8d', '#8a0a3a']]) {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(m.x + 0.8, m.y + 1.2, MR, 0, 6.283); ctx.fill();
+    ctx.shadowColor = col; ctx.shadowBlur = m === you && L.a ? 14 : 6; const g = ctx.createRadialGradient(m.x - 1.5, m.y - 1.5, 0.5, m.x, m.y, MR); g.addColorStop(0, '#fff'); g.addColorStop(0.35, col); g.addColorStop(1, dark);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, MR, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(m.x, m.y, MR * 0.45, 0, 6.283); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(m.x - 0.6, m.y - 0.6, MR * 0.18, 0, 6.283); ctx.fill();
+  }
+  for (const p of fx) { ctx.globalAlpha = Math.min(1, p.life * 2.5); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); } ctx.globalAlpha = 1;
+  ctx.restore();
+  if (over) {
+    const won = score[0] >= WIN; ctx.fillStyle = 'rgba(3,6,16,0.72)'; ctx.fillRect(0, 0, W, H);
+    const mw = Math.min(W * 0.7, u * 84), mh = Math.min(H * 0.5, u * 44), mx = (W - mw) / 2, my = (H - mh) / 2, col = won ? '#4de1ff' : '#ff4d8d';
+    ctx.fillStyle = 'rgba(12,18,38,0.97)'; ctx.strokeStyle = col; ctx.lineWidth = 3; rr(mx, my, mw, mh, u * 3.5); ctx.fill(); ctx.stroke();
+    txt(won ? L.t('win') : L.t('cpuWins'), W / 2, my + mh * 0.25, Math.min(u * 7, mw * 0.09), col);
+    txt(score[0] + '  –  ' + score[1], W / 2, my + mh * 0.5, u * 6, '#fff', 'center', false);
+    const bw2 = Math.min(mw * 0.7, u * 54), bh2 = u * 8.4, by2 = my + mh * 0.7; ctx.fillStyle = '#ffd23f'; rr(W / 2 - bw2 / 2, by2, bw2, bh2, bh2 / 2); ctx.fill();
+    txt(L.t('again'), W / 2, by2 + bh2 / 2, Math.min(u * 3.6, bw2 * 0.08), '#101814', 'center', false);
+  }
+});
+</script></body></html>

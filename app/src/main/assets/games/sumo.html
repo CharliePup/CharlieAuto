@@ -1,0 +1,123 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script src="lib.js"></script><script>
+// Bumper sumo: four bumper cars on a round platform. Push the others off; the last car on wins the round.
+// Stick: drive. A: dash (a hard shove, then it recharges). First to 3 rounds. After 20 seconds the platform shrinks.
+// The computer cars pick the rival nearest the edge, line up so the shove sends it outwards, and pull back from
+// the edge themselves (game-ai skill). Easy, Normal and Hard change their power, timing and how they use the dash.
+L.useLevels = true;
+const R0 = 36, WINS = 3;
+const COLS = [['#4de1ff', '#0b6b86'], ['#ff5a7a', '#8c1430'], ['#ffd23f', '#8c6a00'], ['#8cff6a', '#2f7a17']];
+const LV = [{ th: 0.62, dash: 0.25, react: 0.5 }, { th: 0.82, dash: 0.6, react: 0.25 }, { th: 0.95, dash: 1, react: 0.1 }];
+const RW = { en: 'ROUND', it: 'ROUND', es: 'RONDA', de: 'RUNDE', pl: 'RUNDA', fr: 'MANCHE', tr: 'TUR', zh: '回合', ar: 'جولة' };
+const OUT = { en: 'OUT!', it: 'FUORI!', es: '¡FUERA!', de: 'RAUS!', pl: 'ZA BURTĄ!', fr: 'DEHORS !', tr: 'DIŞARI!', zh: '出局！', ar: 'خارج!' };
+const NM = [L.t('you'), 'CPU 1', 'CPU 2', 'CPU 3'];
+let cars, wins, round, ring, roundT, banner, over, endT, fx, skid, _view = { cx: 0, cy: 0, k: 1 };
+function car(i) { const a = Math.PI + i * Math.PI / 2; return { i, x: Math.cos(a) * R0 * 0.6, y: Math.sin(a) * R0 * 0.6, vx: 0, vy: 0, a: a + Math.PI, out: 0, dash: 1 + Math.random(), dashT: 0, think: 0, target: null, tx: 0, ty: 0, hitBy: null, squash: 0 }; }
+function newRound() { cars = [0, 1, 2, 3].map(car); ring = R0; roundT = 0; banner = 1.3; endT = 0; skid = []; }
+function reset() { wins = [0, 0, 0, 0]; round = 1; over = false; fx = []; newRound(); }
+reset();
+function burst(x, y, col, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.3 + Math.random()); fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.3 + Math.random() * 0.4, col, r: 0.6 + Math.random() }); } }
+function drive(c, ax, ay, dashing, dt) {
+  const m = Math.hypot(ax, ay); if (m > 0.05) { const want = Math.atan2(ay, ax); let d = want - c.a; d = Math.atan2(Math.sin(d), Math.cos(d)); c.a += d * Math.min(1, dt * 9); }
+  const th = 80 * Math.min(1, m); c.vx += Math.cos(c.a) * th * dt * (m > 0.05 ? 1 : 0); c.vy += Math.sin(c.a) * th * dt * (m > 0.05 ? 1 : 0);
+  if (dashing && c.dash <= 0) { c.dash = 1.6; c.dashT = 0.25; c.vx += Math.cos(c.a) * 62; c.vy += Math.sin(c.a) * 62; sfx('whoosh', c.i ? 0.4 : 1); if (!c.i) L.rumble(30); burst(c.x - Math.cos(c.a) * 4, c.y - Math.sin(c.a) * 4, '#fff', 6, 15); }
+}
+function ai(c, dt) {
+  const P = LV[L.level]; c.think -= dt;
+  const alive = cars.filter(o => o !== c && !o.out);
+  if (c.think <= 0) { c.think = P.react;
+    // the rival easiest to push off: close to us and close to the edge
+    c.target = alive.sort((a, b) => (Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(a.x, a.y) * 1.4) - (Math.hypot(b.x - c.x, b.y - c.y) - Math.hypot(b.x, b.y) * 1.4))[0] || null; }
+  const r = Math.hypot(c.x, c.y);
+  let ax = 0, ay = 0, dash = false;
+  if (r > ring - 9) { ax = -c.x / r; ay = -c.y / r; dash = r > ring - 4 && Math.random() < P.dash * dt * 4; } // too close to the edge: back to the middle
+  else if (c.target) {
+    const t = c.target, tr = Math.hypot(t.x, t.y) || 1, ox = t.x / tr, oy = t.y / tr;
+    // aim at a point just behind the rival (from the centre), so the shove sends it outwards
+    const gx = t.x - ox * 5, gy = t.y - oy * 5, dx = gx - c.x, dy = gy - c.y, d = Math.hypot(dx, dy) || 1;
+    ax = dx / d; ay = dy / d;
+    const fx2 = t.x - c.x, fy2 = t.y - c.y, fd = Math.hypot(fx2, fy2), facing = (Math.cos(c.a) * fx2 + Math.sin(c.a) * fy2) / (fd || 1);
+    if (fd < 18 && facing > 0.9 && Math.random() < P.dash) dash = true;
+  }
+  drive(c, ax * P.th, ay * P.th, dash, dt);
+}
+loop(dt => {
+  if (over) { if (L.tapA()) reset(); }
+  else if (banner > 0) { banner -= dt; L.tapA(); }
+  else {
+    roundT += dt; if (roundT > 20) ring = Math.max(17, ring - dt * 1.0);
+    for (const c of cars) { if (c.out) continue; c.dash -= dt; c.dashT -= dt; c.squash = Math.max(0, c.squash - dt * 4);
+      if (c.i === 0) { const st = L.stick(); drive(c, st.x, st.y, L.tapA(), dt); } else ai(c, dt); }
+    for (const c of cars) { if (c.out) continue;
+      const f = Math.pow(0.18, dt); c.vx *= f; c.vy *= f; c.x += c.vx * dt; c.y += c.vy * dt;
+      if (Math.hypot(c.vx, c.vy) > 45 && Math.random() < 0.5) skid.push({ x: c.x, y: c.y, life: 2.5 }); }
+    // car-to-car bumps: equal masses, a dashing car hits harder
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = cars[i], b = cars[j]; if (a.out || b.out) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), R = 8.4; if (d >= R || d < 0.01) continue;
+      const nx = dx / d, ny = dy / d, push = (R - d) / 2; a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+      const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv >= 0) continue;
+      const boost = 1 + (a.dashT > 0 ? 0.7 : 0) + (b.dashT > 0 ? 0.7 : 0), k = -(1 + 0.8) * rv / 2 * boost;
+      a.vx -= k * nx * (b.dashT > 0 ? 1.3 : 1); a.vy -= k * ny * (b.dashT > 0 ? 1.3 : 1); b.vx += k * nx * (a.dashT > 0 ? 1.3 : 1); b.vy += k * ny * (a.dashT > 0 ? 1.3 : 1);
+      a.hitBy = b; b.hitBy = a; a.squash = b.squash = Math.min(1, -rv / 60);
+      const hard = Math.min(1, -rv / 90); burst(a.x + nx * 4.2, a.y + ny * 4.2, '#ffe9a8', 3 + hard * 10 | 0, 20 + hard * 30); sfx('thud', 0.3 + hard * 0.7);
+      if (a.i === 0 || b.i === 0) { L.rumble(20 + hard * 80 | 0); J.shake(0.1 + hard * 0.35); if (hard > 0.6) J.hitstop(0.05); } }
+    // falling off
+    for (const c of cars) { if (c.out) { c.out += dt; continue; }
+      if (Math.hypot(c.x, c.y) > ring + 1.5) { c.out = 0.001; sfx('lose', c.i ? 0.4 : 0.9); burst(c.x, c.y, COLS[c.i][0], 18, 30);
+        if (c.i === 0) { J.hit('medium'); L.rumble(200); } else if (c.hitBy && c.hitBy.i === 0) { J.hit('small'); L.rumble(60); }
+        const v = _view; J.pop(OUT[L.lang] || OUT.en, v.cx + c.x * v.k, v.cy + c.y * v.k, COLS[c.i][0], U() * 5); } }
+    const left = cars.filter(c => !c.out);
+    if (left.length <= 1 && !endT) { endT = 1.6; const w = left[0]; if (w) { wins[w.i]++; sfx(w.i === 0 ? 'win' : 'capture'); } }
+    if (endT) { endT -= dt; if (endT <= 0) { if (wins.some(v => v >= WINS)) over = true; else { round++; newRound(); } } }
+  }
+  for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.life -= dt; } fx = fx.filter(p => p.life > 0);
+  for (const s of skid) s.life -= dt; skid = skid.filter(s => s.life > 0); if (skid.length > 300) skid.splice(0, skid.length - 300);
+
+  // ---- draw: night sky, lava below, the platform
+  const u = U(), t = performance.now() / 1000; bg('#120a1e', '#2a0e1a');
+  const top = Math.max(u * 10, H * 0.1), k = Math.min((H - top - u * 3) / (R0 * 2.25), W / (R0 * 3.2)), cx = W / 2, cy = top + (H - top) / 2; _view = { cx, cy, k };
+  const lg = ctx.createRadialGradient(cx, cy, R0 * k * 0.9, cx, cy, R0 * k * 1.6); lg.addColorStop(0, '#ff6a1a'); lg.addColorStop(0.4, '#a3200f'); lg.addColorStop(1, 'rgba(40,6,10,0)');
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(cx, cy, R0 * k * 1.6, 0, 6.283); ctx.fill();
+  for (let i = 0; i < 14; i++) { const a = i * 0.45 + t * 0.2, r = R0 * k * (1.08 + 0.12 * Math.sin(t * 1.3 + i)); ctx.fillStyle = 'rgba(255,200,80,' + (0.25 + 0.2 * Math.sin(t * 3 + i)) + ')'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, k * (1 + (i % 3)), 0, 6.283); ctx.fill(); }
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+  ctx.fillStyle = '#2b2b33'; ctx.beginPath(); ctx.arc(0, 2.5, R0, 0, 6.283); ctx.fill();                       // platform side
+  const pg = ctx.createRadialGradient(-10, -10, 5, 0, 0, R0); pg.addColorStop(0, '#5b5f73'); pg.addColorStop(1, '#3a3d4c'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, R0, 0, 6.283); ctx.fill();
+  if (ring < R0) { ctx.fillStyle = 'rgba(255,80,40,' + (0.25 + Math.sin(t * 6) * 0.1) + ')'; ctx.beginPath(); ctx.arc(0, 0, R0, 0, 6.283); ctx.arc(0, 0, ring, 0, 6.283, true); ctx.fill(); }
+  ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.arc(0, 0, ring, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(0, 0, ring * 0.5, 0, 6.283); ctx.stroke();
+  ctx.fillStyle = '#16171d'; for (const s of skid) { ctx.globalAlpha = Math.min(0.35, s.life * 0.15); ctx.beginPath(); ctx.arc(s.x, s.y, 1.1, 0, 6.283); ctx.fill(); } ctx.globalAlpha = 1;
+  for (const c of cars) {
+    let sc = 1; if (c.out) { sc = Math.max(0, 1 - c.out * 1.4); if (sc <= 0) continue; }
+    const [col, dark] = COLS[c.i]; ctx.save(); ctx.translate(c.x, c.y); ctx.scale(sc, sc); ctx.rotate(c.a);
+    const sq = 1 + c.squash * 0.15; ctx.scale(1 / sq, sq);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0.8, 1.2, 4.9, 4.4, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.ellipse(0, 0, 4.9, 4.5, 0, 0, 6.283); ctx.fill();           // rubber bumper
+    const g = ctx.createRadialGradient(-1, -1.2, 0.5, 0, 0, 4); g.addColorStop(0, '#fff'); g.addColorStop(0.3, col); g.addColorStop(1, dark);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 4, 3.6, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(20,20,30,0.85)'; ctx.beginPath(); ctx.ellipse(-0.8, 0, 1.6, 1.9, 0, 0, 6.283); ctx.fill(); // seat + driver
+    ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(-0.8, 0, 0.9, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#fff8c4'; ctx.fillRect(3.2, -2.2, 0.8, 1); ctx.fillRect(3.2, 1.2, 0.8, 1);
+    if (c.dashT > 0) { ctx.fillStyle = 'rgba(255,220,120,0.8)'; ctx.beginPath(); ctx.moveTo(-4.8, -1.5); ctx.lineTo(-8 - Math.random() * 3, 0); ctx.lineTo(-4.8, 1.5); ctx.fill(); }
+    ctx.restore();
+    if (!c.out) { const ready = c.dash <= 0; ctx.strokeStyle = ready ? col : 'rgba(255,255,255,0.25)'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(c.x, c.y, 6, -Math.PI / 2, -Math.PI / 2 + 6.283 * clip(1 - c.dash / 1.6, 0, 1)); ctx.stroke();
+      if (c.i === 0) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(c.x, c.y - 7.5); ctx.lineTo(c.x - 1.4, c.y - 9.5); ctx.lineTo(c.x + 1.4, c.y - 9.5); ctx.fill(); } }
+  }
+  for (const p of fx) { ctx.globalAlpha = Math.min(1, p.life * 2.5); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); } ctx.globalAlpha = 1;
+  ctx.restore();
+  // ---- scores: a chip per car with its round wins
+  const cw = Math.min(W * 0.2, u * 30), chh = top - u * 3;
+  cars.forEach((c, i) => { const x = W / 2 + (i - 1.5) * (cw + u * 1.5) - cw / 2, y = u * 1.5; ctx.globalAlpha = c.out ? 0.4 : 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; rr(x, y, cw, chh, chh / 2); ctx.fill(); ctx.strokeStyle = COLS[i][0]; ctx.lineWidth = 2; ctx.stroke();
+    txt(NM[i], x + cw * 0.35, y + chh / 2, chh * 0.42, COLS[i][0], 'center', false);
+    for (let w = 0; w < WINS; w++) { ctx.fillStyle = w < wins[i] ? '#ffd23f' : 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.arc(x + cw * 0.68 + w * chh * 0.38, y + chh / 2, chh * 0.13, 0, 6.283); ctx.fill(); } });
+  ctx.globalAlpha = 1;
+  if (banner > 0 && !over) { const z = Ease.outBack(Math.min(1, (1.3 - banner) * 3)); ctx.globalAlpha = Math.min(1, banner * 3); txt((RW[L.lang] || RW.en) + ' ' + round, W / 2, H * 0.55, u * 10 * z, '#ffd23f'); ctx.globalAlpha = 1; }
+  if (over) {
+    const won = wins[0] >= WINS; ctx.fillStyle = 'rgba(10,4,12,0.72)'; ctx.fillRect(0, 0, W, H);
+    const mw = Math.min(W * 0.7, u * 84), mh = Math.min(H * 0.5, u * 44), mx = (W - mw) / 2, my = (H - mh) / 2, col = won ? '#ffd23f' : '#ff5a7a';
+    ctx.fillStyle = 'rgba(26,14,30,0.97)'; ctx.strokeStyle = col; ctx.lineWidth = 3; rr(mx, my, mw, mh, u * 3.5); ctx.fill(); ctx.stroke();
+    txt(won ? L.t('win') : L.t('cpuWins'), W / 2, my + mh * 0.28, Math.min(u * 7, mw * 0.09), col);
+    const bw2 = Math.min(mw * 0.7, u * 54), bh2 = u * 8.4, by2 = my + mh * 0.62; ctx.fillStyle = col; rr(W / 2 - bw2 / 2, by2, bw2, bh2, bh2 / 2); ctx.fill();
+    txt(L.t('again'), W / 2, by2 + bh2 / 2, Math.min(u * 3.6, bw2 * 0.08), '#1a0e1e', 'center', false);
+  }
+});
+</script></body></html>
