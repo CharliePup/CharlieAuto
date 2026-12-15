@@ -147,6 +147,12 @@ Activez **Aide et réglages** › **Réglages avancés et aide** › **Commandes
 **Layby s'est fermée toute seule**
 Ouvrez-la sur le téléphone : elle affiche l'erreur avec un bouton **Copier l'erreur**. Collez-la dans un [ticket GitHub](https://github.com/macchinina/layby/issues) (le français convient), ou utilisez **Aide et réglages** › **Signaler un problème**, qui remplit pour vous les informations du téléphone.
 
+**Pages web noires dans la voiture, mais les boutons de Layby marchent**
+Sur certains téléphones, l'écran derrière le volant prive la page web de ressources. Dans Layby › **Aide et réglages**, mettez **Écran derrière le volant** sur *Demander à la voiture : non*, désactivez le fond animé, puis reconnectez la voiture.
+
+**Le bouton suivant du volant avance dans la vidéo au lieu de passer à la suivante**
+Dans **Aide et réglages** › **Boutons suivant/précédent dans les vidéos**, choisissez *Vidéo suivante*. Cela marche sur YouTube ; les autres sites continuent de sauter 30 secondes.
+
 ---
 
 ## Confidentialité

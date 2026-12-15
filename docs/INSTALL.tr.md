@@ -147,6 +147,12 @@ Telefondaki Layby'de **Yardım ve ayarlar** › **Gelişmiş ayarlar ve yardım*
 **Layby kendiliğinden kapandı**
 Telefonda açın: hatayı **Hatayı kopyala** düğmesiyle gösterir. Bir [GitHub kaydına](https://github.com/macchinina/layby/issues) yapıştırın (Türkçe yazabilirsiniz) veya telefon bilgilerinizi sizin için dolduran **Yardım ve ayarlar** › **Sorun bildir**'i kullanın.
 
+**Arabada web sayfaları siyah ama Layby düğmeleri çalışıyor**
+Bazı telefonlarda direksiyonun arkasındaki ekran web sayfasının kaynaklarını alır. Layby › **Yardım ve ayarlar**'da **Direksiyonun arkasındaki ekran**ı *Araca sor: kapalı* yapın, hareketli arka planı kapatın ve arabayı yeniden bağlayın.
+
+**Direksiyondaki ileri düğmesi sonraki videoya geçmek yerine videoda atlıyor**
+**Yardım ve ayarlar** › **Videolarda ileri/geri düğmeleri**'nde *Sonraki video*yu seçin. YouTube'da çalışır; diğer siteler 30 saniye atlamaya devam eder.
+
 ---
 
 ## Gizlilik

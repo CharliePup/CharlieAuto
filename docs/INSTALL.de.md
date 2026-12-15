@@ -147,6 +147,12 @@ Schalte in Layby auf dem Handy **Hilfe & Einstellungen** › **Erweiterte Einste
 **Layby hat sich von selbst geschlossen**
 Öffne sie auf dem Handy: Sie zeigt den Fehler mit der Schaltfläche **Fehler kopieren**. Füge ihn in ein [GitHub-Issue](https://github.com/macchinina/layby/issues) ein, oder nutze **Hilfe & Einstellungen** › **Problem melden**, das die Daten deines Handys für dich ausfüllt.
 
+**Webseiten im Auto schwarz, Laybys Tasten funktionieren**
+Auf manchen Handys nimmt das Display hinter dem Lenkrad der Webseite Leistung weg. Stelle in Layby › **Hilfe & Einstellungen** das **Display hinter dem Lenkrad** auf *Auto fragen: aus*, schalte den animierten Hintergrund aus und verbinde das Auto neu.
+
+**Die Weiter-Taste am Lenkrad springt im Video statt zum nächsten**
+Wähle unter **Hilfe & Einstellungen** › **Vor/Zurück-Tasten bei Videos** *Nächstes Video*. Das funktioniert auf YouTube; andere Seiten springen weiter 30 Sekunden.
+
 ---
 
 ## Datenschutz

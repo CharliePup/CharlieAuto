@@ -147,6 +147,12 @@ Turn on **Help & settings** › **Advanced settings and help** › **Simple cont
 **Layby closed by itself**
 Open it on the phone: it shows the error with a **Copy error** button. Paste it into a [GitHub issue](https://github.com/macchinina/layby/issues), or use **Help & settings** › **Report a problem**, which fills in your phone's details for you.
 
+**Web pages black on the car, but Layby's buttons work**
+On some phones the screen behind the steering wheel takes what the web page needs. In Layby › **Help & settings**, set **Screen behind the steering wheel** to *Ask the car: off*, turn off the animated background, then reconnect the car.
+
+**The car's skip button jumps in the video instead of going to the next one**
+In **Help & settings** › **Next/previous buttons in videos**, choose *Next video*. It works on YouTube; other sites keep jumping 30 seconds.
+
 ---
 
 ## Privacy

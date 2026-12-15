@@ -147,6 +147,12 @@ Włącz **Pomoc i ustawienia** › **Ustawienia zaawansowane i pomoc** › **Pro
 **Layby sama się zamknęła**
 Otwórz ją na telefonie: pokaże błąd z przyciskiem **Kopiuj błąd**. Wklej go w [zgłoszenie na GitHubie](https://github.com/macchinina/layby/issues) albo użyj **Pomoc i ustawienia** › **Zgłoś problem**, które samo uzupełni dane telefonu.
 
+**Czarne strony WWW w samochodzie, ale przyciski Layby działają**
+Na niektórych telefonach ekran za kierownicą zabiera zasoby stronie WWW. W Layby › **Pomoc i ustawienia** ustaw **Ekran za kierownicą** na *Poproś auto: wył.*, wyłącz animowane tło i podłącz ponownie samochód.
+
+**Przycisk następny na kierownicy przewija film zamiast przejść do kolejnego**
+W **Pomoc i ustawienia** › **Przyciski następny/poprzedni w filmach** wybierz *Następny film*. Działa w YouTube; na innych stronach nadal przewija o 30 sekund.
+
 ---
 
 ## Prywatność

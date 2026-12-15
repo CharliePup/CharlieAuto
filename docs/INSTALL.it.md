@@ -147,6 +147,12 @@ Attiva **Aiuto e impostazioni** › **Impostazioni avanzate e aiuto** › **Coma
 **Layby si è chiusa da sola**
 Riaprila sul telefono: mostra l'errore con il pulsante **Copia l'errore**. Incollalo in una [segnalazione su GitHub](https://github.com/macchinina/layby/issues) (va bene anche in italiano), oppure usa **Aiuto e impostazioni** › **Segnala un problema**, che compila da solo i dati del telefono.
 
+**Pagine web nere sull'auto, ma i pulsanti di Layby funzionano**
+Su alcuni telefoni lo schermo dietro il volante toglie risorse alla pagina web. In Layby › **Aiuto e impostazioni** metti **Schermo dietro il volante** su *Chiedi all'auto: no*, spegni lo sfondo animato e ricollega l'auto.
+
+**Il pulsante avanti del volante salta nel video invece di passare al successivo**
+In **Aiuto e impostazioni** › **Pulsanti avanti/indietro nei video** scegli *Video successivo*. Funziona su YouTube; sugli altri siti continua a saltare di 30 secondi.
+
 ---
 
 ## Privacy

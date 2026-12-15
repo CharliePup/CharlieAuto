@@ -147,6 +147,12 @@ Activa **Ayuda y ajustes** › **Ajustes avanzados y ayuda** › **Controles sen
 **Layby se ha cerrado sola**
 Ábrela en el móvil: muestra el error con el botón **Copiar el error**. Pégalo en una [incidencia de GitHub](https://github.com/macchinina/layby/issues), o usa **Ayuda y ajustes** › **Informar de un problema**, que rellena por ti los datos del móvil.
 
+**Páginas web en negro en el coche, pero los botones de Layby funcionan**
+En algunos teléfonos la pantalla tras el volante le quita recursos a la página web. En Layby › **Ayuda y ajustes** pon **Pantalla tras el volante** en *Pedir al coche: no*, desactiva el fondo animado y vuelve a conectar el coche.
+
+**El botón siguiente del volante salta dentro del vídeo en vez de pasar al siguiente**
+En **Ayuda y ajustes** › **Botones siguiente/anterior en vídeos** elige *Siguiente vídeo*. Funciona en YouTube; en otros sitios sigue saltando 30 segundos.
+
 ---
 
 ## Privacidad
