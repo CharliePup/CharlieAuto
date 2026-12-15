@@ -28,7 +28,7 @@ object AaInstall {
             return
         }
         Toast.makeText(a, tr("Preparing Layby…"), Toast.LENGTH_SHORT).show()
-        a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("aa_fix_tried", true).apply()
+        a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putLong("aa_fix_at", System.currentTimeMillis()).apply()
         Net.io.execute {
             val f = try { newest(a) ?: own(a) } catch (e: Exception) { null }
             a.runOnUiThread {
@@ -72,7 +72,15 @@ object AaInstall {
     const val AAAI = "https://github.com/pablosguajardo/AAAI"
 
     /** True when the fix ran but Android kept the old installer (some phones ignore the request). */
-    fun triedAndFailed(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_fix_tried", false)
+    fun triedAndFailed(c: Context): Boolean {
+        // Failed only if the fix was started on THIS installation (not one restored from a backup or an
+        // earlier install) and Layby has been reinstalled since: then Android really kept the old installer.
+        // A fresh install, or a fix the user cancelled, still shows "Fix now" first.
+        val at = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getLong("aa_fix_at", 0L)
+        if (at <= 0L) return false
+        val info = try { c.packageManager.getPackageInfo(c.packageName, 0) } catch (e: Exception) { return false }
+        return info.firstInstallTime < at && info.lastUpdateTime > at
+    }
 
     /** Opens Android Auto's own settings (where Version → Developer settings → Unknown sources lives). */
     fun openAndroidAuto(a: Activity) {
