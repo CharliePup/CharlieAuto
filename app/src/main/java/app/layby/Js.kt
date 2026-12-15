@@ -287,6 +287,20 @@ object Js {
 (function(n){ var v=Array.prototype.slice.call(document.querySelectorAll('video,audio')).filter(function(x){return !x.paused;})[0]||document.querySelector('video');
  if(v){ try{ v.currentTime=Math.max(0,v.currentTime+n); }catch(e){} } })($seconds)"""
 
+    /**
+     * YouTube only: next / previous video (playlist or "Up next") for the car's skip buttons, when the user
+     * chose "Next video". Returns true if it handled it; elsewhere false, and Layby jumps in the video instead.
+     */
+    fun nextVideo(forward: Boolean): String = """
+(function(fw){ if(!/(^|\.)youtube\.com$/.test(location.hostname)) return false;
+ if(!fw){ var v=document.querySelector('video'); if(v && v.currentTime>5){ v.currentTime=0; return true; } history.back(); return true; }
+ var b=document.querySelector('.ytp-next-button, .player-controls-next-button, button[aria-label*="Next video" i], button[aria-label*="Successivo" i]');
+ if(b && b.offsetParent!==null){ b.click(); return true; }
+ var cur=(location.search.match(/[?&]v=([^&]+)/)||[])[1];
+ var links=Array.prototype.slice.call(document.querySelectorAll('a[href*="/watch?v="]'));
+ for(var i=0;i<links.length;i++){ var m=links[i].href.match(/[?&]v=([^&]+)/); if(m && m[1]!==cur){ location.href=links[i].href; return true; } }
+ return false; })($forward)"""
+
     /** Puts text into the field you last tapped on the page and presses Enter. Returns true if there was one. */
     fun typeInto(text: String): String = """
 (function(t){ var e=document.activeElement;

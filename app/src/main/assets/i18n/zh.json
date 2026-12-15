@@ -1081,5 +1081,14 @@
  "Media card next to navigation (test)": "导航旁的媒体卡片（测试）",
  "What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching.": "Layby 中正在播放的内容会显示在 Android Auto 的媒体卡片中，例如在 Waze 或地图旁边，可播放/暂停。视频仍在 Layby 自己的屏幕上。切换后请重新连接汽车。",
  "What's playing in Layby": "Layby 正在播放",
- "Choose what to play on Layby's car screen": "在 Layby 的车载屏幕上选择要播放的内容"
+ "Choose what to play on Layby's car screen": "在 Layby 的车载屏幕上选择要播放的内容",
+ "Next/previous buttons in videos": "视频中的上一个/下一个按钮",
+ "The steering wheel's skip buttons on YouTube: jump 30 seconds, or go to the next video. Other sites always jump.": "YouTube 上方向盘的跳转按钮：快进 30 秒或切到下一个视频。其他网站始终为快进。",
+ "Next video": "下一个视频",
+ "Jump 30 s": "快进 30 秒",
+ "On some phones it makes web pages black on the car: if that happens, turn it off.": "在某些手机上会让车上的网页变黑：如出现这种情况，请关闭。",
+ "Web pages black on the car, but Layby's buttons work": "车上网页是黑的，但 Layby 的按钮能用",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "在某些手机上，方向盘后面的屏幕会占用网页所需的资源。在“帮助和设置”中把“方向盘后的屏幕”设为“请求车辆：关”，关闭动态背景，然后重新连接汽车。",
+ "The skip button jumps in the video instead of the next one": "下一个按钮在视频中快进，而不是切到下一个视频",
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "在“帮助和设置 › 视频中的上一个/下一个按钮”中选择“下一个视频”。适用于 YouTube；其他网站仍快进 30 秒。"
 }

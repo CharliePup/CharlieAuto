@@ -129,6 +129,8 @@ class HelpActivity : AppCompatActivity() {
             "Picture hidden while driving" to "That's on purpose: the picture only shows when the car is parked. Sound and the steering-wheel buttons keep working.",
             "The notification access switch is grey" to "Android protects that setting for apps installed from outside a store (\"Controlled by restricted setting\"). Open Settings › Apps › Layby › ⋮ › Allow restricted settings, then turn notification access on.",
             "A panel covers part of the car screen" to "On wide screens Android Auto can show a side panel (music, widgets) next to Layby: Layby moves beside it. Some cars show Android Auto in a window instead of the whole screen: that's the car's choice.",
+            "Web pages black on the car, but Layby's buttons work" to "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.",
+            "The skip button jumps in the video instead of the next one" to "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.",
             "A Live TV channel doesn't play" to "Playlists change often. If a source stops working, the next one takes over by itself; check your playlists in Sources & folders. Some channels only work in their own country.",
             "A streaming service doesn't play" to "Some services limit playback inside apps like Layby. In Your services, tap the service › Reset sign-in, then sign in again.",
             "How do I get Layby Premium?" to "Support Layby with any amount on Ko-fi and write your e-mail in the message: the code arrives there. Then open Layby Premium › Enter your code.",
@@ -202,11 +204,18 @@ class HelpActivity : AppCompatActivity() {
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF283593.toInt()), tr("Speed and distances"),
             tr("In Spaceship mode. Tap to switch."), { Prefs.setMiles(this, !miles); render() },
             u.pill(if (miles) "mph" else "km/h", PhoneUi.BLUE, filled = true) { Prefs.setMiles(this, !miles); render() }))
+        val next = Prefs.sp(this).getString("skip_mode", "seek") == "next"
+        u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF5E35B1.toInt()), tr("Next/previous buttons in videos"),
+            tr("The steering wheel's skip buttons on YouTube: jump 30 seconds, or go to the next video. Other sites always jump."), null,
+            u.pill(if (next) tr("Next video") else tr("Jump 30 s"), PhoneUi.BLUE, filled = true) {
+                Prefs.sp(this).edit().putString("skip_mode", if (next) "seek" else "next").apply(); render()
+            }))
         // The screen behind the steering wheel: on cars that offer it to apps.
         val claim = Prefs.sp(this).getBoolean("cluster_claim", false)
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Cluster.active) PhoneUi.GREEN else 0xFF37474F.toInt()), tr("Screen behind the steering wheel"),
             (if (Cluster.active) tr("Shown on the car now.") + " " else "") +
-            tr("What plays and the next turn from Google Maps or Waze, on cars that offer it. If nothing appears, turn on \"Ask the car\": the car then treats the app as the navigation app, which can stop a Google Maps route."),
+            tr("What plays and the next turn from Google Maps or Waze, on cars that offer it. If nothing appears, turn on \"Ask the car\": the car then treats the app as the navigation app, which can stop a Google Maps route.") + " " +
+                tr("On some phones it makes web pages black on the car: if that happens, turn it off."),
             null,
             u.pill(if (claim) tr("Ask the car: on") else tr("Ask the car: off"), if (claim) PhoneUi.GREEN else PhoneUi.MUTED, filled = claim) {
                 Prefs.sp(this).edit().putBoolean("cluster_claim", !claim).apply(); render()

@@ -776,7 +776,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             media.visibility == VISIBLE || media.isPlaying -> media.seekBy(if (forward) 30_000 else -10_000)
             books.isPlaying || books.visibility == VISIBLE -> books.skip(forward)
             tv.visibility == VISIBLE -> {}
-            else -> web.evaluateJavascript(Js.seekBy(if (forward) 30 else -10), null)
+            else -> if (Prefs.sp(context).getString("skip_mode", "seek") == "next")
+                web.evaluateJavascript(Js.nextVideo(forward)) { r -> if (r != "true") web.evaluateJavascript(Js.seekBy(if (forward) 30 else -10), null) }
+            else web.evaluateJavascript(Js.seekBy(if (forward) 30 else -10), null)
         }
     }
 

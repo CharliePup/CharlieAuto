@@ -1081,5 +1081,14 @@
  "Media card next to navigation (test)": "Navigasyonun yanında medya kartı (test)",
  "What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching.": "Layby'de çalan içerik, Android Auto'nun medya kartında, örneğin Waze veya Haritalar'ın yanında, oynat/duraklat ile görünür. Video Layby'nin kendi ekranında kalır. Değiştirdikten sonra arabayı yeniden bağlayın.",
  "What's playing in Layby": "Layby'de çalıyor",
- "Choose what to play on Layby's car screen": "Ne çalınacağını Layby'nin araba ekranında seçin"
+ "Choose what to play on Layby's car screen": "Ne çalınacağını Layby'nin araba ekranında seçin",
+ "Next/previous buttons in videos": "Videolarda ileri/geri düğmeleri",
+ "The steering wheel's skip buttons on YouTube: jump 30 seconds, or go to the next video. Other sites always jump.": "YouTube'da direksiyondaki atlama düğmeleri: 30 saniye atla veya sonraki videoya geç. Diğer sitelerde her zaman atlar.",
+ "Next video": "Sonraki video",
+ "Jump 30 s": "30 sn atla",
+ "On some phones it makes web pages black on the car: if that happens, turn it off.": "Bazı telefonlarda arabada web sayfalarını siyah yapar: olursa kapatın.",
+ "Web pages black on the car, but Layby's buttons work": "Arabada web sayfaları siyah ama Layby düğmeleri çalışıyor",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "Bazı telefonlarda direksiyon arkasındaki ekran web sayfasının kaynaklarını alır. Yardım ve ayarlar'da Direksiyonun arkasındaki ekranı \"Araca sor: kapalı\" yapın, hareketli arka planı kapatın ve arabayı yeniden bağlayın.",
+ "The skip button jumps in the video instead of the next one": "İleri düğmesi sonraki videoya geçmek yerine videoda atlıyor",
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "Yardım ve ayarlar › Videolarda ileri/geri düğmeleri'nde \"Sonraki video\"yu seçin. YouTube'da çalışır; diğer siteler 30 saniye atlamaya devam eder."
 }

@@ -1081,5 +1081,14 @@
  "Media card next to navigation (test)": "Carte multimédia à côté de la navigation (test)",
  "What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching.": "Ce qui joue dans Layby apparaît dans la carte multimédia d'Android Auto, par exemple à côté de Waze ou Maps, avec lecture/pause. La vidéo reste sur l'écran de Layby. Reconnectez la voiture après le changement.",
  "What's playing in Layby": "En cours dans Layby",
- "Choose what to play on Layby's car screen": "Choisissez quoi lire sur l'écran de Layby dans la voiture"
+ "Choose what to play on Layby's car screen": "Choisissez quoi lire sur l'écran de Layby dans la voiture",
+ "Next/previous buttons in videos": "Boutons suivant/précédent dans les vidéos",
+ "The steering wheel's skip buttons on YouTube: jump 30 seconds, or go to the next video. Other sites always jump.": "Les boutons de saut du volant sur YouTube : sauter 30 secondes ou passer à la vidéo suivante. Sur les autres sites, ils sautent toujours.",
+ "Next video": "Vidéo suivante",
+ "Jump 30 s": "Sauter 30 s",
+ "On some phones it makes web pages black on the car: if that happens, turn it off.": "Sur certains téléphones, cela rend les pages web noires dans la voiture : si c'est le cas, désactivez-le.",
+ "Web pages black on the car, but Layby's buttons work": "Pages web noires dans la voiture, mais les boutons de Layby marchent",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "Sur certains téléphones, l'écran derrière le volant prive la page web de ressources. Dans Aide et réglages, mettez Écran derrière le volant sur \"Demander à la voiture : non\", désactivez le fond animé, puis reconnectez la voiture.",
+ "The skip button jumps in the video instead of the next one": "Le bouton suivant avance dans la vidéo au lieu de passer à la suivante",
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "Dans Aide et réglages › Boutons suivant/précédent dans les vidéos, choisissez \"Vidéo suivante\". Cela marche sur YouTube ; les autres sites continuent de sauter 30 secondes."
 }
