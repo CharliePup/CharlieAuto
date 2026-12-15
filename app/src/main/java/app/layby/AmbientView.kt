@@ -42,6 +42,8 @@ class AmbientView(ctx: Context, private val active: () -> Boolean) : View(ctx) {
     )
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        // A view laid out at 0 width or height (screen closing) would make the glow's radius 0: Android throws (crash in 3.2.2-beta2).
+        if (w <= 0 || h <= 0) return
         bg.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(),
             intArrayOf(0xFF0B0F2A.toInt(), 0xFF141236.toInt(), 0xFF0A1A33.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         glow.shader = RadialGradient(w * 0.75f, h * 0.15f, w * 0.6f, 0x332F5BFF, Color.TRANSPARENT, Shader.TileMode.CLAMP)

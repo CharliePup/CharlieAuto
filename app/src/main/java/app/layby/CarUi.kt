@@ -56,7 +56,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val saver = ScreensaverView(ctx) { showHome() }.apply { visibility = GONE }
     private val mirror = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = GONE }
     private val mirrorHint = TextView(ctx)
-    private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { showMirror(NowPlaying.SPOTIFY) } }
+    private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { showMirror(NowPlaying.SPOTIFY) }; onOpenPlayer = { openMusic() } }
     private val books = BooksView(ctx).apply { visibility = GONE }
     private val videos = VideosView(ctx).apply { visibility = GONE }
     private val media = MediaView(ctx).apply { visibility = GONE }
@@ -287,6 +287,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showHome() {
+        webFill(false)
+        closeMusic()
         exitFullscreen()
         hideMirror()
         hideSaver()
@@ -325,6 +327,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun back() {
+        if (webFull) { webFill(false); return }
+        if (closeMusic()) return
         if (books.visibility == VISIBLE) { if (!books.back()) showHome(); return }
         if (videos.visibility == VISIBLE) { if (!videos.back()) showHome(); return }
         if (media.visibility == VISIBLE) { if (!media.back()) showHome(); return }
@@ -350,12 +354,26 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         return true
     }
 
+    /** The second side button: Live TV, the music player, a streaming service or the last one watched (Settings). */
+    private var sideTwo: ImageView? = null
+    fun refreshSideButton() { sideTwo?.setImageResource(SideButton.icon(context)) }
+
     /** Icon sidebar on the left, like Android Auto's own: Home, Back, Keyboard, Fill screen, Reload. */
     private fun buildSidebar(): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER_HORIZONTAL
+        gravity = Gravity.CENTER // the buttons sit in the middle of the screen's height, not at the top
         setBackgroundColor(0xFF0A0A10.toInt())
         setPadding(0, dp(10), 0, dp(10))
+        // On a short screen the buttons shrink to fit instead of being cut off at the top and bottom.
+        addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
+            val g = v as LinearLayout; val n = g.childCount.coerceAtLeast(1)
+            val room = (bottom - top - dp(20)) / n
+            val size = minOf(dp(56), room - dp(8)).coerceAtLeast(dp(36)); val gap = ((room - size) / 2).coerceIn(dp(2), dp(8))
+            v.post { for (i in 0 until g.childCount) (g.getChildAt(i).layoutParams as LinearLayout.LayoutParams).let { lp ->
+                if (lp.height != size || lp.topMargin != gap) { lp.width = size; lp.height = size; lp.topMargin = gap; lp.bottomMargin = gap; g.getChildAt(i).layoutParams = lp }
+            } }
+        }
         fun icon(res: Int, onClick: () -> Unit) = ImageView(context).apply {
             setImageResource(res)
             scaleType = ImageView.ScaleType.CENTER_INSIDE
@@ -365,16 +383,50 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }
         fun add(v: View) = addView(v, LinearLayout.LayoutParams(dp(56), dp(56)).apply { topMargin = dp(8); bottomMargin = dp(8) })
         add(icon(R.drawable.ic_home) { showHome() })
-        add(icon(R.drawable.ic_tv) { showTv() })
+        sideTwo = icon(SideButton.icon(context)) { SideButton.press(this@CarUi) }
+        add(sideTwo!!)
         add(icon(R.drawable.ic_back) { back() })
         add(icon(R.drawable.ic_keyboard) { CarController.openKeyboard?.invoke() })
         add(icon(R.drawable.ic_fill) { toggleFill() }.apply { setOnLongClickListener { moveFill(); true } })
         add(icon(R.drawable.ic_reload) { if (home.visibility != VISIBLE) web.reload() })
     }
 
-    /** Fill button: the page's video fills the screen (tap again to undo). Hold it to move the picture. */
+    /**
+     * Fill button: the page's video fills the WHOLE car screen — the sidebar and the page's title bar step aside
+     * too, like a site's own full screen. A faint ✕ in the corner or the car's back button bring them back.
+     */
     fun toggleFill() {
-        if (home.visibility != VISIBLE) web.evaluateJavascript(Js.fillVideo("toggle", fillPos(), tr("Full video · hold the button to move it")), null)
+        if (home.visibility == VISIBLE) return
+        if (webFull) { webFill(false); return }
+        web.evaluateJavascript(Js.fillVideo("on", fillPos(), tr("Full video · hold the button to move it"))) { r -> if (r?.contains("on") == true) webFill(true) }
+    }
+
+    /** "Videos fill the screen" (Settings › Car screen, on by default): a programme starting to play fills the car screen. */
+    fun autoFill() {
+        if (webFull || isDriving || home.visibility == VISIBLE || web.visibility != VISIBLE || fullscreen.visibility == VISIBLE) return
+        if (!Prefs.sp(context).getBoolean("video_fill", true)) return
+        web.evaluateJavascript(Js.fillVideo("on", fillPos(), "")) { r -> if (r?.contains("on") == true) webFill(true) }
+    }
+
+    private var webFull = false
+    private val fillExit by lazy {
+        TextView(context).apply {
+            text = "✕"; textSize = 18f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; alpha = 0.45f; visibility = GONE
+            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
+            contentDescription = tr("Exit full screen")
+            setOnClickListener { webFill(false) }
+        }.also { addView(it, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { leftMargin = dp(10); topMargin = dp(10) }) }
+    }
+
+    private fun webFill(on: Boolean) {
+        if (on == webFull) return
+        webFull = on
+        if (!on) web.evaluateJavascript(Js.fillVideo("off", fillPos(), ""), null)
+        (web.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = if (on) 0 else dp(SIDEBAR_DP); it.topMargin = if (on) 0 else dp(WEB_BAR_DP); web.layoutParams = it }
+        sidebar.visibility = if (on) GONE else VISIBLE
+        webBar.visibility = if (on) GONE else VISIBLE
+        fillExit.visibility = if (on) VISIBLE else GONE
+        if (on) fillExit.bringToFront()
     }
 
     /** Hold the fill button: the filled video moves centre → left → right (for a passenger in the back). */
@@ -582,6 +634,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     fun setDriving(driving: Boolean) {
         isDriving = driving
+        driveMusic.setParked(!driving)
         if (driving) fillMusicRow()
         nowPlaying.text = web.title?.takeIf { web.url != null } ?: ""
         // Spaceship mode turns into a calm drive view (speed, heading, odometer, fuel…) instead of being covered.
@@ -589,7 +642,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // The drive view is free while moving; once parked, the full cockpit needs Premium (or an earlier Layby).
         if (!driving && ship.visibility == VISIBLE && !Premium.shipIncluded(context)) showShip()
         if (driving) hideGames() // games are for when you're parked
-        setCover(driving && ship.visibility != VISIBLE)
+        setCover((driving && ship.visibility != VISIBLE) || (!driving && musicOpen))
         // A link sent from the phone while moving opens once parked.
         if (!driving) CarController.pendingLink?.let { (u, d) -> CarController.pendingLink = null; post { open(u, d) } }
     }
@@ -649,6 +702,28 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private fun setCover(on: Boolean) {
         cover.visibility = if (on) VISIBLE else GONE
         driveMusic.setActive(on)
+        // Opened from the home's music card while parked, it leaves the side buttons free (Home, Back…).
+        (cover.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+            val left = if (musicOpen && !isDriving) dp(SIDEBAR_DP) else 0
+            if (lp.leftMargin != left) { lp.leftMargin = left; cover.layoutParams = lp }
+        }
+    }
+
+    /** The big music player opened from the home's music card while parked. */
+    private var musicOpen = false
+    fun openMusic() {
+        if (isDriving) return
+        musicOpen = true; fillMusicRow(); driveMusic.setParked(true); setCover(true)
+    }
+    /** The player's Lyrics button: the lyrics screen, whose Player button comes back. */
+    fun lyricsFromPlayer() {
+        if (isDriving) return
+        musicOpen = false; setCover(false)
+        if (lyrics.visibility != VISIBLE) showLyrics()
+    }
+    private fun closeMusic(): Boolean {
+        if (!musicOpen) return false
+        musicOpen = false; if (!isDriving) setCover(false); return true
     }
 
     /** A compact button per installed music app (its own icon and name): tap to play it here. */
@@ -912,6 +987,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     /** What's playing (Layby's own sound, or a music app), with previous / play-pause / next. */
     private fun homeNowCard(p: Look.Palette): View = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
+        setOnClickListener { openMusic() } // the big player (the one shown while driving), parked too
         setPadding(dp(14), dp(12), dp(14), dp(12))
         background = homeCardBg(p)
         val art = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; background = rounded(p.card2, dp(12).toFloat()); clipToOutline = true }

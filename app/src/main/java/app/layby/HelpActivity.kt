@@ -144,7 +144,17 @@ class HelpActivity : AppCompatActivity() {
         u.addRow(diag, u.row(u.icon(res = R.drawable.ms_list, bg = 0xFF455A64.toInt()), tr("Performance report"),
             tr("If Layby gets slow or freezes on the car: memory, slow frames and screen changes from the last drive. Nothing is sent unless you share it."),
             { showPerfReport() }, u.chevron()))
+        u.addRow(diag, u.row(u.icon(res = R.drawable.ms_list, bg = PhoneUi.GREEN), tr("Send full configuration"),
+            tr("A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it."),
+            { ConfigReport.share(this) }, u.chevron()))
         page.addView(diag)
+
+        // ---- Android Auto install ----
+        val fixCard = u.card()
+        u.addRow(fixCard, u.row(u.icon(res = R.drawable.ms_folder), tr("Fix for Android Auto"),
+            tr("Installed by %1\$s. Reinstalls Layby (or installs the newest version) so Android Auto lists it. Settings and games are kept.", Diagnostics.installerName(Diagnostics.installer(this))) + " " + tr("Experimental: it may not work on every phone."),
+            { AaInstall.start(this) }, u.chevron()))
+        page.addView(fixCard, u.lp(12))
 
         // ---- Backup ----
         page.addView(u.section(tr("Backup")))
@@ -185,6 +195,10 @@ class HelpActivity : AppCompatActivity() {
             { Night.setMode(this, (nm + 1) % 3); render() },
             u.pill(when (nm) { Night.NIGHT -> tr("Night"); Night.DAY -> tr("Day"); else -> tr("Auto") }, PhoneUi.BLUE, filled = true) { Night.setMode(this, (nm + 1) % 3); render() }))
         val miles = Prefs.miles(this)
+        val hap = Haptics.on(this)
+        u.addRow(st, u.row(u.icon(emoji = "📳"), tr("Vibration on the phone"),
+            tr("A short tick when you press a button for the car or play a game"), null,
+            u.pill(if (hap) tr("On") else tr("Off"), if (hap) PhoneUi.GREEN else PhoneUi.MUTED, filled = hap) { Haptics.set(this, !hap); if (!hap) Haptics.tap(this); render() }))
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF283593.toInt()), tr("Speed and distances"),
             tr("In Spaceship mode. Tap to switch."), { Prefs.setMiles(this, !miles); render() },
             u.pill(if (miles) "mph" else "km/h", PhoneUi.BLUE, filled = true) { Prefs.setMiles(this, !miles); render() }))

@@ -185,7 +185,8 @@
       drawGMeter(c, gx, hcy, gr, { bg: 'rgba(4,14,24,.9)', ringCol: 'rgba(46,242,255,.32)', dotCol: '#ff2e9a', trailCol: '#2ef2ff', textCol: '#ffffff', muted: '#79d9e8' });
 
       // 6. Top Annunciator Bar & Title (title fitted between the annunciators and the chip)
-      const annX = i => W * 0.055 + i * W * 0.042;
+      // On the right: on the left they sat under the look's name chip ("…ARO LINK" half hidden).
+      const annX = i => W * 0.945 - (4 - i) * W * 0.042;
       ['PWR', 'NAV', 'GYRO', 'BARO', 'LINK'].forEach((nm, i) => {
         const ax = annX(i), ay = H * 0.042;
         const on = boot > i * 0.16 && (D.driving || i !== 4 || ((S.t / 450) | 0) % 2 === 0);
@@ -195,7 +196,7 @@
         c.shadowBlur = 0;
         txt(c, nm, ax, ay + H * 0.025, H * 0.013, '#7aa4b8', { font: F.mono, weight: '700', maxW: W * 0.038 });
       });
-      const tHalf = Math.min(W * 0.5 - annX(4) - W * 0.03, CK.titleMaxW(this, W * 0.5, 'center') / 2);
+      const tHalf = Math.min(annX(0) - W * 0.5 - W * 0.03, CK.titleMaxW(this, W * 0.5, 'center') / 2);
       txt(c, `◢  ${titleFor(this)}  ◣`, W * 0.5, H * 0.044, H * 0.028, '#2ef2ff', { font: F.mono, weight: '800', glow: '#2ef2ff', maxW: tHalf * 2 });
 
       // 7. Lower Holographic Console Wings

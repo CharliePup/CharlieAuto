@@ -7,6 +7,7 @@ import android.view.Display
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.activity.addCallback
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
@@ -59,6 +60,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
+            addView(buildInstallerBanner().also { banner = it }, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(bar, LinearLayout.LayoutParams(-1, ui.dp(60)))
         })
@@ -67,12 +69,46 @@ class MainActivity : AppCompatActivity() {
             bar.visibility = if (driving) android.view.View.GONE else android.view.View.VISIBLE
             if (driving && !onPad) showTab(true)
             if (connected && !driving && !userPicked) showTab(true)
-            styleNav()
+            styleNav(); refreshInstallerBanner()
         }
         showTab(CarController.ui != null)
     }
 
     private var userPicked = false
+
+    /** Hidden only when the user taps "It works, hide" (per installer, so it comes back if Layby is reinstalled badly). */
+    private fun installerHideKey() = "installer_warn_hidden_" + (Diagnostics.installer(this) ?: "none")
+
+    private fun installerWarning() = !Diagnostics.installerLooksOk(Diagnostics.installer(this)) &&
+        !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(installerHideKey(), false)
+
+    private fun allTexts(v: View): List<TextView> = when (v) {
+        is TextView -> listOf(v)
+        is ViewGroup -> (0 until v.childCount).flatMap { allTexts(v.getChildAt(it)) }
+        else -> emptyList()
+    }
+
+    private var banner: LinearLayout? = null
+
+    /** The same warning, short, above both tabs: many people never open Settings. Hidden while driving and on
+     *  the Settings tab (the full card is there). */
+    private fun refreshInstallerBanner() {
+        val b = banner ?: return
+        val show = installerWarning() && onPad && !(CarController.ui != null && CarController.isDriving)
+        b.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
+    private fun buildInstallerBanner(): LinearLayout = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setBackgroundColor(0xFF3A2A06.toInt())
+        setPadding(ui.dp(16), ui.dp(10), ui.dp(12), ui.dp(10))
+        addView(TextView(this@MainActivity).apply {
+            text = "⚠️  " + tr("Android Auto is hiding Layby"); textSize = 14f
+            setTextColor(0xFFFFE08A.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        addView(ui.pill(tr("How to fix"), PhoneUi.GREEN, filled = true) { userPicked = true; showTab(false); settingsScroll?.scrollTo(0, 0) })
+        setOnClickListener { userPicked = true; showTab(false); settingsScroll?.scrollTo(0, 0) }
+    }
 
     /** On the Settings tab the launchpad doesn't tick: this checks once a second whether the car started moving. */
     private val drivingWatch = object : Runnable {
@@ -82,11 +118,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Home from the games list: back to the Launchpad tab. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent); setIntent(intent)
+        if (intent.getBooleanExtra("launchpad", false)) showTab(true)
+    }
+
     private fun showTab(launchpad: Boolean) {
         onPad = launchpad
         padScroll?.visibility = if (launchpad) android.view.View.VISIBLE else android.view.View.GONE
         settingsScroll?.visibility = if (launchpad) android.view.View.GONE else android.view.View.VISIBLE
         if (launchpad) pad?.start() else pad?.stop()
+        refreshInstallerBanner()
         window.decorView.removeCallbacks(drivingWatch)
         if (!launchpad && carUi == null) window.decorView.postDelayed(drivingWatch, 1000)
         styleNav()
@@ -173,6 +216,56 @@ class MainActivity : AppCompatActivity() {
         val u = ui
         list.addView(u.title(tr("Settings"), tr("Sign in once here: the car uses the same sign-ins.")))
 
+        // Installed (or updated) without one of the installers: Android Auto then hides Layby. First thing on the
+        // page, with the fix right there: Layby reinstalls itself through Android's installer as if from Google Play.
+        val inst = Diagnostics.installer(this)
+        val hideKey = installerHideKey()
+        refreshInstallerBanner()
+        if (installerWarning()) {
+            val failed = AaInstall.triedAndFailed(this)
+            val card = u.card()
+            u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
+                if (failed) tr("The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.") + " " + tr("Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.")
+                else tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
+                    Diagnostics.installerName(inst)) + " " + tr("Experimental: it may not work on every phone."), null))
+            (card.getChildAt(card.childCount - 1) as? ViewGroup)?.let { allTexts(it).forEach { t -> t.maxLines = 12 } }
+            u.addRow(card, LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
+                addView((if (failed) u.pill(tr("Open Android Auto"), PhoneUi.GREEN, filled = true) { AaInstall.openAndroidAuto(this@MainActivity) }
+                    else u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) }).apply {
+                    textSize = 15f; setPadding(u.dp(14), u.dp(12), u.dp(14), u.dp(12))
+                }, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+                if (failed) addView(u.pill(tr("Get AAAI"), PhoneUi.BLUE) { openLink(AaInstall.AAAI) },
+                    LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = u.dp(8) })
+                addView(LinearLayout(this@MainActivity).apply {
+                    setPadding(0, u.dp(8), 0, 0)
+                    if (failed) addView(u.pill(tr("Try the fix again"), PhoneUi.BLUE) { AaInstall.start(this@MainActivity) },
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
+                    else addView(u.pill(tr("How to"), PhoneUi.BLUE) {
+                        val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
+                        val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
+                        openLink("https://github.com/macchinina/layby/blob/main/docs/$f")
+                    }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
+                    addView(u.pill(tr("It works, hide"), PhoneUi.MUTED) {
+                        getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(hideKey, true).apply(); render()
+                    }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                })
+            })
+            list.addView(card, u.lp(4))
+        }
+
+        // Layby's only ad: Premium, on the phone, hidden for Premium users
+        if (Premium.showCard(this)) {
+            val card = u.card()
+            u.addRow(card, u.row(u.icon(res = R.drawable.ms_rocket, bg = PhoneUi.GREEN), tr("Layby Premium"),
+                Premium.cardLine() + "\n" + tr("A thank-you for any contribution on Ko-fi. Layby stays free."),
+                { startActivity(Intent(this, PremiumActivity::class.java)) },
+                u.pill(tr("See"), PhoneUi.GREEN, filled = true) { startActivity(Intent(this, PremiumActivity::class.java)) },
+                u.pill("×", PhoneUi.MUTED) { Premium.hideCard(this); render() }))
+            list.addView(card, u.lp(12))
+        }
+
         // A new version is out
         Updates.available(this)?.let { up ->
             val card = u.card()
@@ -185,34 +278,8 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
                 addView(u.pill(tr("What's new"), PhoneUi.BLUE) { openLink(Updates.PAGE) },
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
-                addView(u.pill(tr("Download"), PhoneUi.GREEN, filled = true) {
-                    toast(tr("Install it the same way as before (AA Enabler, UnknownAuto or KingInstaller) so Android Auto keeps showing Layby"))
-                    openLink(up.apkUrl)
-                })
-            })
-            list.addView(card, u.lp(4))
-        }
-
-        // Installed (or updated) without one of the installers: Android Auto then hides Layby. The usual cause is
-        // tapping the downloaded update file instead of opening it with AA Enabler, UnknownAuto or KingInstaller.
-        val inst = Diagnostics.installer(this)
-        val hideKey = "installer_warn_hidden_" + (inst ?: "none") + "_" + Updates.current(this)
-        if (!Diagnostics.installerLooksOk(inst) && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(hideKey, false)) {
-            val card = u.card()
-            u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
-                tr("This version was installed by %1\$s, so Layby doesn't show up in the car. Install the same file again with AA Enabler, UnknownAuto or KingInstaller, over this one: no need to uninstall, nothing is lost.",
-                    Diagnostics.installerName(inst)), null))
-            u.addRow(card, LinearLayout(this).apply {
-                gravity = Gravity.END
-                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(10))
-                addView(u.pill(tr("It works, hide"), PhoneUi.MUTED) {
-                    getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(hideKey, true).apply(); render()
-                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
-                addView(u.pill(tr("How to"), PhoneUi.BLUE, filled = true) {
-                    val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
-                    val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
-                    openLink("https://github.com/macchinina/layby/blob/main/docs/$f")
-                })
+                // Downloads it and installs it the way Android Auto expects (as if from Google Play), over this one.
+                addView(u.pill(tr("Install"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) })
             })
             list.addView(card, u.lp(4))
         }
@@ -234,8 +301,12 @@ class MainActivity : AppCompatActivity() {
         u.addRow(svc, u.row(u.icon(emoji = "🔎"), tr("Find a film or series"), tr("Which of your services has it, or which other one does"),
             { startActivity(Intent(this, FindActivity::class.java)) }, u.chevron()))
         Sites.load(this).forEach { s ->
-            u.addRow(svc, u.row(u.icon(url = Sites.iconUrl(s)), s.name, Site.shownHost(s.url), null,
-                u.pill(tr("Sign in"), PhoneUi.BLUE) { openOnPhone(s) },
+            // ✓ once you're signed in to it (from the service's own cookies in Layby's browser)
+            val st = SignIn.state(this, s)
+            u.addRow(svc, u.row(u.icon(url = Sites.iconUrl(s)), s.name,
+                when (st) { SignIn.State.IN -> "✓ " + tr("Signed in") + " · " + Site.shownHost(s.url); SignIn.State.OUT -> tr("Not signed in") + " · " + Site.shownHost(s.url); else -> Site.shownHost(s.url) },
+                null,
+                if (st == SignIn.State.IN) u.pill(tr("Account"), PhoneUi.GREEN) { openOnPhone(s) } else u.pill(tr("Sign in"), PhoneUi.BLUE) { openOnPhone(s) },
                 u.pill(tr("On car"), PhoneUi.ACCENT, filled = true) {
                     toast(CarController.openFromPhone(s.url, s.desktop) ?: tr("Opened on the car screen"))
                 }))
@@ -267,13 +338,6 @@ class MainActivity : AppCompatActivity() {
         val ex = u.card()
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_landscape, bg = 0xFF1F4E79.toInt()), tr("Screensaver"), tr("Aerial videos, day or night by the clock"),
             { startActivity(Intent(this, ScreensaverSettingsActivity::class.java)) }, u.chevron()))
-        u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_screen, bg = 0xFF00439C.toInt()),
-            if (Mirror.isRunning) tr("Stop showing the phone on the car") else tr("Phone screen on the car"),
-            tr("Any phone app on the car screen, e.g. game streaming (parked only)"),
-            {
-                if (Mirror.isRunning) { Mirror.stop(); toast(tr("Stopped showing the phone on the car screen")); render() }
-                else Mirror.start(this)
-            }, u.chevron()))
         val vidsOn = VideosView.hasAccess(this)
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_video, bg = 0xFF00695C.toInt()), tr("Phone videos on the car"),
             if (vidsOn) tr("On · the Phone videos tile plays the videos saved on this phone")
@@ -294,8 +358,13 @@ class MainActivity : AppCompatActivity() {
             }))
         val nApps = PhoneApps.chosen(this).size
         u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_apps, bg = 0xFF2E7D32.toInt()), tr("Phone apps on the car"),
-            if (nApps == 0) tr("Add any app from your phone as a tile on the car screen") else tr("%1\$s app%2\$s on the car screen", nApps, if (nApps == 1) "" else "s"),
-            { startActivity(Intent(this, PhoneAppsActivity::class.java)) }, u.chevron()))
+            // One row for both ways (it used to be two): apps as tiles, or the whole phone screen.
+            if (Mirror.isRunning) tr("Showing the phone screen on the car")
+            else if (nApps == 0) tr("Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)")
+            else tr("%1\$s app%2\$s on the car screen", nApps, if (nApps == 1) "" else "s"),
+            { startActivity(Intent(this, PhoneAppsActivity::class.java)) },
+            if (Mirror.isRunning) u.pill(tr("Stop"), PhoneUi.RED) { Mirror.stop(); toast(tr("Stopped showing the phone on the car screen")); render() }
+            else u.chevron()))
         list.addView(ex)
 
         // Car screen
@@ -310,6 +379,20 @@ class MainActivity : AppCompatActivity() {
             u.pill(if (moving) tr("On") else tr("Off"), if (moving) PhoneUi.GREEN else PhoneUi.MUTED, filled = moving) {
                 AmbientView.setOn(this, !moving); render()
             }))
+        val vf = Prefs.sp(this).getBoolean("video_fill", true)
+        u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ic_fill), tr("Videos fill the screen"),
+            tr("When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back."), null,
+            u.pill(if (vf) tr("On") else tr("Off"), if (vf) PhoneUi.GREEN else PhoneUi.MUTED, filled = vf) { Prefs.sp(this).edit().putBoolean("video_fill", !vf).apply(); render() }))
+        u.addRow(car, u.row(u.icon(res = SideButton.icon(this)), tr("Second side button"), SideButton.label(this), {
+            val ch = SideButton.choices(this); val cur = SideButton.get(this)
+            android.app.AlertDialog.Builder(this).setTitle(tr("Second side button"))
+                .setSingleChoiceItems(ch.map { it.second }.toTypedArray(), ch.indexOfFirst { it.first == cur }) { d, i -> SideButton.set(this, ch[i].first); d.dismiss(); render() }
+                .setNegativeButton(tr("Cancel"), null).show()
+        }, u.chevron()))
+        val mg = Prefs.carMargins(this)
+        u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_screen), tr("Car screen margins"),
+            if (mg.all { it == 0 }) tr("If Android Auto covers part of Layby, move it inward") else tr("Left %1\$s · top %2\$s · right %3\$s · bottom %4\$s", mg[0], mg[1], mg[2], mg[3]),
+            { pickMargins() }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_order), tr("Car screen tiles"), tr("Put the tiles in your order, hide the ones you don't use"),
             { startActivity(Intent(this, TilesActivity::class.java)) }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
@@ -368,6 +451,35 @@ class MainActivity : AppCompatActivity() {
 
     private fun openLink(url: String) {
         try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { toast(tr("Open %1\$s in your browser", url)) }
+    }
+
+    /** Four sliders, applied live on the car while you move them. */
+    private fun pickMargins() {
+        val d = resources.displayMetrics.density
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((20 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), 0) }
+        val names = listOf(tr("Left"), tr("Top"), tr("Right"), tr("Bottom"))
+        val now = Prefs.carMargins(this)
+        names.forEachIndexed { i, n ->
+            val label = android.widget.TextView(this).apply { textSize = 15f; text = "$n: ${now[i]}" }
+            box.addView(label)
+            box.addView(android.widget.SeekBar(this).apply {
+                max = 160; progress = now[i]
+                setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, user: Boolean) {
+                        if (!user) return
+                        label.text = "$n: $p"; Prefs.setCarMargin(this@MainActivity, i, p); CarController.refreshMargins()
+                    }
+                    override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+                    override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
+                })
+            })
+        }
+        android.app.AlertDialog.Builder(this).setTitle(tr("Car screen margins"))
+            .setMessage(tr("Use this only if Android Auto's own buttons cover part of Layby. You can watch the car screen while you move the sliders."))
+            .setView(box)
+            .setPositiveButton(tr("Done")) { _, _ -> render() }
+            .setNeutralButton(tr("Reset")) { _, _ -> (0..3).forEach { Prefs.setCarMargin(this, it, 0) }; CarController.refreshMargins(); render() }
+            .show()
     }
 
     private fun openOnPhone(s: Site) {

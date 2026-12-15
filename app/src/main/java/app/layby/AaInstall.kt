@@ -1,0 +1,86 @@
+package app.layby
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import java.io.File
+
+/**
+ * "Fix for Android Auto": installs Layby over itself through Android's own installer screen, asking it to record
+ * Google Play as the installer — Android Auto only lists apps that look like they came from Play. The same official
+ * APK (this one, or the newest release from GitHub), same signature: settings and games are kept.
+ * It's a standard install request with documented extras; newer Android versions may ignore the "installer" part,
+ * in which case the Setup check still says so and the other installers (AA Enabler, UnknownAuto…) remain.
+ */
+object AaInstall {
+    private const val PLAY = "com.android.vending"
+
+    fun start(a: Activity) {
+        // Android asks once to allow Layby to install apps (only Layby itself, here).
+        if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(a, tr("Allow Layby to install apps, then tap again"), Toast.LENGTH_LONG).show()
+            try { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName))) } catch (_: Exception) {}
+            return
+        }
+        Toast.makeText(a, tr("Preparing Layby…"), Toast.LENGTH_SHORT).show()
+        a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("aa_fix_tried", true).apply()
+        Net.io.execute {
+            val f = try { newest(a) ?: own(a) } catch (e: Exception) { null }
+            a.runOnUiThread {
+                if (f == null) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show(); return@runOnUiThread }
+                install(a, f)
+            }
+        }
+    }
+
+    private fun dir(a: Activity) = File(a.cacheDir, "apk").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+
+    /** The newest release from GitHub when it's newer than this one (stable, or beta if betas are on). */
+    private fun newest(a: Activity): File? {
+        val r = Updates.fetch(a.applicationContext) ?: return null
+        if (!r.apkUrl.endsWith(".apk")) return null
+        val out = File(dir(a), "layby.apk")
+        Net.open(r.apkUrl).run { inputStream.use { i -> out.outputStream().use { o -> i.copyTo(o) } }; disconnect() }
+        return out.takeIf { it.length() > 1_000_000 }
+    }
+
+    /** This same version, reinstalled (only to change who's recorded as the installer). */
+    private fun own(a: Activity): File? {
+        val src = File(a.applicationInfo.sourceDir)
+        if (!a.applicationInfo.splitSourceDirs.isNullOrEmpty()) return null // installed in parts (not from GitHub)
+        val out = File(dir(a), "layby.apk"); src.copyTo(out, overwrite = true); return out
+    }
+
+    private fun install(a: Activity, f: File) {
+        val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
+        @Suppress("DEPRECATION")
+        // Same request as AAAI (which works on phones where ours didn't): the APK type set, no new task, and
+        // started for a result, so the installer knows Layby asked and keeps the "installed by" we pass.
+        val i = Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+            .putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, PLAY)
+            .putExtra(Intent.EXTRA_RETURN_RESULT, true)
+        try { a.startActivityForResult(i, 4711) } catch (e: Exception) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show() }
+    }
+
+    const val AAAI = "https://github.com/pablosguajardo/AAAI"
+
+    /** True when the fix ran but Android kept the old installer (some phones ignore the request). */
+    fun triedAndFailed(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_fix_tried", false)
+
+    /** Opens Android Auto's own settings (where Version → Developer settings → Unknown sources lives). */
+    fun openAndroidAuto(a: Activity) {
+        val pm = a.packageManager
+        val i = pm.getLaunchIntentForPackage(SetupCheck.AA)
+            ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + SetupCheck.AA))
+        try { a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {
+            Toast.makeText(a, tr("Android Auto isn't installed"), Toast.LENGTH_LONG).show()
+        }
+    }
+}

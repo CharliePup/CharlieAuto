@@ -185,6 +185,7 @@ class CarHubWebClient(onGone: ((String?) -> Unit)? = null) : SafeWebClient(onGon
     override fun onPageFinished(view: WebView, url: String?) {
         view.evaluateJavascript(Js.WATCH_TRACKER, null)
         view.evaluateJavascript(Js.KEYBOARD_HOOK, null) // does nothing outside the car screen
+        view.evaluateJavascript(Js.PLAY_HOOK, null)     // same: only the car screen has LaybyCarKeys
         view.evaluateJavascript(Js.MEDIA_FOCUS, null)
         if (Site.baseHost(url.orEmpty()) == "netflix.com") view.evaluateJavascript(Js.NETFLIX_NOTE, null)
         val delay = Prefs.sp(view.context).getInt("audio_delay_ms", 0)
@@ -219,6 +220,10 @@ class CarHubChromeClient(
 /** Car screen only: a page's text box was tapped, so open the car's keyboard (what you type goes into that box). */
 object CarKeys {
     private var last = 0L
+
+    /** A programme started playing on the car's page: "Videos fill the screen" (Settings) takes over. */
+    @JavascriptInterface
+    fun videoPlaying() { Net.main.post { CarController.ui?.autoFill() } }
 
     @JavascriptInterface
     fun focused() {

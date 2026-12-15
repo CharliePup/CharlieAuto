@@ -25,6 +25,9 @@ object Prefs {
         }
         return autoMilesValue
     }
+    /** Extra space Layby leaves on the car screen, in dp: left, top, right, bottom (0–160 each). */
+    fun carMargins(c: Context): IntArray = listOf("l", "t", "r", "b").map { sp(c).getInt("margin_$it", 0).coerceIn(0, 160) }.toIntArray()
+    fun setCarMargin(c: Context, side: Int, dp: Int) = sp(c).edit().putInt("margin_" + "ltrb"[side], dp.coerceIn(0, 160)).apply()
     fun setMiles(c: Context, on: Boolean) = sp(c).edit().putString("speed_unit", if (on) "mph" else "kmh").apply()
 
     fun simpleControls(c: Context): Boolean = sp(c).getBoolean("simple_controls", false)

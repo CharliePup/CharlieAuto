@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 /** Browser on the phone, used to sign in. Shares cookies with the car screen. */
 class PhoneWebActivity : AppCompatActivity() {
     private lateinit var web: WebView
+    private var cookiesBefore = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,6 +30,7 @@ class PhoneWebActivity : AppCompatActivity() {
         root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
 
+        cookiesBefore = SignIn.cookiesNow(intent.getStringExtra("url") ?: "")
         if (savedInstanceState == null) WebSetup.load(web, intent.getStringExtra("url") ?: "about:blank")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -41,6 +43,7 @@ class PhoneWebActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         CookieManager.getInstance().flush()
+        if (isFinishing) intent.getStringExtra("url")?.let { SignIn.closed(this, it, web.url, cookiesBefore) }
     }
 
     override fun onDestroy() {

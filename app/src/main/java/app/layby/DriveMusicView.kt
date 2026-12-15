@@ -110,6 +110,10 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
         setOnClickListener { onClick() }
     }
 
+    private val lyricsBtn = TextView(context)
+    /** Lyrics are for when you're parked: the button hides while driving. */
+    fun setParked(parked: Boolean) { lyricsBtn.visibility = if (parked) VISIBLE else GONE }
+
     private fun build() {
         player.setPadding(dp(24), dp(12), dp(24), dp(12))
         player.addView(art, LinearLayout.LayoutParams(dp(200), dp(200)).apply { rightMargin = dp(32) })
@@ -154,6 +158,12 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
                 background = rounded(glass, 999); setPadding(dp(16), dp(9), dp(16), dp(9))
                 setOnClickListener { openLibrary() }
             })
+            // Parked: straight to the lyrics screen (and its own button comes back here).
+            addView(lyricsBtn.apply {
+                text = tr("Lyrics"); textSize = 14f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
+                background = rounded(glass, 999); setPadding(dp(16), dp(9), dp(16), dp(9))
+                setOnClickListener { ui.lyricsFromPlayer() }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(8) })
             addView(openBtn.apply {
                 textSize = 13f; setTextColor(0xFFB8B8C8.toInt()); setPadding(dp(14), dp(8), dp(14), dp(8))
                 setOnClickListener { controller?.packageName?.let { CarController.openMusicApp(it) } }

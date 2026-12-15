@@ -39,6 +39,8 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
 
     /** Opens Spotify's own app on the car screen (screen sharing), with its own lyrics view. */
     var onOpenSpotifyApp: (() -> Unit)? = null
+    /** The big player (the one shown while driving). */
+    var onOpenPlayer: (() -> Unit)? = null
 
     // The song's video, played where the lyrics are (Spotify is paused meanwhile).
     private var video: android.webkit.WebView? = null
@@ -155,6 +157,11 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
                 textSize = 13f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
                 background = rounded(0x55E62117, 999); setPadding(dp(14), dp(8), dp(14), dp(8))
                 setOnClickListener { if (videoOn) closeVideo() else openVideo() }
+            }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
+            addView(TextView(ctx).apply {
+                text = tr("Player"); textSize = 13f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
+                background = rounded(0x33FFFFFF, 999); setPadding(dp(14), dp(8), dp(14), dp(8))
+                setOnClickListener { onOpenPlayer?.invoke() }
             }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
             addView(TextView(ctx).apply {
                 text = tr("Spotify's own app  ›"); textSize = 12f; setTextColor(0xFFCCCCCC.toInt()); gravity = Gravity.CENTER

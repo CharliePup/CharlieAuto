@@ -109,7 +109,23 @@ object Premium {
      * Now and then, a gentle reminder on the phone: only after Layby has been opened a few times, at most every
      * two weeks, never while the car screen is in use, never with Premium.
      */
+    /** Layby's only ad: a small card for Premium on the phone (never on the car), from the 4th day, not for Premium
+     *  users; "×" hides it for 30 days. Nothing is tracked or sent. */
+    fun showCard(c: Context): Boolean {
+        if (unlocked(c)) return false
+        val sp = Prefs.sp(c); val now = System.currentTimeMillis()
+        val first = sp.getLong("premium_first_open", 0).takeIf { it > 0 } ?: now.also { sp.edit().putLong("premium_first_open", it).apply() }
+        return now - first >= 3 * 86_400_000L && now >= sp.getLong("premium_card_hidden_until", 0)
+    }
+    fun hideCard(c: Context) { Prefs.sp(c).edit().putLong("premium_card_hidden_until", System.currentTimeMillis() + 30 * 86_400_000L).apply() }
+    /** One line for the card, changing by day. */
+    fun cardLine(): String {
+        val lines = listOf(tr("All games on the car, every day"), tr("Every cockpit look, F1 included"), tr("Lyrics and music videos for your songs"))
+        return lines[((System.currentTimeMillis() / 86_400_000L) % lines.size).toInt()]
+    }
+
     fun maybeRemind(a: android.app.Activity) {
+        if (showCard(a)) return // the card on the Settings page asks already: no pop-up on top
         if (unlocked(a)) return
         if (CarController.ui != null) return // on the car: not the moment
         val sp = Prefs.sp(a); val now = System.currentTimeMillis()
