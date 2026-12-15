@@ -1081,5 +1081,14 @@
  "Media card next to navigation (test)": "Karta multimediów obok nawigacji (test)",
  "What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching.": "To, co gra w Layby, pojawia się na karcie multimediów Android Auto, np. obok Waze lub Map, z odtwarzaniem/pauzą. Wideo zostaje na ekranie Layby. Po zmianie podłącz ponownie samochód.",
  "What's playing in Layby": "Teraz w Layby",
- "Choose what to play on Layby's car screen": "Wybierz, co odtworzyć, na ekranie Layby w samochodzie"
+ "Choose what to play on Layby's car screen": "Wybierz, co odtworzyć, na ekranie Layby w samochodzie",
+ "Next/previous buttons in videos": "Przyciski następny/poprzedni w filmach",
+ "The steering wheel's skip buttons on YouTube: jump 30 seconds, or go to the next video. Other sites always jump.": "Przyciski przewijania na kierownicy w YouTube: skok o 30 sekund albo następny film. Na innych stronach zawsze przewijają.",
+ "Next video": "Następny film",
+ "Jump 30 s": "Skok 30 s",
+ "On some phones it makes web pages black on the car: if that happens, turn it off.": "Na niektórych telefonach strony WWW w samochodzie robią się czarne: wtedy to wyłącz.",
+ "Web pages black on the car, but Layby's buttons work": "Czarne strony WWW w samochodzie, ale przyciski Layby działają",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "Na niektórych telefonach ekran za kierownicą zabiera zasoby stronie WWW. W Pomocy i ustawieniach ustaw Ekran za kierownicą na \"Poproś auto: wył.\", wyłącz animowane tło i podłącz ponownie samochód.",
+ "The skip button jumps in the video instead of the next one": "Przycisk następny przewija film zamiast przejść do kolejnego",
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "W Pomocy i ustawieniach › Przyciski następny/poprzedni w filmach wybierz \"Następny film\". Działa w YouTube; na innych stronach nadal przewija o 30 sekund."
 }

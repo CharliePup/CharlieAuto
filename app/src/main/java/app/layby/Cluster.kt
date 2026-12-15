@@ -85,6 +85,14 @@ class ClusterScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
         Cluster.active = true
         // Optional (setting): tell Android Auto that Layby is "navigating", which is what most cars wait for
         // before giving an app the cluster. It stops another app's navigation (Google Maps) on the car.
+        // Phones Android calls low on memory: once, switch "Ask the car" off (it can leave web pages black on
+        // the main car screen there). The user can switch it back on.
+        val sp = Prefs.sp(carContext)
+        if (!sp.getBoolean("cluster_lowram_done", false)) {
+            val am = carContext.getSystemService(android.app.ActivityManager::class.java)
+            if (am?.isLowRamDevice == true) sp.edit().putBoolean("cluster_claim", false).apply()
+            sp.edit().putBoolean("cluster_lowram_done", true).apply()
+        }
         if (Prefs.sp(carContext).getBoolean("cluster_claim", false)) try {
             val nm = carContext.getCarService(NavigationManager::class.java)
             nm.setNavigationManagerCallback(object : NavigationManagerCallback { override fun onStopNavigation() { claimed = false } })

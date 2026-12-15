@@ -1081,5 +1081,14 @@
  "Media card next to navigation (test)": "Tarjeta multimedia junto a la navegación (prueba)",
  "What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching.": "Lo que suena en Layby aparece en la tarjeta multimedia de Android Auto, por ejemplo junto a Waze o Maps, con reproducir/pausa. El vídeo se queda en la pantalla de Layby. Vuelve a conectar el coche después de cambiarlo.",
  "What's playing in Layby": "Sonando en Layby",
- "Choose what to play on Layby's car screen": "Elige qué reproducir en la pantalla de Layby en el coche"
+ "Choose what to play on Layby's car screen": "Elige qué reproducir en la pantalla de Layby en el coche",
+ "Next/previous buttons in videos": "Botones siguiente/anterior en vídeos",
+ "The steering wheel's skip buttons on YouTube: jump 30 seconds, or go to the next video. Other sites always jump.": "Los botones de saltar del volante en YouTube: saltar 30 segundos o pasar al siguiente vídeo. En otros sitios siempre saltan.",
+ "Next video": "Siguiente vídeo",
+ "Jump 30 s": "Saltar 30 s",
+ "On some phones it makes web pages black on the car: if that happens, turn it off.": "En algunos teléfonos deja las páginas web en negro en el coche: si pasa, desactívalo.",
+ "Web pages black on the car, but Layby's buttons work": "Páginas web en negro en el coche, pero los botones de Layby funcionan",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "En algunos teléfonos la pantalla detrás del volante le quita recursos a la página web. En Ayuda y ajustes pon Pantalla tras el volante en \"Pedir al coche: no\", desactiva el fondo animado y vuelve a conectar el coche.",
+ "The skip button jumps in the video instead of the next one": "El botón siguiente salta dentro del vídeo en vez de pasar al siguiente",
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "En Ayuda y ajustes › Botones siguiente/anterior en vídeos elige \"Siguiente vídeo\". Funciona en YouTube; en otros sitios sigue saltando 30 segundos."
 }
