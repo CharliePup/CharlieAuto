@@ -1077,5 +1077,9 @@
  "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "Plik z ustawieniami Layby, Twoim telefonem, wersjami Androida, Android Auto i aplikacji Google oraz ostatnim stanem samochodu, do debugowania. Bez logowań, kodów, linków i historii. Ty wybierasz, komu go wysłać.",
  "Couldn't prepare the file. Try again.": "Nie udało się przygotować pliku. Spróbuj ponownie.",
  "Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.": "Albo zainstaluj Layby darmową aplikacją AAAI: instaluje ją tak, jak oczekuje Android Auto, i informuje o aktualizacjach.",
- "Get AAAI": "Pobierz AAAI"
+ "Get AAAI": "Pobierz AAAI",
+ "Media card next to navigation (test)": "Karta multimediów obok nawigacji (test)",
+ "What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching.": "To, co gra w Layby, pojawia się na karcie multimediów Android Auto, np. obok Waze lub Map, z odtwarzaniem/pauzą. Wideo zostaje na ekranie Layby. Po zmianie podłącz ponownie samochód.",
+ "What's playing in Layby": "Teraz w Layby",
+ "Choose what to play on Layby's car screen": "Wybierz, co odtworzyć, na ekranie Layby w samochodzie"
 }

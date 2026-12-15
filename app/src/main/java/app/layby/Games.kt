@@ -429,6 +429,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         @JavascriptInterface fun score(game: String, value: Int) { app?.let { Scores.submit(it, game, value) } }
         @JavascriptInterface fun roms(): String = app?.let { Retro.json(it) } ?: "[]"
         @JavascriptInterface fun saveState(file: String, b64: String) { app?.let { Retro.saveState(it, file, b64) } }
+        @JavascriptInterface fun backupState(file: String) { app?.let { Retro.backupState(it, file) } }
         @JavascriptInterface fun loadState(file: String): String = app?.let { Retro.loadState(it, file) } ?: ""
         /** The retro console says whether a game is playing (Back then returns to its list, not to Games). */
         @Volatile var retroOn = false

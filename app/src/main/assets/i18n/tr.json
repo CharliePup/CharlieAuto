@@ -1077,5 +1077,9 @@
  "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "Hata ayıklama için Layby ayarlarını, telefonunuzu, Android, Android Auto ve Google uygulama sürümlerini ve arabanın son durumunu içeren bir dosya. Oturum açma bilgisi, kod, bağlantı veya geçmiş yok. Kime göndereceğinizi siz seçersiniz.",
  "Couldn't prepare the file. Try again.": "Dosya hazırlanamadı. Tekrar deneyin.",
  "Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.": "Ya da Layby'yi ücretsiz AAAI uygulamasıyla yükleyin: Android Auto'nun beklediği şekilde yükler ve güncellemeleri bildirir.",
- "Get AAAI": "AAAI'yi edin"
+ "Get AAAI": "AAAI'yi edin",
+ "Media card next to navigation (test)": "Navigasyonun yanında medya kartı (test)",
+ "What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching.": "Layby'de çalan içerik, Android Auto'nun medya kartında, örneğin Waze veya Haritalar'ın yanında, oynat/duraklat ile görünür. Video Layby'nin kendi ekranında kalır. Değiştirdikten sonra arabayı yeniden bağlayın.",
+ "What's playing in Layby": "Layby'de çalıyor",
+ "Choose what to play on Layby's car screen": "Ne çalınacağını Layby'nin araba ekranında seçin"
 }

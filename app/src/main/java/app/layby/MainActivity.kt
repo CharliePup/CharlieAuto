@@ -383,6 +383,10 @@ class MainActivity : AppCompatActivity() {
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ic_fill), tr("Videos fill the screen"),
             tr("When a programme starts, it takes the whole car screen. ✕ or Back brings the buttons back."), null,
             u.pill(if (vf) tr("On") else tr("Off"), if (vf) PhoneUi.GREEN else PhoneUi.MUTED, filled = vf) { Prefs.sp(this).edit().putBoolean("video_fill", !vf).apply(); render() }))
+        val mc = LaybyMediaService.enabled(this)
+        u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ic_fill), tr("Media card next to navigation (test)"),
+            tr("What plays in Layby shows in Android Auto's media card, e.g. next to Waze or Maps, with play/pause. Video stays on Layby's own screen. Reconnect the car after switching."), null,
+            u.pill(if (mc) tr("On") else tr("Off"), if (mc) PhoneUi.GREEN else PhoneUi.MUTED, filled = mc) { LaybyMediaService.setEnabled(this, !mc); render() }))
         u.addRow(car, u.row(u.icon(res = SideButton.icon(this)), tr("Second side button"), SideButton.label(this), {
             val ch = SideButton.choices(this); val cur = SideButton.get(this)
             android.app.AlertDialog.Builder(this).setTitle(tr("Second side button"))

@@ -69,6 +69,7 @@ object Retro {
     fun delete(c: Context, file: String) {
         File(dir(c), file).takeIf { it.parentFile == dir(c) }?.delete()
         stateFile(c, file).delete()
+        File(stateFile(c, file).path + ".bak").delete()
     }
 
     private fun stateFile(c: Context, file: String) = File(states(c), file.replace('/', '_') + ".state")
@@ -76,6 +77,13 @@ object Retro {
     fun saveState(c: Context, file: String, b64: String) {
         if (file.contains('/') || b64.length > 40_000_000) return
         try { stateFile(c, file).writeBytes(Base64.decode(b64, Base64.DEFAULT)) } catch (e: Exception) {}
+    }
+
+    /** Keeps the save as it was before this play session (one backup per game, never exported). */
+    fun backupState(c: Context, file: String) {
+        if (file.contains('/')) return
+        val f = stateFile(c, file)
+        try { if (f.exists()) f.copyTo(File(f.path + ".bak"), overwrite = true) } catch (e: Exception) {}
     }
 
     /** How many games have a save. */
