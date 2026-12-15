@@ -31,6 +31,13 @@ done
 a shell am force-stop "$PKG"
 a shell am start -n "$first" >/dev/null
 check "a second start"
+# The car screen, built off-screen (no Android Auto on the emulator): it must build without errors.
+a shell am force-stop "$PKG"
+a logcat -c
+a shell am start -n "$PKG/.CarSelfTestActivity" >/dev/null
+sleep 10
+if a logcat -d -b crash | grep -q "$PKG"; then echo "::error::The car screen crashed while being built"; fail=1; fi
+if ! a logcat -d -s LaybyCarTest:I | grep -q "LaybyCarTest: OK"; then echo "::error::The car screen did not report OK"; a logcat -d -s LaybyCarTest:* | tail -20; fail=1; fi
 echo "---- crash log ----"; a logcat -d -b crash | tail -60
 echo "---- Layby log ----"; a logcat -d | grep -iE "layby|AndroidRuntime" | tail -80
 if [ $fail -ne 0 ]; then exit 1; fi

@@ -70,6 +70,12 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
     private var own: NowInfo? = null          // Layby's own sound, when that's what plays
     private var seeking = false
 
+    // Declared before init: build() runs inside init and uses them (declared after, they were still null/0 —
+    // the Lyrics button crashed the whole car screen in 3.2.2-beta6…3.2.3-beta2).
+    private val glass = 0x30FFFFFF
+    private val glassDark = 0x66000000
+    private val lyricsBtn = TextView(ctx)
+
     init {
         build()
         addView(backdrop, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -93,8 +99,6 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
         }
     }
 
-    private val glass = 0x30FFFFFF
-    private val glassDark = 0x66000000
 
     private fun icon(res: Int, sizeDp: Int, onClick: () -> Unit) = ImageView(context).apply {
         setImageResource(res); scaleType = ImageView.ScaleType.CENTER_INSIDE
@@ -110,7 +114,6 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
         setOnClickListener { onClick() }
     }
 
-    private val lyricsBtn = TextView(context)
     /** Lyrics are for when you're parked: the button hides while driving. */
     fun setParked(parked: Boolean) { lyricsBtn.visibility = if (parked) VISIBLE else GONE }
 
