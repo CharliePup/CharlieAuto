@@ -89,8 +89,20 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
     private var searchText = ""
     private var searchResults: List<MediaBrowser.MediaItem>? = null
 
+    private var watch = 0
     private val tick = object : Runnable {
-        override fun run() { if (!running) return; update(); postDelayed(this, 150) }
+        override fun run() {
+            if (!running) return
+            update()
+            // Every ~1.5 s: when the song changes, Spotify can replace its media session without Android saying so,
+            // which left this screen on "Nothing is playing" until you went out and back in. Pick the new one up.
+            if (++watch % 10 == 0) {
+                val c = NowPlaying.controller(context)
+                if (c != null && c.sessionToken != controller?.sessionToken) attach(c)
+                else if (controller != null && songKey.isEmpty()) songChanged()
+            }
+            postDelayed(this, 150)
+        }
     }
 
     private val callback = object : MediaController.Callback() {

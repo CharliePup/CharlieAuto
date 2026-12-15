@@ -1090,5 +1090,6 @@
  "Web pages black on the car, but Layby's buttons work": "صفحات الويب سوداء في السيارة لكن أزرار Layby تعمل",
  "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "في بعض الهواتف تأخذ الشاشة خلف المقود موارد صفحة الويب. في المساعدة والإعدادات اجعل الشاشة خلف المقود على \"اطلب من السيارة: متوقف\"، وأوقف الخلفية المتحركة، ثم أعد توصيل السيارة.",
  "The skip button jumps in the video instead of the next one": "زر التالي يقفز داخل الفيديو بدلاً من الانتقال للتالي",
- "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "في المساعدة والإعدادات › أزرار التالي/السابق في الفيديوهات اختر \"الفيديو التالي\". يعمل على YouTube؛ والمواقع الأخرى تواصل القفز 30 ثانية."
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "في المساعدة والإعدادات › أزرار التالي/السابق في الفيديوهات اختر \"الفيديو التالي\". يعمل على YouTube؛ والمواقع الأخرى تواصل القفز 30 ثانية.",
+ "On the phone, open Layby › Launchpad (bottom left) and tap a tile, e.g. YouTube or Live TV: it opens here.": "على الهاتف افتح Layby › Launchpad (أسفل اليسار) واضغط على مربع، مثل YouTube أو التلفزيون المباشر: يُفتح هنا."
 }

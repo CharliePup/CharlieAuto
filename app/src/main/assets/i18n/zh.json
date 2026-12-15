@@ -1090,5 +1090,6 @@
  "Web pages black on the car, but Layby's buttons work": "车上网页是黑的，但 Layby 的按钮能用",
  "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "在某些手机上，方向盘后面的屏幕会占用网页所需的资源。在“帮助和设置”中把“方向盘后的屏幕”设为“请求车辆：关”，关闭动态背景，然后重新连接汽车。",
  "The skip button jumps in the video instead of the next one": "下一个按钮在视频中快进，而不是切到下一个视频",
- "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "在“帮助和设置 › 视频中的上一个/下一个按钮”中选择“下一个视频”。适用于 YouTube；其他网站仍快进 30 秒。"
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "在“帮助和设置 › 视频中的上一个/下一个按钮”中选择“下一个视频”。适用于 YouTube；其他网站仍快进 30 秒。",
+ "On the phone, open Layby › Launchpad (bottom left) and tap a tile, e.g. YouTube or Live TV: it opens here.": "在手机上打开 Layby › Launchpad（左下角），点一个方块，例如 YouTube 或直播电视：它会在这里打开。"
 }

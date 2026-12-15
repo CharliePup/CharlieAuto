@@ -1090,5 +1090,6 @@
  "Web pages black on the car, but Layby's buttons work": "Arabada web sayfaları siyah ama Layby düğmeleri çalışıyor",
  "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.": "Bazı telefonlarda direksiyon arkasındaki ekran web sayfasının kaynaklarını alır. Yardım ve ayarlar'da Direksiyonun arkasındaki ekranı \"Araca sor: kapalı\" yapın, hareketli arka planı kapatın ve arabayı yeniden bağlayın.",
  "The skip button jumps in the video instead of the next one": "İleri düğmesi sonraki videoya geçmek yerine videoda atlıyor",
- "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "Yardım ve ayarlar › Videolarda ileri/geri düğmeleri'nde \"Sonraki video\"yu seçin. YouTube'da çalışır; diğer siteler 30 saniye atlamaya devam eder."
+ "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.": "Yardım ve ayarlar › Videolarda ileri/geri düğmeleri'nde \"Sonraki video\"yu seçin. YouTube'da çalışır; diğer siteler 30 saniye atlamaya devam eder.",
+ "On the phone, open Layby › Launchpad (bottom left) and tap a tile, e.g. YouTube or Live TV: it opens here.": "Telefonda Layby › Launchpad'i (sol altta) açın ve bir kutucuğa dokunun, örneğin YouTube veya Canlı TV: burada açılır."
 }

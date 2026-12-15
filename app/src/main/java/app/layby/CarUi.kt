@@ -882,7 +882,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 setPadding(dp(16), dp(10), dp(16), dp(10))
                 background = homeCardBg(hp)
                 addView(label(tr("Your phone is your remote"), 16f, bold = true, color = hp.text))
-                addView(label(tr("Open Layby on the phone: tap a tile there and it opens here."), 13f, color = hp.muted).apply { setPadding(0, dp(4), 0, 0) })
+                addView(label(tr("On the phone, open Layby › Launchpad (bottom left) and tap a tile, e.g. YouTube or Live TV: it opens here."), 13f, color = hp.muted).apply { setPadding(0, dp(4), 0, 0) })
             }, LinearLayout.LayoutParams(dp(300), MATCH).apply { leftMargin = dp(14) })
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
         updateHomeNow()
