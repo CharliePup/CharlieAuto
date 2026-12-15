@@ -1075,5 +1075,7 @@
  "How to fix": "如何修复",
  "Send full configuration": "发送完整配置",
  "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "一个用于调试的文件，包含 Layby 的设置、你的手机、Android、Android Auto 和 Google 应用的版本以及汽车的最新状态。不含登录信息、代码、链接或历史记录。由你决定发给谁。",
- "Couldn't prepare the file. Try again.": "无法准备文件。请重试。"
+ "Couldn't prepare the file. Try again.": "无法准备文件。请重试。",
+ "Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.": "或者用免费应用 AAAI 安装 Layby：它会按 Android Auto 要求的方式安装，并在有更新时通知你。",
+ "Get AAAI": "获取 AAAI"
 }

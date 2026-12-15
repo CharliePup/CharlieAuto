@@ -1075,5 +1075,7 @@
  "How to fix": "Jak naprawić",
  "Send full configuration": "Wyślij pełną konfigurację",
  "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "Plik z ustawieniami Layby, Twoim telefonem, wersjami Androida, Android Auto i aplikacji Google oraz ostatnim stanem samochodu, do debugowania. Bez logowań, kodów, linków i historii. Ty wybierasz, komu go wysłać.",
- "Couldn't prepare the file. Try again.": "Nie udało się przygotować pliku. Spróbuj ponownie."
+ "Couldn't prepare the file. Try again.": "Nie udało się przygotować pliku. Spróbuj ponownie.",
+ "Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.": "Albo zainstaluj Layby darmową aplikacją AAAI: instaluje ją tak, jak oczekuje Android Auto, i informuje o aktualizacjach.",
+ "Get AAAI": "Pobierz AAAI"
 }

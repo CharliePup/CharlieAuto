@@ -1075,5 +1075,7 @@
  "How to fix": "طريقة الإصلاح",
  "Send full configuration": "إرسال الإعدادات الكاملة",
  "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "ملف يتضمن إعدادات Layby وهاتفك وإصدارات Android وAndroid Auto وتطبيقات Google وآخر حالة للسيارة، لتصحيح الأخطاء. لا يتضمن تسجيلات الدخول أو الرموز أو الروابط أو السجل. أنت تختار لمن ترسله.",
- "Couldn't prepare the file. Try again.": "تعذّر تجهيز الملف. حاول مرة أخرى."
+ "Couldn't prepare the file. Try again.": "تعذّر تجهيز الملف. حاول مرة أخرى.",
+ "Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.": "أو ثبّت Layby باستخدام تطبيق AAAI المجاني: يثبّته بالطريقة التي يتوقعها Android Auto ويخبرك بالتحديثات.",
+ "Get AAAI": "احصل على AAAI"
 }

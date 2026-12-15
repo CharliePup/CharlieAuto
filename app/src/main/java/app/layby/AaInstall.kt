@@ -59,14 +59,19 @@ object AaInstall {
     private fun install(a: Activity, f: File) {
         val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
         @Suppress("DEPRECATION")
-        val i = Intent(Intent.ACTION_INSTALL_PACKAGE).setData(uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Same request as AAAI (which works on phones where ours didn't): the APK type set, no new task, and
+        // started for a result, so the installer knows Layby asked and keeps the "installed by" we pass.
+        val i = Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
             .putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, PLAY)
-        try { a.startActivity(i) } catch (e: Exception) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show() }
+            .putExtra(Intent.EXTRA_RETURN_RESULT, true)
+        try { a.startActivityForResult(i, 4711) } catch (e: Exception) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show() }
     }
 
-    /** True when the fix ran but Android kept the old installer (Honor, realme… ignore the request). */
+    const val AAAI = "https://github.com/pablosguajardo/AAAI"
+
+    /** True when the fix ran but Android kept the old installer (some phones ignore the request). */
     fun triedAndFailed(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_fix_tried", false)
 
     /** Opens Android Auto's own settings (where Version → Developer settings → Unknown sources lives). */

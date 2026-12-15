@@ -1075,5 +1075,7 @@
  "How to fix": "Nasıl düzeltilir",
  "Send full configuration": "Tam yapılandırmayı gönder",
  "A file with Layby's settings, your phone, Android, Android Auto and Google app versions and the car's last state, for debugging. No sign-ins, codes, links or history. You choose who gets it.": "Hata ayıklama için Layby ayarlarını, telefonunuzu, Android, Android Auto ve Google uygulama sürümlerini ve arabanın son durumunu içeren bir dosya. Oturum açma bilgisi, kod, bağlantı veya geçmiş yok. Kime göndereceğinizi siz seçersiniz.",
- "Couldn't prepare the file. Try again.": "Dosya hazırlanamadı. Tekrar deneyin."
+ "Couldn't prepare the file. Try again.": "Dosya hazırlanamadı. Tekrar deneyin.",
+ "Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.": "Ya da Layby'yi ücretsiz AAAI uygulamasıyla yükleyin: Android Auto'nun beklediği şekilde yükler ve güncellemeleri bildirir.",
+ "Get AAAI": "AAAI'yi edin"
 }
