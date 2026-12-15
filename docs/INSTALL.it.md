@@ -42,9 +42,12 @@ Scegline **una**:
 
 | Installer | Costo | Note |
 |---|---|---|
+| **AAAI** | gratis | consigliato: open source, ha Layby nel suo catalogo e ti avvisa degli aggiornamenti |
 | **AA Enabler** | a pagamento | molto usato, semplice |
 | **UnknownAuto** | gratuito | funziona sulla maggior parte dei telefoni |
 | **KingInstaller** | gratuito | prova questo se gli altri non vanno (la modalità Shizuku funziona su più telefoni) |
+
+> **Con AAAI puoi saltare il passo 3:** apri AAAI, cerca **Layby** nella lista (filtro **AA**) e tocca **Installa**. Quando esce una nuova versione di Layby, AAAI te lo dice e la aggiorna senza perdere nulla. Lo trovi nella sua [pagina delle release](https://github.com/pablosguajardo/AAAI/releases/latest).
 
 Cercalo sul Play Store o sul sito del suo sviluppatore e installalo come una normale app.
 

@@ -42,9 +42,12 @@ Android, güvenlik için Play Store dışından gelen uygulamaları engeller. Ya
 
 | Yükleyici | Fiyat | Notlar |
 |---|---|---|
+| **AAAI** | ücretsiz | önerilen: açık kaynak, kataloğunda Layby var ve güncellemeleri bildirir |
 | **AA Enabler** | ücretli | yaygın, basit |
 | **UnknownAuto** | ücretsiz | çoğu telefonda çalışır |
 | **KingInstaller** | ücretsiz | diğerleri çalışmazsa deneyin (Shizuku modu daha fazla telefonda çalışır) |
+
+> **AAAI ile 3. adımı atlayabilirsiniz:** AAAI'yi açın, listede **Layby**'yi bulun (**AA** filtresi) ve **Yükle**'ye dokunun. Layby'nin yeni sürümü çıktığında AAAI size haber verir ve hiçbir şey kaybetmeden günceller. [Sürümler sayfasından](https://github.com/pablosguajardo/AAAI/releases/latest) indirin.
 
 Play Store'da veya geliştiricisinin sitesinde bulun ve herhangi bir uygulama gibi yükleyin.
 
