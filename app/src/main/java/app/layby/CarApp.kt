@@ -61,7 +61,7 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
         CarController.claim(this)
         // Android Auto can drop the connection while the car screen is still being made: the call then throws
         // ("Accessed the car host after it became invalidated"); that session is already over, so nothing to do.
-        try { carContext.getCarService(AppManager::class.java).setSurfaceCallback(this) } catch (_: Exception) {}
+        try { carContext.getCarService(AppManager::class.java).setSurfaceCallback(this); CarLog.add(carContext, "car screen opened") } catch (e: Exception) { CarLog.error(carContext, "setSurfaceCallback", e) }
         CarController.leaveApp = { carContext.finishCarApp() }
         CarController.openKeyboard = { try { screenManager.push(TypeScreen(carContext)) } catch (_: Exception) {} } // screen already gone
         carContext.onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {

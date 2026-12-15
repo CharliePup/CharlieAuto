@@ -136,6 +136,7 @@ object CarController {
     }
 
     fun attachSurface(context: Context, container: SurfaceContainer) {
+        CarLog.add(context, "surface ${container.width}x${container.height} dpi ${container.dpi} valid=${container.surface?.isValid} display=${display != null} Android ${android.os.Build.VERSION.SDK_INT}")
         val surface = container.surface ?: return
         // Some cars (and folding phones mid-fold) briefly report an empty screen: nothing to draw on yet.
         if (container.width <= 0 || container.height <= 0 || !surface.isValid) return
@@ -173,13 +174,32 @@ object CarController {
             Hub.acquire(context, "car")
             startDrivingWatch(context)
             Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height))
+            // First the usual way; if Android refuses, once more with a context made for the car display
+            // (newer Android versions are stricter about which context may show a window on a virtual display).
+            var shown: CarPresentation? = null
+            var err: Throwable? = null
+            for (attempt in 1..2) {
+                try {
+                    val ctx = if (attempt == 1) context.applicationContext else context.applicationContext.createDisplayContext(created.display)
+                    val p = CarPresentation(ctx, created.display)
+                    p.show()
+                    shown = p
+                    CarLog.add(context, "picture shown (attempt $attempt)")
+                    break
+                } catch (e: Throwable) {
+                    err = e
+                    CarLog.error(context, "show attempt $attempt", e)
+                }
+            }
             try {
-                val p = CarPresentation(context.applicationContext, created.display)
-                p.show()
+                val p = shown ?: throw (err ?: IllegalStateException("not shown"))
                 presentation = p
                 Perf.sessionStarted(); Perf.watch(p.window)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.e(TAG, "Could not show on car screen", e)
+                (owner as? androidx.car.app.Screen)?.carContext?.let { cc ->
+                    try { androidx.car.app.CarToast.makeText(cc, "Layby: " + (e.javaClass.simpleName + " " + (e.message ?: "")).take(120), androidx.car.app.CarToast.LENGTH_LONG).show() } catch (_: Throwable) {}
+                }
                 // Undo, so the next attempt starts clean instead of resizing a display nobody shows.
                 created.release(); display = null; Hub.release("car"); sessionStart = 0
             }

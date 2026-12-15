@@ -61,6 +61,9 @@ object ConfigReport {
             appendLine("## Car (last known state)")
             appendLine(try { CarController.debugState() } catch (e: Exception) { "not available" })
             appendLine()
+            appendLine("## Car screen diary (latest last)")
+            appendLine(CarLog.text(c))
+            appendLine()
             appendLine("## Layby settings")
             listOf("carhub", "ui", "updates").forEach { name ->
                 c.getSharedPreferences(name, Context.MODE_PRIVATE).all.toSortedMap().forEach { (k, v) ->

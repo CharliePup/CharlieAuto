@@ -34,8 +34,15 @@ object CarMedia {
     fun start(c: Context) {
         handler.removeCallbacks(poll)
         handler.postDelayed(poll, 1500)
-        if (session != null) return
-        session = MediaSession(c.applicationContext, "Layby").apply {
+        ensure(c)
+    }
+
+    /** The session, also for [LaybyMediaService] (Android Auto's media card next to navigation). */
+    fun token(c: Context): MediaSession.Token = ensure(c).sessionToken
+
+    private fun ensure(c: Context): MediaSession {
+        session?.let { return it }
+        return MediaSession(c.applicationContext, "Layby").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() { carPausedAt = 0L; CarController.ui?.carKey(play = true) }
                 override fun onPause() { carPaused(); CarController.ui?.carKey(play = false) }
@@ -53,12 +60,13 @@ object CarMedia {
                     }
                     return true
                 }
+                override fun onPlayFromMediaId(mediaId: String?, extras: android.os.Bundle?) { onPlay() }
                 override fun onSkipToNext() { CarController.ui?.carKey(skip = 1) }
                 override fun onSkipToPrevious() { CarController.ui?.carKey(skip = -1) }
                 override fun onFastForward() { CarController.ui?.carKey(skip = 1) }
                 override fun onRewind() { CarController.ui?.carKey(skip = -1) }
             })
-        }
+        }.also { session = it }
     }
 
     /** When the car (not a tap on the screen) last paused the page; 0 = it didn't. */
@@ -67,8 +75,8 @@ object CarMedia {
 
     fun stop() {
         handler.removeCallbacks(poll)
-        session?.let { try { it.isActive = false; it.release() } catch (_: Exception) {} }
-        session = null
+        // Kept (inactive) while the media service uses it, so Android Auto's media card keeps a valid session.
+        session?.let { try { it.isActive = false; if (!LaybyMediaService.running) { it.release(); session = null } } catch (_: Exception) {} }
         lastPlaying = false; last = null; art = null; artFor = null
     }
 

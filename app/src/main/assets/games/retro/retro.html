@@ -188,6 +188,7 @@ function quickSave() {
   try {
     const gm = EJS_emulator.gameManager;
     gm.saveSaveFiles();
+    if (!quickSave.backedUp) { try { LaybyGame.backupState(playing.file); } catch (e) {} quickSave.backedUp = true; }
     LaybyGame.saveState(playing.file, b64(gm.getState()));
     markLive(playing.file);
     return true;
@@ -195,7 +196,7 @@ function quickSave() {
 }
 function start(r) {
   if (!r || !SYS[r.system]) return;
-  playing = r; stateReady = false; markLive(r.file);
+  playing = r; stateReady = false; quickSave.backedUp = false; markLive(r.file);
   try { LaybyGame.retroPlaying(true); } catch (e) {}
   try { LaybyGame.retroSystem(r.system); } catch (e) {}
   document.getElementById('lib').style.display = 'none';
@@ -220,7 +221,18 @@ function start(r) {
     let st = '';
     try { st = LaybyGame.loadState(r.file) || ''; } catch (e) {}
     stateReady = !st;
-    if (st) setTimeout(() => { try { EJS_emulator.gameManager.loadState(unb64(st)); toast(T.resumed); } catch (e) {} stateReady = true; }, 400);
+    // Put the saved game back. Some cores (Game Boy Advance) aren't ready after 0.4 s: try again for a few
+    // seconds. Saving stays off until then, so a failed load can never overwrite the save with the title screen;
+    // and the first save of a session keeps the previous one as a backup (Retro.kt).
+    if (st) {
+      const data = unb64(st); let tries = 0;
+      const put = () => {
+        tries++;
+        try { EJS_emulator.gameManager.loadState(data); toast(T.resumed); stateReady = true; return; } catch (e) {}
+        if (tries < 12) setTimeout(put, 500); else stateReady = true;
+      };
+      setTimeout(put, 600);
+    }
     clearInterval(start.auto); start.auto = setInterval(quickSave, 20000);
     // Most games wait on a title screen: say which button starts them.
     const h = document.getElementById('hint'); h.textContent = T.hint; h.style.display = 'block'; h.style.opacity = 1;
