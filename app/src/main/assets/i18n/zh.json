@@ -1119,5 +1119,17 @@
  "Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller.": "Android Auto 可能隐藏了 Layby：只有当 Android 表示像 Layby 这样的应用来自 Google Play 时，它才会显示。请在 Layby 主页使用“立即修复”，或用 AAAI、UnknownAuto 或 KingInstaller 重新安装 Layby。",
  "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.": "在 Layby 主页点按“立即修复”，或用 AAAI、UnknownAuto 或 KingInstaller 安装 Layby APK。仅点按文件安装是不够的：Android Auto 会隐藏它。",
  "2. Is \"Unknown sources\" needed?": "2. 需要“未知来源”吗？",
- "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "Layby 不需要：根据 Google 的说明，Android Auto 的“未知来源”选项不适用于像 Layby 这样（用 Car App Library 构建）的应用。它只对导航旁的测试媒体卡片有影响。"
+ "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "Layby 不需要：根据 Google 的说明，Android Auto 的“未知来源”选项不适用于像 Layby 这样（用 Car App Library 构建）的应用。它只对导航旁的测试媒体卡片有影响。",
+ "Needs a paid PIA account": "需要付费的 PIA 账户",
+ "Free: works with Proton VPN Free": "免费：可配合 Proton VPN Free 使用",
+ "Free with Proton VPN Free: create a free account, open account.protonvpn.com › Downloads › WireGuard configuration, choose Android and one of the free servers, tap Create and download the .conf file. Then pick it here.": "Proton VPN Free 免费方案：创建免费账户，打开 account.protonvpn.com › 下载 › WireGuard 配置，选择 Android 和一个免费服务器，点按“创建”并下载 .conf 文件。然后在这里选择它。",
+ "Needs a paid NordVPN account": "需要付费的 NordVPN 账户",
+ "Needs a paid Surfshark account": "需要付费的 Surfshark 账户",
+ "Only if you already have a proxy: its address, port and login": "仅当你已有代理时：需要其地址、端口和登录信息",
+ "Any HTTP proxy (with CONNECT support), with or without a login. Public free proxies aren't safe: whoever runs one sees your traffic, and HTTP isn't encrypted.": "任意 HTTP 代理（支持 CONNECT），有无登录均可。公共免费代理不安全：运营者能看到你的流量，且 HTTP 未加密。",
+ "First enter your PIA username and password, and choose a location": "请先输入 PIA 用户名和密码，并选择位置",
+ "First choose the WireGuard file (.conf) you downloaded": "请先选择你下载的 WireGuard 文件（.conf）",
+ "First enter the server address and port from your provider": "请先输入服务商提供的服务器地址和端口",
+ "Free: Proton VPN Free": "免费：Proton VPN Free",
+ "Create a free Proton VPN account, download a WireGuard file from it, then choose \"WireGuard file · any provider\" below.": "创建一个免费的 Proton VPN 账户，从中下载 WireGuard 文件，然后在下方选择“WireGuard 文件 · 任意服务商”。"
 }

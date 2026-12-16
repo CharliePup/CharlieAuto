@@ -1119,5 +1119,17 @@
  "Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller.": "Android Auto masque probablement Layby : il n'affiche les apps comme Layby que si Android indique qu'elles viennent de Google Play. Utilisez Corriger sur la page d'accueil de Layby, ou réinstallez Layby avec AAAI, UnknownAuto ou KingInstaller.",
  "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.": "Touchez Corriger sur la page d'accueil de Layby, ou installez l'APK de Layby avec AAAI, UnknownAuto ou KingInstaller. L'installer en touchant le fichier ne suffit pas : Android Auto la masque.",
  "2. Is \"Unknown sources\" needed?": "2. Faut-il les « Sources inconnues » ?",
- "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "Pas pour Layby : selon Google, l'option Sources inconnues d'Android Auto ne s'applique pas aux apps conçues comme Layby (avec la Car App Library). Elle ne compte que pour la carte multimédia de test à côté de la navigation."
+ "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "Pas pour Layby : selon Google, l'option Sources inconnues d'Android Auto ne s'applique pas aux apps conçues comme Layby (avec la Car App Library). Elle ne compte que pour la carte multimédia de test à côté de la navigation.",
+ "Needs a paid PIA account": "Nécessite un compte PIA payant",
+ "Free: works with Proton VPN Free": "Gratuit : fonctionne avec Proton VPN Free",
+ "Free with Proton VPN Free: create a free account, open account.protonvpn.com › Downloads › WireGuard configuration, choose Android and one of the free servers, tap Create and download the .conf file. Then pick it here.": "Gratuit avec Proton VPN Free : créez un compte gratuit, ouvrez account.protonvpn.com › Téléchargements › Configuration WireGuard, choisissez Android et l'un des serveurs gratuits, touchez Créer et téléchargez le fichier .conf. Puis choisissez-le ici.",
+ "Needs a paid NordVPN account": "Nécessite un compte NordVPN payant",
+ "Needs a paid Surfshark account": "Nécessite un compte Surfshark payant",
+ "Only if you already have a proxy: its address, port and login": "Seulement si vous avez déjà un proxy : adresse, port et identifiant",
+ "Any HTTP proxy (with CONNECT support), with or without a login. Public free proxies aren't safe: whoever runs one sees your traffic, and HTTP isn't encrypted.": "N'importe quel proxy HTTP (compatible CONNECT), avec ou sans identifiant. Les proxys gratuits publics ne sont pas sûrs : celui qui les gère voit votre trafic, et le HTTP n'est pas chiffré.",
+ "First enter your PIA username and password, and choose a location": "Entrez d'abord votre identifiant et mot de passe PIA, et choisissez un lieu",
+ "First choose the WireGuard file (.conf) you downloaded": "Choisissez d'abord le fichier WireGuard (.conf) téléchargé",
+ "First enter the server address and port from your provider": "Entrez d'abord l'adresse du serveur et le port de votre fournisseur",
+ "Free: Proton VPN Free": "Gratuit : Proton VPN Free",
+ "Create a free Proton VPN account, download a WireGuard file from it, then choose \"WireGuard file · any provider\" below.": "Créez un compte Proton VPN gratuit, téléchargez-y un fichier WireGuard, puis choisissez ci-dessous « Fichier WireGuard · tout fournisseur »."
 }

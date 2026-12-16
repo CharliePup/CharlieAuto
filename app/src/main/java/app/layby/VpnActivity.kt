@@ -88,7 +88,7 @@ class VpnActivity : AppCompatActivity() {
             Vpn.summary(this), null,
             u.pill(if (on) tr("On") else tr("Off"), if (on) PhoneUi.GREEN else PhoneUi.MUTED, filled = on) {
                 on = !on
-                if (on && !current().complete) { on = false; toast(tr("Fill in the details first")) }
+                if (on && !current().complete) { on = false; toast(current().missing) }
                 else { Vpn.save(this, current()); render() }
             }))
         page.addView(sw)
@@ -96,10 +96,20 @@ class VpnActivity : AppCompatActivity() {
 
         // Provider
         page.addView(u.section(tr("Provider")))
+        // The free way, first: most people ask for it, and the proxy options need details they don't have.
+        val fr = u.card()
+        u.addRow(fr, u.row(u.icon(emoji = "🆓"), tr("Free: Proton VPN Free"),
+            tr("Create a free Proton VPN account, download a WireGuard file from it, then choose \"WireGuard file · any provider\" below."),
+            {
+                if (providerId != "wg_file") { providerId = "wg_file"; result = null; render() }
+                try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PROTON_HOWTO))) } catch (_: Exception) {}
+            }, u.chevron()))
+        page.addView(fr)
+        page.addView(u.space(8))
         val pc = u.card()
         Vpn.PROVIDERS.forEach { pr ->
             val sel = pr.id == providerId
-            u.addRow(pc, u.row(null, pr.name, if (sel) pr.help else null, {
+            u.addRow(pc, u.row(null, pr.name, if (sel) pr.help else pr.need.ifBlank { null }, {
                 if (providerId != pr.id) {
                     providerId = pr.id
                     port.setText(pr.port.toString())
@@ -163,7 +173,7 @@ class VpnActivity : AppCompatActivity() {
         page.addView(u.bigButton(tr("Test connection"), PhoneUi.BLUE) { test() })
         page.addView(u.space(8))
         page.addView(u.bigButton(if (on) tr("Save") else tr("Save and turn on")) {
-            if (!current().complete) { toast(tr("Fill in the details first")); return@bigButton }
+            if (!current().complete) { toast(current().missing); return@bigButton }
             on = true; Vpn.save(this, current())
             toast(Vpn.problem ?: tr("VPN for Layby is on"))
             render()
@@ -183,6 +193,8 @@ class VpnActivity : AppCompatActivity() {
             runOnUiThread { r.text = (if (t.ok) "✓ " else "✗ ") + t.text; r.setTextColor(if (t.ok) PhoneUi.GREEN else PhoneUi.RED) }
         }
     }
+
+    private companion object { const val PROTON_HOWTO = "https://protonvpn.com/support/wireguard-configurations" }
 
     private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
 }

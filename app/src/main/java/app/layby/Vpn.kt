@@ -31,29 +31,37 @@ object Vpn {
 
     /** A provider preset: what to ask for and where to find it. */
     class Provider(val id: String, val name: String, val kind: Kind, val port: Int, val servers: List<Pair<String, String>>,
-                   val userHint: String, val help: String)
+                   val userHint: String, val help: String, val need: String = "")
 
     val PROVIDERS = listOf(
         Provider("pia_wg", tr("Private Internet Access · WireGuard"), Kind.WG_PIA, 0, emptyList(),
             tr("PIA username (starts with p)"),
-            tr("Recommended. Your normal PIA login and a location of your choice: Layby signs in and sets up a WireGuard connection by itself.")),
+            tr("Recommended. Your normal PIA login and a location of your choice: Layby signs in and sets up a WireGuard connection by itself."),
+            tr("Needs a paid PIA account")),
         Provider("wg_file", tr("WireGuard file · any provider"), Kind.WG_FILE, 0, emptyList(), "",
-            tr("Proton VPN, Mullvad, Surfshark, Windscribe, IVPN and others let you download a WireGuard file (.conf) from your account. Pick it here.")),
+            tr("Proton VPN, Mullvad, Surfshark, Windscribe, IVPN and others let you download a WireGuard file (.conf) from your account. Pick it here.") + "\n\n" +
+                tr("Free with Proton VPN Free: create a free account, open account.protonvpn.com › Downloads › WireGuard configuration, choose Android and one of the free servers, tap Create and download the .conf file. Then pick it here."),
+            tr("Free: works with Proton VPN Free")),
         Provider("nordvpn", tr("NordVPN · SOCKS5 (not encrypted)"), Kind.SOCKS5, 1080,
             listOf("Stockholm, Sweden" to "stockholm.se.socks.nordhold.net", "San Francisco, USA" to "san-francisco.us.socks.nordhold.net"),
             tr("Service username"),
-            tr("Use your NordVPN service credentials, not your email login: Nord Account › NordVPN › Set up NordVPN manually › Service credentials. Server names are listed in NordVPN's help pages (search \"NordVPN SOCKS5 servers\").")),
+            tr("Use your NordVPN service credentials, not your email login: Nord Account › NordVPN › Set up NordVPN manually › Service credentials. Server names are listed in NordVPN's help pages (search \"NordVPN SOCKS5 servers\")."),
+            tr("Needs a paid NordVPN account")),
         Provider("pia", tr("Private Internet Access · SOCKS5 (Netherlands only)"), Kind.SOCKS5, 1080,
             listOf("Netherlands" to "proxy-nl.privateinternetaccess.com"),
             tr("SOCKS username (starts with x)"),
-            tr("Use PIA's separate SOCKS5 login, not your p-username: sign in at privateinternetaccess.com › Downloads › VPN Settings › SOCKS › Generate.")),
+            tr("Use PIA's separate SOCKS5 login, not your p-username: sign in at privateinternetaccess.com › Downloads › VPN Settings › SOCKS › Generate."),
+            tr("Needs a paid PIA account")),
         Provider("surfshark", tr("Surfshark · SOCKS5 (not encrypted)"), Kind.SOCKS5, 1080, emptyList(),
             tr("Service username"),
-            tr("Use Surfshark's manual-setup credentials: surfshark.com › VPN › Manual setup › Credentials. Copy a SOCKS5 server address from Surfshark's help pages.")),
+            tr("Use Surfshark's manual-setup credentials: surfshark.com › VPN › Manual setup › Credentials. Copy a SOCKS5 server address from Surfshark's help pages."),
+            tr("Needs a paid Surfshark account")),
         Provider("socks5", tr("Other · SOCKS5 proxy"), Kind.SOCKS5, 1080, emptyList(), tr("Username (if any)"),
-            tr("Any SOCKS5 proxy with a username and password, from your VPN provider or elsewhere.")),
+            tr("Any SOCKS5 proxy with a username and password, from your VPN provider or elsewhere."),
+            tr("Only if you already have a proxy: its address, port and login")),
         Provider("http", tr("Other · HTTP proxy"), Kind.HTTP, 8080, emptyList(), tr("Username (if any)"),
-            tr("Any HTTP proxy (with CONNECT support), with or without a login.")),
+            tr("Any HTTP proxy (with CONNECT support), with or without a login. Public free proxies aren't safe: whoever runs one sees your traffic, and HTTP isn't encrypted."),
+            tr("Only if you already have a proxy: its address, port and login")),
     )
 
     fun provider(id: String?) = PROVIDERS.firstOrNull { it.id == id }
@@ -65,6 +73,12 @@ object Vpn {
             Kind.WG_PIA -> user.isNotBlank() && pass.isNotBlank() && region.isNotBlank()
             Kind.WG_FILE -> wgConf.isNotBlank()
             else -> server.isNotBlank() && port in 1..65535
+        }
+        /** What's still missing, in words (for "Test connection" / "Save" before everything is filled in). */
+        val missing get() = when (kind) {
+            Kind.WG_PIA -> tr("First enter your PIA username and password, and choose a location")
+            Kind.WG_FILE -> tr("First choose the WireGuard file (.conf) you downloaded")
+            else -> tr("First enter the server address and port from your provider")
         }
     }
 
@@ -175,7 +189,7 @@ object Vpn {
 
     /** Tries [cfg] without saving it: asks ipinfo.io through the provider which address it sees. Call off the main thread. */
     fun test(cfg: Config): TestResult {
-        if (!cfg.complete) return TestResult(false, tr("Fill in the details first"))
+        if (!cfg.complete) return TestResult(false, cfg.missing)
         var tunnel: WgTunnel? = null
         var lp: LocalProxy? = null
         return try {
