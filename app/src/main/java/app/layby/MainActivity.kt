@@ -280,7 +280,7 @@ class MainActivity : AppCompatActivity() {
                 addView(u.pill(tr("What's new"), PhoneUi.BLUE) { openLink(Updates.PAGE) },
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = u.dp(8) })
                 // Downloads it and installs it the way Android Auto expects (as if from Google Play), over this one.
-                addView(u.pill(tr("Install"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) })
+                addView(u.pill(tr("Install"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity, isFix = false) })
             })
             list.addView(card, u.lp(4))
         }

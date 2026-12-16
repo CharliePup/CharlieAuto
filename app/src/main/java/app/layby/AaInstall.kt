@@ -20,7 +20,8 @@ import java.io.File
 object AaInstall {
     private const val PLAY = "com.android.vending"
 
-    fun start(a: Activity) {
+    /** [isFix]: false for a plain update (the update banner), which must not count as a fix attempt. */
+    fun start(a: Activity, isFix: Boolean = true) {
         // Android asks once to allow Layby to install apps (only Layby itself, here).
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
             Toast.makeText(a, tr("Allow Layby to install apps, then tap again"), Toast.LENGTH_LONG).show()
@@ -28,13 +29,11 @@ object AaInstall {
             return
         }
         Toast.makeText(a, tr("Preparing Layby…"), Toast.LENGTH_SHORT).show()
-        a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putLong("aa_fix_at", System.currentTimeMillis()).apply()
-        Stats.track(a, "aa_fix_start", mapOf("installer" to installerKind(a)))
         Net.io.execute {
             val f = try { newest(a) ?: own(a) } catch (e: Exception) { null }
             a.runOnUiThread {
                 if (f == null) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show(); return@runOnUiThread }
-                install(a, f)
+                install(a, f, isFix)
             }
         }
     }
@@ -57,7 +56,7 @@ object AaInstall {
         val out = File(dir(a), "layby.apk"); src.copyTo(out, overwrite = true); return out
     }
 
-    private fun install(a: Activity, f: File) {
+    private fun install(a: Activity, f: File, isFix: Boolean) {
         val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
         @Suppress("DEPRECATION")
         // Same request as AAAI (which works on phones where ours didn't): the APK type set, no new task, and
@@ -67,13 +66,38 @@ object AaInstall {
             .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
             .putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, PLAY)
             .putExtra(Intent.EXTRA_RETURN_RESULT, true)
-        try { a.startActivityForResult(i, 4711) } catch (e: Exception) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show() }
+        // A fix attempt is recorded only now, right before Android's installer opens (not when preparing failed).
+        val sp = a.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        if (isFix) {
+            sp.edit().putLong("aa_fix_at", System.currentTimeMillis()).apply()
+            Stats.track(a, "aa_fix_start", mapOf("installer" to installerKind(a)))
+        }
+        try { a.startActivityForResult(i, 4711) } catch (e: Exception) {
+            if (isFix) sp.edit().remove("aa_fix_at").apply()
+            Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show()
+        }
     }
 
     const val AAAI = "https://github.com/pablosguajardo/AAAI"
 
     /** Which kind of app installed Layby, for the statistics: the installer's package name (an app, not a person). */
-    private fun installerKind(c: Context) = Diagnostics.installer(c) ?: "unknown"
+    private fun installerKind(c: Context): String {
+        val p = Diagnostics.installer(c) ?: return "unknown"
+        return when {
+            p == PLAY -> "google_play"
+            p.contains("packageinstaller") -> "phone_installer"
+            else -> "other" // never the package name: a rare installer could point to a person or company
+        }
+    }
+
+    /** A fix attempt this install made, which Layby's reinstall within 30 minutes completed; 0 if none. */
+    private fun completedAttempt(c: Context): Long {
+        val at = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getLong("aa_fix_at", 0L)
+        if (at <= 0L) return 0L
+        val info = try { c.packageManager.getPackageInfo(c.packageName, 0) } catch (e: Exception) { return 0L }
+        val ok = info.firstInstallTime < at && info.lastUpdateTime > at && info.lastUpdateTime - at < 30 * 60_000L
+        return if (ok) at else 0L
+    }
 
     /**
      * Once after a fix: did Android record Layby as installed by Google Play? Anonymous statistics only (shows
@@ -81,24 +105,18 @@ object AaInstall {
      */
     fun reportResult(c: Context) {
         val sp = c.getSharedPreferences("ui", Context.MODE_PRIVATE)
-        val at = sp.getLong("aa_fix_at", 0L)
-        if (at <= 0L || sp.getLong("aa_fix_reported", 0L) == at) return
-        val info = try { c.packageManager.getPackageInfo(c.packageName, 0) } catch (e: Exception) { return }
-        if (info.lastUpdateTime <= at) return // not reinstalled yet (or cancelled): nothing to report
+        val at = completedAttempt(c)
+        if (at == 0L || sp.getLong("aa_fix_reported", 0L) == at) return
         sp.edit().putLong("aa_fix_reported", at).apply()
         Stats.track(c, "aa_fix_result", mapOf("ok" to Diagnostics.installerLooksOk(Diagnostics.installer(c)), "installer" to installerKind(c)))
     }
 
     /** True when the fix ran but Android kept the old installer (some phones ignore the request). */
-    fun triedAndFailed(c: Context): Boolean {
-        // Failed only if the fix was started on THIS installation (not one restored from a backup or an
-        // earlier install) and Layby has been reinstalled since: then Android really kept the old installer.
-        // A fresh install, or a fix the user cancelled, still shows "Fix now" first.
-        val at = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getLong("aa_fix_at", 0L)
-        if (at <= 0L) return false
-        val info = try { c.packageManager.getPackageInfo(c.packageName, 0) } catch (e: Exception) { return false }
-        return info.firstInstallTime < at && info.lastUpdateTime > at
-    }
+    fun triedAndFailed(c: Context): Boolean =
+        // Only a fix started on THIS installation and followed by Layby's reinstall within 30 minutes: not a
+        // backup, a cancelled or failed attempt, or a later ordinary update.
+        completedAttempt(c) != 0L
+
 
     /** Opens Android Auto's own settings (where Version → Developer settings → Unknown sources lives). */
     fun openAndroidAuto(a: Activity) {

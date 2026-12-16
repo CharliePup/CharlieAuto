@@ -96,7 +96,8 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
             update()
             // Every ~1.5 s: when the song changes, Spotify can replace its media session without Android saying so,
             // which left this screen on "Nothing is playing" until you went out and back in. Pick the new one up.
-            if (++watch % 10 == 0) {
+            if (++watch % 10 == 0 && (controller == null || songKey.isEmpty() ||
+                    controller?.playbackState?.state != android.media.session.PlaybackState.STATE_PLAYING)) {
                 val c = NowPlaying.controller(context)
                 if (c != null && c.sessionToken != controller?.sessionToken) attach(c)
                 else if (controller != null && songKey.isEmpty()) songChanged()
@@ -295,9 +296,13 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
     private fun attach(c: MediaController?) {
         if (c?.sessionToken == controller?.sessionToken && c != null) return
         controller?.unregisterCallback(callback)
+        val changed = c?.sessionToken != controller?.sessionToken
         controller = c
         c?.registerCallback(callback, Net.main)
         songKey = ""; actionKey = ""
+        // A different player: drop the old song's lines now, or they'd stay highlighted with the new song's
+        // position until the new title arrives.
+        if (changed) { lyrics = null; lineViews = emptyList(); current = -1; lines.removeAllViews() }
         songChanged()
         updateActions()
     }
