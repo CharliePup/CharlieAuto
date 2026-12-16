@@ -21,8 +21,8 @@ import java.util.Locale
  */
 object Premium {
     const val KOFI = "https://ko-fi.com/macchinina"
-    /** Where Premium is bought (€5). Points to the shop until the product's own link is known. */
-    const val KOFI_SHOP = "https://ko-fi.com/macchinina/shop"
+    /** Where Premium is bought (€5): the Layby Premium product in the Ko-fi shop. */
+    const val KOFI_SHOP = "https://ko-fi.com/s/4e071f731c"
     private const val REDEEM = "https://lbxoiugztewxuozsrwda.supabase.co/rest/v1/rpc/redeem_premium"
     internal const val KEY = "sb_publishable_zKf-Ah1pA7b2AJJQQk-iZw_IglNZfkS" // publishable: can only call the Premium and invite functions
 
