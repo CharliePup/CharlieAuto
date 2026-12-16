@@ -21,7 +21,14 @@ object ConfigReport {
     private val SECRET = Regex("cookie|code|premium|signin|token|key|pass|mail|url|link|playlist|history|watch|search|query|account|name|title|host", RegexOption.IGNORE_CASE)
 
     fun share(a: Activity) {
-        val f = try { build(a) } catch (e: Exception) { null }
+        // The file is written off the main thread (reads settings and reports); sharing happens back on it.
+        Net.io.execute {
+            val f = try { build(a) } catch (e: Exception) { null }
+            a.runOnUiThread { if (!a.isFinishing) send(a, f) }
+        }
+    }
+
+    private fun send(a: Activity, f: File?) {
         if (f == null) { Toast.makeText(a, tr("Couldn't prepare the file. Try again."), Toast.LENGTH_LONG).show(); return }
         val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
         val send = Intent(Intent.ACTION_SEND).setType("text/plain")

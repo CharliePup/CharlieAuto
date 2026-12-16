@@ -63,7 +63,7 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
         // ("Accessed the car host after it became invalidated"); that session is already over, so nothing to do.
         try { carContext.getCarService(AppManager::class.java).setSurfaceCallback(this); CarLog.add(carContext, "car screen opened") } catch (e: Exception) { CarLog.error(carContext, "setSurfaceCallback", e) }
         CarController.leaveApp = { carContext.finishCarApp() }
-        CarController.openKeyboard = { try { screenManager.push(TypeScreen(carContext)) } catch (_: Exception) {} } // screen already gone
+        CarController.openKeyboard = { try { screenManager.push(TypeScreen(carContext)) } catch (e: Exception) { CarLog.error(carContext, "open keyboard", e) } }
         carContext.onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { CarController.back() }
         })
@@ -91,7 +91,7 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
 
     private var tipShown = false
 
-    private fun openMenu() { try { screenManager.push(SimpleHomeScreen(carContext)) } catch (_: Exception) {} }
+    private fun openMenu() { try { screenManager.push(SimpleHomeScreen(carContext)) } catch (e: Exception) { CarLog.error(carContext, "open menu", e) } }
 
     /**
      * Simple controls (knob or touchpad): Layby's normal screen with a highlight. ▲ ▼ ◀ ▶ move it a row or an
@@ -335,7 +335,7 @@ class SimpleVideosScreen(carContext: CarContext) : Screen(carContext) {
         val app = carContext.applicationContext
         Net.io.execute {
             val v = if (VideosView.hasAccess(app)) VideosView.load(app) else emptyList()
-            Net.main.post { videos = v; invalidate() }
+            Net.main.post { if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.CREATED)) { videos = v; invalidate() } }
         }
     }
 

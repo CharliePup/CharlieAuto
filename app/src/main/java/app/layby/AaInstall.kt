@@ -81,22 +81,26 @@ object AaInstall {
     const val AAAI = "https://github.com/pablosguajardo/AAAI"
 
     /** Which kind of app installed Layby, for the statistics: the installer's package name (an app, not a person). */
-    private fun installerKind(c: Context): String {
-        val p = Diagnostics.installer(c) ?: return "unknown"
-        return when {
-            p == PLAY -> "google_play"
-            p.contains("packageinstaller") -> "phone_installer"
-            else -> "other" // never the package name: a rare installer could point to a person or company
-        }
+    private fun installerKind(c: Context) = installerKindOf(Diagnostics.installer(c))
+
+    /** The kind only, never the package name: a rare installer could point to a person or company. */
+    internal fun installerKindOf(p: String?): String = when {
+        p == null -> "unknown"
+        p == PLAY -> "google_play"
+        p.contains("packageinstaller") -> "phone_installer"
+        else -> "other"
     }
+
+    /** Pure rule behind [completedAttempt]: started on this install, and Layby reinstalled within 30 minutes. */
+    internal fun isCompletedAttempt(firstInstall: Long, lastUpdate: Long, at: Long): Boolean =
+        at > 0L && firstInstall < at && lastUpdate > at && lastUpdate - at < 30 * 60_000L
 
     /** A fix attempt this install made, which Layby's reinstall within 30 minutes completed; 0 if none. */
     private fun completedAttempt(c: Context): Long {
         val at = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getLong("aa_fix_at", 0L)
         if (at <= 0L) return 0L
         val info = try { c.packageManager.getPackageInfo(c.packageName, 0) } catch (e: Exception) { return 0L }
-        val ok = info.firstInstallTime < at && info.lastUpdateTime > at && info.lastUpdateTime - at < 30 * 60_000L
-        return if (ok) at else 0L
+        return if (isCompletedAttempt(info.firstInstallTime, info.lastUpdateTime, at)) at else 0L
     }
 
     /**

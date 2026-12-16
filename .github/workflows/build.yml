@@ -60,7 +60,7 @@ jobs:
           LAYBY_KEY_ALIAS: ${{ secrets.LAYBY_KEY_ALIAS }}
           LAYBY_KEY_PASSWORD: ${{ secrets.LAYBY_KEY_PASSWORD }}
         run: |
-          chmod +x gradlew && ./gradlew assembleRelease
+          chmod +x gradlew && ./gradlew testReleaseUnitTest assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "Layby-${GITHUB_REF_NAME//\//-}.apk"
           # Same file under a fixed name, so "releases/latest/download/Layby.apk" always gets the newest version.
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then cp app/build/outputs/apk/release/app-release.apk Layby.apk; fi
