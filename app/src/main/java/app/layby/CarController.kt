@@ -173,7 +173,8 @@ object CarController {
             TeamRadio.newSession()
             Hub.acquire(context, "car")
             startDrivingWatch(context)
-            Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height))
+            Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height,
+                "installed_ok" to Diagnostics.installerLooksOk(Diagnostics.installer(context))))
             // First the usual way; if Android refuses, once more with a context made for the car display
             // (newer Android versions are stricter about which context may show a window on a virtual display).
             var shown: CarPresentation? = null

@@ -29,6 +29,7 @@ object AaInstall {
         }
         Toast.makeText(a, tr("Preparing Layby…"), Toast.LENGTH_SHORT).show()
         a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putLong("aa_fix_at", System.currentTimeMillis()).apply()
+        Stats.track(a, "aa_fix_start", mapOf("installer" to installerKind(a)))
         Net.io.execute {
             val f = try { newest(a) ?: own(a) } catch (e: Exception) { null }
             a.runOnUiThread {
@@ -70,6 +71,23 @@ object AaInstall {
     }
 
     const val AAAI = "https://github.com/pablosguajardo/AAAI"
+
+    /** Which kind of app installed Layby, for the statistics: the installer's package name (an app, not a person). */
+    private fun installerKind(c: Context) = Diagnostics.installer(c) ?: "unknown"
+
+    /**
+     * Once after a fix: did Android record Layby as installed by Google Play? Anonymous statistics only (shows
+     * on which phones the fix works). Called when Layby opens on the phone.
+     */
+    fun reportResult(c: Context) {
+        val sp = c.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        val at = sp.getLong("aa_fix_at", 0L)
+        if (at <= 0L || sp.getLong("aa_fix_reported", 0L) == at) return
+        val info = try { c.packageManager.getPackageInfo(c.packageName, 0) } catch (e: Exception) { return }
+        if (info.lastUpdateTime <= at) return // not reinstalled yet (or cancelled): nothing to report
+        sp.edit().putLong("aa_fix_reported", at).apply()
+        Stats.track(c, "aa_fix_result", mapOf("ok" to Diagnostics.installerLooksOk(Diagnostics.installer(c)), "installer" to installerKind(c)))
+    }
 
     /** True when the fix ran but Android kept the old installer (some phones ignore the request). */
     fun triedAndFailed(c: Context): Boolean {

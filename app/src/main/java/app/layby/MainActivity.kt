@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AaInstall.reportResult(this)
         CrashLog.install(this)
         AdBlock.init(this)
         Vpn.init(this)
