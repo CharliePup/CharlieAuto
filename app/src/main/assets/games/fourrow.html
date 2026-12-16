@@ -1,5 +1,9 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script src="lib.js"></script><script>
 // Four in a row vs the computer. Stick/D-pad left-right to choose a column, A to drop.
+// Easy looks 1 move ahead and sometimes slips; Normal looks 4 ahead; Hard looks 5 ahead and always blocks.
+L.useLevels = true;
+const DEPTH = [1, 4, 5];
+const bounceOut = k => { const n = 7.5625, d = 2.75; if (k < 1 / d) return n * k * k; if (k < 2 / d) return n * (k -= 1.5 / d) * k + 0.75; if (k < 2.5 / d) return n * (k -= 2.25 / d) * k + 0.9375; return n * (k -= 2.625 / d) * k + 0.984375; };
 const COLS = 7, ROWS = 6;
 let board, col = 3, turn, over, msg, cpuAt = 0, drops = [], winCells = [], animT = 0;
 function reset() { board = Array.from({ length: ROWS }, () => Array(COLS).fill(0)); turn = 1; over = false; msg = ''; drops = []; winCells = []; L.clear('fourrow'); }
@@ -33,8 +37,8 @@ function minimax(b, depth, alpha, beta, maxing) {
   if (maxing) { let v = -1e9; for (const c of order) { const r = rowFor(b, c); if (r < 0) continue; b[r][c] = 2; v = Math.max(v, minimax(b, depth - 1, alpha, beta, false)); b[r][c] = 0; alpha = Math.max(alpha, v); if (alpha >= beta) break; } return v; }
   let v = 1e9; for (const c of order) { const r = rowFor(b, c); if (r < 0) continue; b[r][c] = 1; v = Math.min(v, minimax(b, depth - 1, alpha, beta, true)); b[r][c] = 0; beta = Math.min(beta, v); if (alpha >= beta) break; } return v;
 }
-function drop(c, p) { const r = rowFor(board, c); if (r < 0) return false; board[r][c] = p; drops.push({ r, c, t: 0 }); beep(p === 1 ? 520 : 330, 70); L.rumble(30);
-  const w = winner(board); if (w) { over = true; winCells = findWinLine(board); msg = w === 1 ? L.t('win') : w === 2 ? L.t('cpuWins') : L.t('draw'); beep(w === 1 ? 880 : 220, 300, 'triangle'); L.rumble(w === 1 ? 200 : 80); } else turn = 3 - p;
+function drop(c, p) { const r = rowFor(board, c); if (r < 0) return false; board[r][c] = p; drops.push({ r, c, t: 0, p }); L.rumble(30);
+  const w = winner(board); if (w) { over = true; winCells = findWinLine(board); msg = w === 1 ? L.t('win') : w === 2 ? L.t('cpuWins') : L.t('draw'); sfx(w === 1 ? 'win' : w === 2 ? 'lose' : 'tick'); if (w !== 3) J.hit('medium'); L.rumble(w === 1 ? 200 : 80); } else turn = 3 - p;
   if (over) L.clear('fourrow'); else L.save('fourrow', { board, turn, col });
   return true; }
 function drawDisc(cx, cy, rad, p, glowing) {
@@ -54,11 +58,11 @@ function drawDisc(cx, cy, rad, p, glowing) {
 }
 loop(dt => {
   animT += dt;
-  drops.forEach(dr => dr.t = Math.min(1, dr.t + dt * 4.5));
+  drops.forEach(dr => { const was = dr.t; dr.t = Math.min(1, dr.t + dt * 2.6); if (was < 1 && dr.t >= 1) { sfx('thud', 0.6); J.shake(0.12 + dr.r * 0.02); } });
   drops = drops.filter(dr => dr.t < 1);
   const d = L.dir(); if (!over && turn === 1) { if (d === 'l') col = (col + COLS - 1) % COLS; if (d === 'r') col = (col + 1) % COLS; if (d) beep(700, 25); }
   if (L.tapA()) { if (over) reset(); else if (turn === 1) drop(col, 1); }
-  if (!over && turn === 2) { cpuAt += dt; if (cpuAt > 0.5) { cpuAt = 0; let best = -1e9, bc = 3; for (const c of [3,2,4,1,5,0,6]) { const r = rowFor(board, c); if (r < 0) continue; board[r][c] = 2; const v = minimax(board, 4, -1e9, 1e9, false); board[r][c] = 0; if (v > best) { best = v; bc = c; } } drop(bc, 2); } }
+  if (!over && turn === 2) { cpuAt += dt; if (cpuAt > 0.5) { cpuAt = 0; let best = -1e9, bc = 3; for (const c of [3,2,4,1,5,0,6]) { const r = rowFor(board, c); if (r < 0) continue; board[r][c] = 2; const v = minimax(board, DEPTH[L.level], -1e9, 1e9, false) + (L.level === 0 ? (Math.random() - 0.5) * 160 : 0); board[r][c] = 0; if (v > best) { best = v; bc = c; } } drop(bc, 2); } }
 
   // ---- ambient lounge backdrop
   const bgG = ctx.createRadialGradient(W / 2, H * 0.48, H * 0.1, W / 2, H * 0.5, W * 0.72);
@@ -111,7 +115,7 @@ loop(dt => {
     const p = board[r][c];
     if (p) {
       const dr = drops.find(q => q.r === r && q.c === c);
-      const yOff = dr ? (1 - dr.t * dr.t) * (y0 - cell * 0.6 - cy) : 0;
+      const yOff = dr ? (1 - bounceOut(dr.t)) * (y0 - cell * 0.6 - cy) : 0;
       const isWin = winCells.some(([wr, wc]) => wr === r && wc === c);
       drawDisc(cx, cy + yOff, rad * 0.95, p, isWin && Math.sin(animT * 8) > -0.3);
     }

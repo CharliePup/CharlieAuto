@@ -1,42 +1,133 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script src="lib.js"></script><script>
 // Tank duel vs the computer. Stick to drive (the tank faces where it goes), A to fire. First to 5 wins.
+// The computer thinks in states (game-ai skill): hunt you around cover, attack with a led shot, dodge shells, grab crates.
+// Easy, Normal or Hard on the start screen changes how well it aims, how often it fires and how quickly it dodges.
+L.useLevels = true;
 const ARENA = { w: 160, h: 90 };
-let me, cpu, shells, walls, over, msg, flash = 0, fx = [];
-function tank(x, y, a, color) { return { x, y, a, color, hits: 0, cool: 0 }; }
-function boom(x, y, col, n = 14) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 10 + Math.random() * 28; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 0.9 + Math.random() * 1.4, life: 0.35 + Math.random() * 0.25, col }); } }
-function reset(full) { me = tank(20, 45, 0, '#4dd2ff'); cpu = tank(140, 45, Math.PI, '#ff4d6d'); if (full) { me.score = 0; cpu.score = 0; } else { me.score = me.score; } shells = []; over = false; msg = '';
-  walls = [[70, 15, 20, 12], [70, 63, 20, 12], [35, 38, 8, 14], [117, 38, 8, 14]]; }
+const LV = [ // per level: aim error (rad), shot lead (0..1), fire gap (s), dodge reaction (s), speed
+  { err: 0.32, lead: 0.0, gap: 1.5, dodge: 0.55, sp: 0.62 },
+  { err: 0.14, lead: 0.6, gap: 0.95, dodge: 0.3, sp: 0.78 },
+  { err: 0.05, lead: 1.0, gap: 0.7, dodge: 0.14, sp: 0.92 },
+];
+let me, cpu, shells, walls, over, msg, flash = 0, fx = [], tracks = [], crates = [], crateT = 6, banner = 0, round = 1;
+function tank(x, y, a, color) { return { x, y, a, color, cool: 0, shield: 0, triple: 0, fast: 0, kick: 0, safe: 1.2, trackT: 0 }; }
+function boom(x, y, col, n = 14, sp = 28) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 10 + Math.random() * sp; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 0.9 + Math.random() * 1.4, life: 0.35 + Math.random() * 0.25, col }); } }
+function smoke(x, y, n = 8) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 3 + Math.random() * 8; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 2.5, life: 0.8 + Math.random() * 0.5, col: 'rgba(90,96,90,0.55)', grow: 3 }); } }
+const START_WALLS = [[70, 15, 20, 12], [70, 63, 20, 12], [35, 38, 8, 14], [117, 38, 8, 14], [52, 8, 5, 18], [103, 64, 5, 18]];
+function reset(full) {
+  me = tank(18, 45, 0, '#4dd2ff'); cpu = tank(142, 45, Math.PI, '#ff4d6d'); shells = []; crates = []; crateT = 5; over = false; msg = '';
+  walls = START_WALLS.map(w => w.slice()); banner = 1.1; if (full) { score = [0, 0]; round = 1; } AI.state = 'hunt'; AI.fireT = 1;
+}
+const AI = { state: 'hunt', fireT: 1, dodgeT: 0, strafe: 1, strafeT: 0, see: 0 };
 let score = [0, 0];
 reset(true);
-function hitWall(x, y) { if (x < 3 || y < 3 || x > ARENA.w - 3 || y > ARENA.h - 3) return true; return walls.some(([wx, wy, ww, wh]) => x > wx && x < wx + ww && y > wy && y < wy + wh); }
-function moveTank(t, vx, vy, dt) { const sp = 34; const nx = t.x + vx * sp * dt, ny = t.y + vy * sp * dt; if (!hitWall(nx, t.y)) t.x = nx; if (!hitWall(t.x, ny)) t.y = ny; if (Math.hypot(vx, vy) > 0.2) t.a = Math.atan2(vy, vx); }
-function fire(t) { if (t.cool > 0) return; t.cool = 0.6; const sx = t.x + Math.cos(t.a) * 6, sy = t.y + Math.sin(t.a) * 6; shells.push({ x: sx, y: sy, vx: Math.cos(t.a) * 80, vy: Math.sin(t.a) * 80, from: t, life: 2.2, bounces: 1 }); boom(sx, sy, '#ffe14a', 5); beep(t === me ? 300 : 200, 60, 'sawtooth'); if (t === me) L.rumble(40); }
+function inWall(x, y, pad = 0) { if (x < 3 + pad || y < 3 + pad || x > ARENA.w - 3 - pad || y > ARENA.h - 3 - pad) return true; return walls.some(([wx, wy, ww, wh]) => x > wx - pad && x < wx + ww + pad && y > wy - pad && y < wy + wh + pad); }
+function hitWall(x, y) { return inWall(x, y, 0); }
+// Can a shell fly straight from a to b? (line of sight, sampled every 2 units)
+function sight(ax, ay, bx, by) { const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / 2); for (let i = 1; i < n; i++) { const k = i / n; if (hitWall(ax + (bx - ax) * k, ay + (by - ay) * k)) return false; } return true; }
+function moveTank(t, vx, vy, dt, sp = 34) {
+  sp *= t.fast > 0 ? 1.45 : 1;
+  const nx = t.x + vx * sp * dt, ny = t.y + vy * sp * dt;
+  if (!inWall(nx, t.y, 3.2)) t.x = nx; if (!inWall(t.x, ny, 3.2)) t.y = ny;
+  const m = Math.hypot(vx, vy);
+  if (m > 0.2) { const want = Math.atan2(vy, vx); let d = want - t.a; d = Math.atan2(Math.sin(d), Math.cos(d)); t.a += d * Math.min(1, dt * 14);
+    t.trackT -= dt * m; if (t.trackT <= 0) { t.trackT = 0.06; tracks.push({ x: t.x, y: t.y, a: t.a, life: 4 }); if (tracks.length > 260) tracks.shift(); } }
+}
+function fire(t) {
+  if (t.cool > 0) return; t.cool = t.triple > 0 ? 0.5 : 0.6; t.kick = 1;
+  const spread = t.triple > 0 ? [-0.22, 0, 0.22] : [0];
+  for (const o of spread) { const a = t.a + o, sx = t.x + Math.cos(a) * 7, sy = t.y + Math.sin(a) * 7;
+    if (hitWall(sx, sy)) continue; shells.push({ x: sx, y: sy, vx: Math.cos(a) * 82, vy: Math.sin(a) * 82, from: t, life: 2.2, bounces: 1 }); }
+  t.x -= Math.cos(t.a) * 1.2; t.y -= Math.sin(t.a) * 1.2; if (inWall(t.x, t.y, 3.2)) { t.x += Math.cos(t.a) * 1.2; t.y += Math.sin(t.a) * 1.2; } // recoil
+  boom(t.x + Math.cos(t.a) * 8, t.y + Math.sin(t.a) * 8, '#ffe14a', 6, 18); sfx('shot', t === me ? 1 : 0.6);
+  if (t === me) { L.rumble(35); J.shake(0.12); }
+}
+// ---- the computer ----------------------------------------------------------------------------------------------
+function threat(t) { // a shell that will pass close to t within the next half second
+  for (const s of shells) { if (s.from === t) continue; const rx = t.x - s.x, ry = t.y - s.y, v2 = s.vx * s.vx + s.vy * s.vy, k = (rx * s.vx + ry * s.vy) / v2;
+    if (k > 0 && k < 0.55) { const cx = s.x + s.vx * k - t.x, cy = s.y + s.vy * k - t.y; if (Math.hypot(cx, cy) < 6) return s; } }
+  return null;
+}
+function steer(t, gx, gy) { // head for a point, sliding round cover: try the straight line, then angles either side
+  const base = Math.atan2(gy - t.y, gx - t.x);
+  for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4]) { const a = base + off; if (!inWall(t.x + Math.cos(a) * 8, t.y + Math.sin(a) * 8, 3.2)) return [Math.cos(a), Math.sin(a)]; }
+  return [0, 0];
+}
+function cpuThink(dt) {
+  const P = LV[L.level], t = cpu, dx = me.x - t.x, dy = me.y - t.y, d = Math.hypot(dx, dy);
+  const los = sight(t.x, t.y, me.x, me.y);
+  AI.see = los ? AI.see + dt : 0; AI.fireT -= dt; AI.strafeT -= dt; AI.dodgeT -= dt;
+  const s = threat(t);
+  if (s && AI.state !== 'dodge' && AI.dodgeT <= -P.dodge) { AI.state = 'dodge'; AI.dodgeT = 0.35; const px = -s.vy, py = s.vx, side = (t.x - s.x) * px + (t.y - s.y) * py > 0 ? 1 : -1; AI.dx = px / 82 * side; AI.dy = py / 82 * side; }
+  if (AI.state === 'dodge' && AI.dodgeT <= 0) AI.state = 'hunt';
+  const crate = crates.find(c => Math.hypot(c.x - t.x, c.y - t.y) < 45 && Math.hypot(c.x - t.x, c.y - t.y) < Math.hypot(c.x - me.x, c.y - me.y));
+  if (AI.state !== 'dodge') AI.state = crate ? 'crate' : los && d < 95 ? 'attack' : 'hunt';
+  let v = [0, 0];
+  if (AI.state === 'dodge') v = [AI.dx, AI.dy];
+  else if (AI.state === 'crate') v = steer(t, crate.x, crate.y);
+  else if (AI.state === 'hunt') v = steer(t, me.x, me.y);
+  else { // attack: keep a fighting distance and circle-strafe so it isn't a sitting duck
+    if (AI.strafeT <= 0) { AI.strafe = Math.random() < 0.5 ? -1 : 1; AI.strafeT = 1 + Math.random() * 1.5; }
+    const ux = dx / d, uy = dy / d, close = d < 38 ? -0.8 : d > 70 ? 0.7 : 0;
+    v = [ux * close - uy * AI.strafe * 0.8, uy * close + ux * AI.strafe * 0.8];
+    if (inWall(t.x + v[0] * 8, t.y + v[1] * 8, 3.2)) { AI.strafe *= -1; v = [ux * close - uy * AI.strafe * 0.8, uy * close + ux * AI.strafe * 0.8]; }
+  }
+  const save = t.a; moveTank(t, v[0] * P.sp, v[1] * P.sp, dt);
+  if (AI.state === 'attack' || (los && AI.see > 0.25)) {
+    // aim: where you'll be when the shell arrives (lead), plus a little human error
+    const tt = d / 82, ax = me.x + (me.vx || 0) * tt * P.lead, ay = me.y + (me.vy || 0) * tt * P.lead;
+    const want = Math.atan2(ay - t.y, ax - t.x) + (Math.random() - 0.5) * P.err;
+    let dd = want - t.a; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); t.a = save + Math.atan2(Math.sin(want - save), Math.cos(want - save)) * Math.min(1, dt * 9);
+    if (Math.abs(dd) < 0.2 + P.err && AI.fireT <= 0 && AI.see > 0.25) { fire(t); AI.fireT = P.gap * (0.7 + Math.random() * 0.6); }
+  }
+}
+// ---- crates: shield (blocks one hit), triple shot, turbo ------------------------------------------------------
+const CRATE = { shield: ['#7ee0ff', '🛡'], triple: ['#ffb02e', '✦'], fast: ['#9dff6a', '»'] };
+function spawnCrate() { for (let i = 0; i < 30; i++) { const x = 15 + Math.random() * 130, y = 10 + Math.random() * 70;
+  if (!inWall(x, y, 5) && Math.hypot(x - me.x, y - me.y) > 25 && Math.hypot(x - cpu.x, y - cpu.y) > 25) { crates.push({ x, y, k: ['shield', 'triple', 'fast'][Math.random() * 3 | 0], t: 0 }); return; } } }
+function score1(winner) {
+  const loser = winner === me ? cpu : me;
+  if (loser.shield > 0) { loser.shield = 0; sfx('tick'); boom(loser.x, loser.y, '#7ee0ff', 16); J.hit('small'); return; }
+  score[winner === me ? 0 : 1]++; loser.dead = 1; flash = 0.18;
+  boom(loser.x, loser.y, loser.color, 26, 36); boom(loser.x, loser.y, '#ffd23f', 16); smoke(loser.x, loser.y, 12); sfx('boom'); J.hit('large');
+  if (loser === me) L.rumble(260); else { L.rumble(90); }
+  const k = view(); J.pop(winner === me ? '+1' : '−1', k.ox + loser.x * k.k, k.oy + loser.y * k.k, winner === me ? '#4dd2ff' : '#ff4d6d');
+  if (score[0] >= 5 || score[1] >= 5) { over = true; msg = score[0] >= 5 ? L.t('duelWin') : L.t('duelLose'); sfx(score[0] >= 5 ? 'win' : 'lose'); }
+  else { round++; setTimeout(() => { if (!over) { const s = score.slice(), r = round; reset(false); score = s; round = r; } }, 900); }
+}
+let _view = { ox: 0, oy: 0, k: 1 };
+function view() { return _view; }
 loop(dt => {
-  if (over) { if (L.tapA()) { score = [0, 0]; fx = []; reset(true); } }
-  else {
-    moveTank(me, L.x, L.y, dt); if (L.a) fire(me);
-    const dx = me.x - cpu.x, dy = me.y - cpu.y, d = Math.hypot(dx, dy), want = Math.atan2(dy, dx);
-    const away = d < 40 ? -1 : 1, wob = Math.sin(performance.now() / 700) * 0.6;
-    moveTank(cpu, Math.cos(want + wob) * away * 0.7, Math.sin(want + wob) * away * 0.7, dt);
-    cpu.a = want + (Math.random() - .5) * 0.25; if (Math.random() < dt * 1.6) fire(cpu);
-    for (const t of [me, cpu]) t.cool -= dt;
+  if (over) { if (L.tapA()) { fx = []; tracks = []; reset(true); } }
+  else if (banner > 0) { banner -= dt; L.tapA(); }
+  else if (!me.dead && !cpu.dead) {
+    const st = L.stick(), ox = me.x, oy = me.y;
+    moveTank(me, st.x, st.y, dt); me.vx = (me.x - ox) / Math.max(dt, 1e-3); me.vy = (me.y - oy) / Math.max(dt, 1e-3);
+    if (L.level === 0 && L.a) { // easy: a little aim help towards the computer when roughly facing it
+      const want = Math.atan2(cpu.y - me.y, cpu.x - me.x); let dd = want - me.a; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); if (Math.abs(dd) < 0.3 && sight(me.x, me.y, cpu.x, cpu.y)) me.a += dd * 0.6; }
+    if (L.a) fire(me);
+    cpuThink(dt);
+    for (const t of [me, cpu]) { t.cool -= dt; t.kick = Math.max(0, t.kick - dt * 6); t.safe -= dt; t.triple -= dt; t.fast -= dt; }
+    crateT -= dt; if (crateT <= 0 && crates.length < 2) { spawnCrate(); crateT = 7 + Math.random() * 4; }
+    for (const c of crates) { c.t += dt; for (const t of [me, cpu]) if (!c.taken && Math.hypot(c.x - t.x, c.y - t.y) < 6) {
+      c.taken = true; if (c.k === 'shield') t.shield = 1; else if (c.k === 'triple') t.triple = 7; else t.fast = 6;
+      sfx('power', t === me ? 1 : 0.5); boom(c.x, c.y, CRATE[c.k][0], 14); if (t === me) { L.rumble(40); const k = view(); J.pop(CRATE[c.k][1], k.ox + c.x * k.k, k.oy + c.y * k.k, CRATE[c.k][0]); } } }
+    crates = crates.filter(c => !c.taken && c.t < 14);
     for (const s of shells) { s.life -= dt; let nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
-      if (hitWall(nx, s.y)) { s.vx *= -1; s.bounces--; boom(s.x, s.y, '#ffd23f', 6); nx = s.x; } if (hitWall(s.x, ny)) { s.vy *= -1; s.bounces--; boom(s.x, s.y, '#ffd23f', 6); ny = s.y; } s.x = nx; s.y = ny;
-      for (const t of [me, cpu]) if (t !== s.from && Math.hypot(t.x - s.x, t.y - s.y) < 5) { s.life = 0; flash = 0.25; boom(t.x, t.y, t.color, 22); boom(t.x, t.y, '#ffd23f', 12); beep(90, 250, 'sawtooth', 0.1);
-        if (t === me) { score[1]++; L.rumble(250); } else { score[0]++; L.rumble(80); }
-        if (score[0] >= 5 || score[1] >= 5) { over = true; msg = score[0] >= 5 ? L.t('duelWin') : L.t('duelLose'); } else reset(false); } }
+      if (hitWall(nx, s.y)) { s.vx *= -1; s.bounces--; boom(s.x, s.y, '#ffd23f', 6); sfx('tick', 0.6); nx = s.x; } if (hitWall(s.x, ny)) { s.vy *= -1; s.bounces--; boom(s.x, s.y, '#ffd23f', 6); sfx('tick', 0.6); ny = s.y; } s.x = nx; s.y = ny;
+      for (const t of [me, cpu]) if ((t !== s.from || s.bounces < 1) && t.safe <= 0 && Math.hypot(t.x - s.x, t.y - s.y) < 5) { s.life = 0; score1(t === me ? cpu : me); break; } }
     shells = shells.filter(s => s.life > 0 && s.bounces >= 0);
   }
-  for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt; }
+  for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt; if (p.grow) p.r += p.grow * dt; }
   fx = fx.filter(p => p.life > 0);
-
+  for (const tr of tracks) tr.life -= dt; tracks = tracks.filter(tr => tr.life > 0);
   // ---- background & arena metrics
   const bgG = ctx.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, W * 0.7);
   bgG.addColorStop(0, '#141d16'); bgG.addColorStop(1, '#080c0a');
   ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
   const u = U(), topH = Math.max(u * 10.5, H * 0.11);
   const k = Math.min((W - u * 4) / ARENA.w, (H - topH - u * 3) / ARENA.h);
-  const ox = (W - ARENA.w * k) / 2, oy = topH + (H - topH - u * 3 - ARENA.h * k) / 2;
+  const ox = (W - ARENA.w * k) / 2, oy = topH + (H - topH - u * 3 - ARENA.h * k) / 2; _view = { ox, oy, k };
 
   // ---- top tactical scoreboard
   const sbW = Math.min(W * 0.86, ARENA.w * k), sbX = (W - sbW) / 2, sbY = u * 1.8, sbH = topH - u * 3.2;
@@ -68,6 +159,19 @@ loop(dt => {
   ctx.strokeStyle = '#476140'; ctx.lineWidth = 2.6; ctx.strokeRect(1.3, 1.3, ARENA.w - 2.6, ARENA.h - 2.6);
   ctx.strokeStyle = '#75996a'; ctx.lineWidth = 0.5; ctx.strokeRect(2.6, 2.6, ARENA.w - 5.2, ARENA.h - 5.2);
 
+
+  // ---- tread marks, fading
+  ctx.fillStyle = '#0d130e';
+  for (const tr of tracks) { ctx.globalAlpha = Math.min(0.35, tr.life * 0.1); ctx.save(); ctx.translate(tr.x, tr.y); ctx.rotate(tr.a); ctx.fillRect(-0.8, -4.6, 1.6, 1.6); ctx.fillRect(-0.8, 3.0, 1.6, 1.6); ctx.restore(); }
+  ctx.globalAlpha = 1;
+  // ---- crates, bobbing
+  for (const c of crates) { const b = Math.sin(c.t * 4) * 0.6, s = 3.4 * Ease.outBack(Math.min(1, c.t * 3)), col = CRATE[c.k][0];
+    if (c.t > 11 && Math.sin(c.t * 20) > 0) continue; // blinks before it goes
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(c.x + 0.8, c.y + 2.6, s, s * 0.5, 0, 0, 6.283); ctx.fill();
+    ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.fillStyle = '#2a2a1e'; ctx.beginPath(); ctx.roundRect(c.x - s, c.y - s + b, s * 2, s * 2, 0.8); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = col; ctx.lineWidth = 0.6; ctx.stroke();
+    ctx.font = `bold ${s * 1.3}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(CRATE[c.k][1], c.x, c.y + b + 0.2); }
+
   // ---- 3D beveled concrete/steel bunkers with shadows
   walls.forEach(([x, y, w, h]) => {
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.roundRect(x + 1.4, y + 1.6, w, h, 1.2); ctx.fill();
@@ -83,6 +187,9 @@ loop(dt => {
   // ---- detailed armored tanks
   for (const t of [me, cpu]) {
     const isMe = t === me;
+    if (t.dead || (t.safe > 0 && Math.sin(t.safe * 30) > 0.3)) continue; // blink while safe after a round starts
+    if (t.shield > 0) { ctx.strokeStyle = 'rgba(126,224,255,' + (0.5 + Math.sin(performance.now() / 120) * 0.25) + ')'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(t.x, t.y, 8, 0, 6.283); ctx.stroke(); }
+    if (t.fast > 0) { ctx.fillStyle = 'rgba(157,255,106,0.25)'; ctx.beginPath(); ctx.arc(t.x - Math.cos(t.a) * 7, t.y - Math.sin(t.a) * 7, 2 + Math.random() * 1.5, 0, 6.283); ctx.fill(); }
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a);
     // drop shadow
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.roundRect(-5.6, -4.6, 11.8, 10.2, 1.6); ctx.fill();
@@ -98,13 +205,14 @@ loop(dt => {
     ctx.fillStyle = hg; ctx.beginPath(); ctx.roundRect(-4.8, -3.5, 9.6, 7.0, 1.4); ctx.fill();
     ctx.strokeStyle = '#10161c'; ctx.lineWidth = 0.55; ctx.stroke();
     // cannon barrel + muzzle brake
-    ctx.fillStyle = '#252c36'; ctx.fillRect(1, -1.05, 7.2, 2.1);
-    ctx.fillStyle = isMe ? '#a6f0ff' : '#ffa6b6'; ctx.fillRect(1, -0.75, 6.4, 0.7);
-    ctx.fillStyle = '#141920'; ctx.beginPath(); ctx.roundRect(7.4, -1.35, 1.4, 2.7, 0.4); ctx.fill();
+    const kb = -t.kick * 1.4; ctx.fillStyle = '#252c36'; ctx.fillRect(1 + kb, -1.05, 7.2, 2.1);
+    ctx.fillStyle = isMe ? '#a6f0ff' : '#ffa6b6'; ctx.fillRect(1 + kb, -0.75, 6.4, 0.7);
+    ctx.fillStyle = '#141920'; ctx.beginPath(); ctx.roundRect(7.4 + kb, -1.35, 1.4, 2.7, 0.4); ctx.fill();
     // circular turret & hatch
     ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(-0.3, 0, 2.8, 0, 6.283); ctx.fill();
     ctx.strokeStyle = '#10161c'; ctx.lineWidth = 0.5; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.arc(-1.0, -0.7, 1.1, 0, 6.283); ctx.fill();
+    if (t.triple > 0) { ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.arc(-0.3, 0, 1, 0, 6.283); ctx.fill(); }
     ctx.restore();
   }
 
@@ -121,13 +229,18 @@ loop(dt => {
   // ---- explosions & bounce sparks
   for (const p of fx) {
     ctx.globalAlpha = Math.max(0, p.life * 2);
-    ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
   }
   ctx.globalAlpha = 1;
   ctx.restore();
 
   if (flash > 0) { flash -= dt; ctx.fillStyle = 'rgba(255,240,210,' + (flash * 0.7) + ')'; ctx.fillRect(0, 0, W, H); }
 
+
+  // ---- round banner
+  if (banner > 0 && !over) { const k = 1 - banner / 1.1, a = Math.min(1, banner * 4, (1.1 - banner) * 6), z = Ease.outBack(Math.min(1, k * 2.5));
+    ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, H * 0.4, W, H * 0.2);
+    txt(({ it: 'ROUND ', es: 'RONDA ', de: 'RUNDE ', pl: 'RUNDA ', fr: 'MANCHE ', tr: 'TUR ', zh: '回合 ', ar: 'جولة ' }[L.lang] || 'ROUND ') + round, W / 2, H / 2, U() * 9 * z, '#ffd23f'); ctx.globalAlpha = 1; }
   // ---- match over card
   if (over) {
     ctx.fillStyle = 'rgba(4, 10, 6, 0.72)'; ctx.fillRect(0, 0, W, H);
