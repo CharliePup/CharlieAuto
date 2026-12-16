@@ -34,7 +34,10 @@ object AaInstall {
         Net.io.execute {
             val f = try { newest(a) ?: own(a) } catch (e: Exception) { null }
             a.runOnUiThread {
-                if (f == null) { Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show(); return@runOnUiThread }
+                if (f == null) {
+                    if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "prepare"))
+                    Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show(); return@runOnUiThread
+                }
                 install(a, f, isFix)
             }
         }
@@ -83,17 +86,74 @@ object AaInstall {
             .putExtra(Intent.EXTRA_RETURN_RESULT, true)
         // A fix attempt is recorded only now, right before Android's installer opens (not when preparing failed).
         val sp = a.getSharedPreferences("ui", Context.MODE_PRIVATE)
-        if (isFix) {
-            sp.edit().putLong("aa_fix_at", System.currentTimeMillis()).apply()
-            Stats.track(a, "aa_fix_start", mapOf("installer" to installerKind(a)))
-        }
-        try { a.startActivityForResult(i, 4711) } catch (e: Exception) {
-            if (isFix) sp.edit().remove("aa_fix_at").apply()
+        // An ordinary update clears any fix attempt still pending, so it can't be counted as one.
+        val now = System.currentTimeMillis()
+        sp.edit().putLong("aa_fix_at", nextAttempt(sp.getLong("aa_fix_at", 0L), if (isFix) Step.FIX_OPENED else Step.UPDATE_OPENED, now))
+            .putBoolean("aa_fix_cancelled", false).apply()
+        if (isFix) Stats.track(a, "aa_fix_start", mapOf("installer" to installerKind(a)))
+        try { a.startActivityForResult(i, REQ_INSTALL) } catch (e: Exception) {
+            sp.edit().putLong("aa_fix_at", nextAttempt(sp.getLong("aa_fix_at", 0L), Step.OPEN_FAILED, now)).apply()
+            if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "launch"))
             Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show()
         }
     }
 
     const val AAAI = "https://github.com/pablosguajardo/AAAI"
+    const val REQ_INSTALL = 4711
+
+    /** What can happen to a pending fix attempt. */
+    internal enum class Step { FIX_OPENED, UPDATE_OPENED, OPEN_FAILED, CANCELLED, INSTALL_FAILED }
+
+    /**
+     * The pending fix attempt (its start time, 0 for none) after [step]. Only opening the installer for a fix starts
+     * one; an ordinary update, a cancel or a failure ends it, so nothing later can be counted as that fix.
+     */
+    internal fun nextAttempt(at: Long, step: Step, now: Long): Long = when (step) {
+        Step.FIX_OPENED -> now
+        Step.UPDATE_OPENED, Step.OPEN_FAILED, Step.CANCELLED, Step.INSTALL_FAILED -> 0L
+    }
+
+    /**
+     * Android's installer answered. When the reinstall succeeds Layby is replaced and this process ends, so an
+     * answer here means it didn't happen: cancelled, or failed.
+     */
+    fun onInstallerResult(a: Activity, resultCode: Int) {
+        val sp = a.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        val at = sp.getLong("aa_fix_at", 0L)
+        if (resultCode == Activity.RESULT_OK) return
+        val step = if (resultCode == Activity.RESULT_CANCELED) Step.CANCELLED else Step.INSTALL_FAILED
+        sp.edit().putLong("aa_fix_at", nextAttempt(at, step, System.currentTimeMillis()))
+            .putBoolean("aa_fix_cancelled", at > 0L && step == Step.CANCELLED).apply()
+        if (at > 0L) {
+            if (step == Step.CANCELLED) Stats.track(a, "aa_fix_cancelled", emptyMap())
+            else Stats.track(a, "aa_fix_error", mapOf("stage" to "install"))
+        }
+        if (step == Step.INSTALL_FAILED) Toast.makeText(a, tr("Android couldn't install Layby. Try again, or use one of the other methods."), Toast.LENGTH_LONG).show()
+    }
+
+    /** The last fix was cancelled (shown on the card until the next attempt). */
+    fun fixCancelled(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_fix_cancelled", false)
+
+    /** Pure rule: confirm a fix when the car screen showed, Android Auto's rule is met, and not confirmed before. */
+    internal fun shouldConfirm(done: Long, confirmed: Long, installerOk: Boolean, shown: Boolean): Boolean =
+        shown && installerOk && done > 0L && confirmed != done
+
+    /**
+     * The car screen has just shown. If that follows a fix whose reinstall completed, this is the real proof that
+     * Layby works in Android Auto: send aa_fix_confirmed once for that attempt. Only stored values are used, so it
+     * survives the process ending in between; car sessions before the fix never count (no completed fix then).
+     */
+    fun confirmIfFixed(c: Context) {
+        val sp = c.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        val done = sp.getLong("aa_fix_done", 0L)
+        val ok = Diagnostics.installerLooksOk(Diagnostics.installer(c))
+        if (!shouldConfirm(done, sp.getLong("aa_fix_confirmed", 0L), ok, shown = true)) return
+        sp.edit().putLong("aa_fix_confirmed", done).putBoolean("aa_next_step", false).putBoolean("aa_confirmed_card", true).apply()
+        Stats.track(c, "aa_fix_confirmed", mapOf("installer" to installerKind(c),
+            "hours_after_fix" to ((System.currentTimeMillis() - done) / 3_600_000L).coerceIn(0L, 720L)))
+    }
+    fun confirmedCardPending(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_confirmed_card", false)
+    fun confirmedCardDone(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("aa_confirmed_card", false).apply()
 
     /** Which kind of app installed Layby, for the statistics: the installer's package name (an app, not a person). */
     private fun installerKind(c: Context) = installerKindOf(Diagnostics.installer(c))
@@ -126,7 +186,7 @@ object AaInstall {
         val sp = c.getSharedPreferences("ui", Context.MODE_PRIVATE)
         val at = completedAttempt(c)
         if (at == 0L || sp.getLong("aa_fix_reported", 0L) == at) return
-        sp.edit().putLong("aa_fix_reported", at).apply()
+        sp.edit().putLong("aa_fix_reported", at).putLong("aa_fix_done", at).apply() // the reinstall completed: kept for aa_fix_confirmed
         if (Diagnostics.installerLooksOk(Diagnostics.installer(c))) sp.edit().putBoolean("aa_next_step", true).apply()
         Stats.track(c, "aa_fix_result", mapOf("ok" to Diagnostics.installerLooksOk(Diagnostics.installer(c)), "installer" to installerKind(c)))
     }
@@ -138,7 +198,7 @@ object AaInstall {
         completedAttempt(c) != 0L
 
 
-    /** Opens Android Auto's own settings (where Version → Developer settings → Unknown sources lives). */
+    /** Opens Android Auto's own settings (where Customize launcher is). */
     /** Brands where Android's own installer is known (2 = confirmed by users) or suspected (1) to ignore "Fix now". */
     fun brandRisk(): Int {
         val b = setOf(Build.MANUFACTURER.lowercase(), Build.BRAND.lowercase())

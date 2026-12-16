@@ -101,6 +101,9 @@ object Stats {
 
     private fun queue(c: Context) = try { JSONArray(prefs(c).getString("queue", "[]")) } catch (e: Exception) { JSONArray() }
 
+    /** A batch that couldn't be sent goes back in the queue, unless statistics were turned off meanwhile. */
+    internal fun shouldRequeue(sendOk: Boolean, active: Boolean) = !sendOk && active
+
     /** Sends what's queued, in the background. */
     fun flush(c: Context) {
         val app = c.applicationContext
@@ -120,7 +123,7 @@ object Stats {
                 con.outputStream.use { it.write(JSONObject().put("api_key", KEY).put("batch", batch).toString().toByteArray()) }
                 val code = con.responseCode; con.disconnect(); code in 200..299
             } catch (e: Exception) { false }
-            if (!ok) synchronized(this) {
+            if (shouldRequeue(ok, active(app))) synchronized(this) { // not if statistics were turned off meanwhile
                 // No signal (common in a car park): put them back for next time.
                 val q = queue(app)
                 for (i in 0 until batch.length()) q.put(batch.get(i))

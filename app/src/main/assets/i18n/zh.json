@@ -1110,5 +1110,14 @@
  "Method 3: KingInstaller": "方法 3：KingInstaller",
  "1. Install with the right app": "1. 用正确的应用安装",
  "2. Turn on unknown sources": "2. 开启未知来源",
- "3. Still not on the car?": "3. 车上还是没有？"
+ "3. Still not on the car?": "3. 车上还是没有？",
+ "Android couldn't install Layby. Try again, or use one of the other methods.": "Android 无法安装 Layby。请重试，或使用其他方法之一。",
+ "Layby opened in Android Auto": "Layby 已在 Android Auto 中打开",
+ "The fix worked: Layby is on the car screen.": "修复成功：Layby 已显示在汽车屏幕上。",
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car and open Layby there: this card confirms it once it has opened.": "打开 Android Auto › 自定义启动器，确认已勾选 Layby。然后连接汽车并在车上打开 Layby：打开后这张卡片会确认。",
+ "Installation cancelled: nothing changed. Tap Fix now to try again.": "安装已取消：没有任何更改。点按“立即修复”重试。",
+ "Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller.": "Android Auto 可能隐藏了 Layby：只有当 Android 表示像 Layby 这样的应用来自 Google Play 时，它才会显示。请在 Layby 主页使用“立即修复”，或用 AAAI、UnknownAuto 或 KingInstaller 重新安装 Layby。",
+ "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.": "在 Layby 主页点按“立即修复”，或用 AAAI、UnknownAuto 或 KingInstaller 安装 Layby APK。仅点按文件安装是不够的：Android Auto 会隐藏它。",
+ "2. Is \"Unknown sources\" needed?": "2. 需要“未知来源”吗？",
+ "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "Layby 不需要：根据 Google 的说明，Android Auto 的“未知来源”选项不适用于像 Layby 这样（用 Car App Library 构建）的应用。它只对导航旁的测试媒体卡片有影响。"
 }

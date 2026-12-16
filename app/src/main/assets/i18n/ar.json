@@ -1110,5 +1110,14 @@
  "Method 3: KingInstaller": "الطريقة 3: KingInstaller",
  "1. Install with the right app": "1. ثبّت بالتطبيق الصحيح",
  "2. Turn on unknown sources": "2. فعّل المصادر غير المعروفة",
- "3. Still not on the car?": "3. ما زال غير ظاهر على السيارة؟"
+ "3. Still not on the car?": "3. ما زال غير ظاهر على السيارة؟",
+ "Android couldn't install Layby. Try again, or use one of the other methods.": "تعذّر على Android تثبيت Layby. حاول مجددًا، أو استخدم إحدى الطرق الأخرى.",
+ "Layby opened in Android Auto": "فُتح Layby في Android Auto",
+ "The fix worked: Layby is on the car screen.": "نجح الإصلاح: Layby على شاشة السيارة.",
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car and open Layby there: this card confirms it once it has opened.": "افتح Android Auto › تخصيص المشغّل وتأكد من تحديد Layby. ثم وصّل السيارة وافتح Layby هناك: ستؤكد هذه البطاقة ذلك بمجرد فتحه.",
+ "Installation cancelled: nothing changed. Tap Fix now to try again.": "أُلغي التثبيت: لم يتغير شيء. اضغط إصلاح الآن للمحاولة مجددًا.",
+ "Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller.": "على الأرجح يُخفي Android Auto تطبيق Layby: فهو يعرض تطبيقات مثل Layby فقط عندما يقول Android إنها من Google Play. استخدم إصلاح الآن في الصفحة الرئيسية لـ Layby، أو أعد تثبيت Layby باستخدام AAAI أو UnknownAuto أو KingInstaller.",
+ "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.": "اضغط إصلاح الآن في الصفحة الرئيسية لـ Layby، أو ثبّت ملف APK الخاص بـ Layby باستخدام AAAI أو UnknownAuto أو KingInstaller. لا يكفي التثبيت بالضغط على الملف: يُخفيه Android Auto.",
+ "2. Is \"Unknown sources\" needed?": "2. هل يلزم خيار \"مصادر غير معروفة\"؟",
+ "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "ليس لـ Layby: وفق Google لا ينطبق خيار المصادر غير المعروفة في Android Auto على التطبيقات المبنية مثل Layby (باستخدام Car App Library). يهمّ فقط لبطاقة الوسائط التجريبية بجانب الملاحة."
 }

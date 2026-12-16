@@ -169,13 +169,10 @@ object CarController {
             )
             display = created
             sessionStart = System.currentTimeMillis()
-            SetupCheck.carSessionStarted(context)
             TeamRadio.newSession()
             Hub.acquire(context, "car")
             startDrivingWatch(context)
             AaInstall.reportResult(context) // also when Layby is first opened in the car, not on the phone
-            Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height,
-                "installed_ok" to Diagnostics.installerLooksOk(Diagnostics.installer(context))))
             // First the usual way; if Android refuses, once more with a context made for the car display
             // (newer Android versions are stricter about which context may show a window on a virtual display).
             var shown: CarPresentation? = null
@@ -197,6 +194,11 @@ object CarController {
                 val p = shown ?: throw (err ?: IllegalStateException("not shown"))
                 presentation = p
                 Perf.sessionStarted(); Perf.watch(p.window)
+                // Counted only now that the picture is really on the car screen (a black screen must not count).
+                SetupCheck.carSessionStarted(context)
+                Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height,
+                    "installed_ok" to Diagnostics.installerLooksOk(Diagnostics.installer(context))))
+                AaInstall.confirmIfFixed(context)
             } catch (e: Throwable) {
                 Log.e(TAG, "Could not show on car screen", e)
                 (owner as? androidx.car.app.Screen)?.carContext?.let { cc ->

@@ -168,6 +168,12 @@ class MainActivity : AppCompatActivity() {
         startActivity(Intent(this, CockpitPickerActivity::class.java))
     }
 
+    @Deprecated("Android's installer answers here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == AaInstall.REQ_INSTALL) { AaInstall.onInstallerResult(this, resultCode); render() }
+    }
+
     override fun onResume() {
         super.onResume()
         if (carUi == null && Sites.isFirstRun(this)) { startActivity(Intent(this, ServicesActivity::class.java)); Sites.save(this, Sites.load(this)) }
@@ -223,10 +229,20 @@ class MainActivity : AppCompatActivity() {
         val inst = Diagnostics.installer(this)
         val hideKey = installerHideKey()
         refreshInstallerBanner()
+        if (AaInstall.confirmedCardPending(this)) {
+            val card = u.card()
+            u.addRow(card, u.row(u.icon(emoji = "🚗"), tr("Layby opened in Android Auto"), tr("The fix worked: Layby is on the car screen."), null))
+            u.addRow(card, LinearLayout(this).apply {
+                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
+                addView(u.pill(tr("Done"), PhoneUi.MUTED) { AaInstall.confirmedCardDone(this@MainActivity); render() },
+                    LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+            })
+            list.addView(card, u.lp(4))
+        }
         if (!installerWarning() && AaInstall.nextStepPending(this)) {
             val card = u.card()
             u.addRow(card, u.row(u.icon(emoji = "✅"), tr("Fixed: one last step in Android Auto"),
-                tr("Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list."), null))
+                tr("Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car and open Layby there: this card confirms it once it has opened."), null))
             u.addRow(card, LinearLayout(this).apply {
                 setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
                 addView(u.pill(tr("Open Android Auto"), PhoneUi.GREEN, filled = true) { AaInstall.openAndroidAuto(this@MainActivity) },
@@ -242,7 +258,8 @@ class MainActivity : AppCompatActivity() {
             val skipFix = failed || risk == 2 // on these phones the fix is usually ignored: lead with what works
             val card = u.card()
             u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
-                if (failed) tr("The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.")
+                if (!failed && risk != 2 && AaInstall.fixCancelled(this)) tr("Installation cancelled: nothing changed. Tap Fix now to try again.")
+                else if (failed) tr("The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.")
                 else if (risk == 2) tr("On %1\$s phones, Android usually ignores Layby's automatic fix and keeps its own installer. Install it with one of these free apps instead: they install Layby the way Android Auto expects.", AaInstall.brandName())
                 else tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
                     Diagnostics.installerName(inst)) + " " + (if (risk == 1) tr("On some %1\$s phones it doesn't work: then use the free AAAI app.", AaInstall.brandName())

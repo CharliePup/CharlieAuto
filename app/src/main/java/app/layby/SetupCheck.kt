@@ -63,7 +63,7 @@ object SetupCheck {
         out += when {
             sessions > 0 -> Item(true, tr("Layby has opened on the car"), tr("%1\$s times so far.", sessions.toString()))
             carConnected == true -> Item(false, tr("The car is connected, but Layby has never opened on it"),
-                tr("Android Auto is probably hiding Layby. In Android Auto: tap Version 10 times › ⋮ › Developer settings › Unknown sources: on. Or reinstall Layby with AA Enabler, UnknownAuto or KingInstaller."),
+                tr("Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller."),
                 tr("Android Auto"), { openAppSettings(it, AA) })
             else -> Item(null, tr("Not on the car yet"), tr("Connect the car and open Layby from Android Auto's app list. Open this page while connected to check."))
         }

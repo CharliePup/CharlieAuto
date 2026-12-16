@@ -1110,5 +1110,14 @@
  "Method 3: KingInstaller": "Yöntem 3: KingInstaller",
  "1. Install with the right app": "1. Doğru uygulamayla yükleyin",
  "2. Turn on unknown sources": "2. Bilinmeyen kaynakları açın",
- "3. Still not on the car?": "3. Hâlâ araçta yok mu?"
+ "3. Still not on the car?": "3. Hâlâ araçta yok mu?",
+ "Android couldn't install Layby. Try again, or use one of the other methods.": "Android, Layby'yi yükleyemedi. Tekrar deneyin veya diğer yöntemlerden birini kullanın.",
+ "Layby opened in Android Auto": "Layby Android Auto'da açıldı",
+ "The fix worked: Layby is on the car screen.": "Düzeltme işe yaradı: Layby araba ekranında.",
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car and open Layby there: this card confirms it once it has opened.": "Android Auto › Başlatıcıyı özelleştir'i açın ve Layby'nin işaretli olduğunu kontrol edin. Sonra arabayı bağlayın ve Layby'yi orada açın: açıldığında bu kart bunu onaylar.",
+ "Installation cancelled: nothing changed. Tap Fix now to try again.": "Yükleme iptal edildi: hiçbir şey değişmedi. Tekrar denemek için Şimdi düzelt'e dokunun.",
+ "Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller.": "Android Auto büyük olasılıkla Layby'yi gizliyor: Layby gibi uygulamaları yalnızca Android onların Google Play'den geldiğini söylediğinde gösterir. Layby'nin ana sayfasında Şimdi düzelt'i kullanın veya Layby'yi AAAI, UnknownAuto ya da KingInstaller ile yeniden yükleyin.",
+ "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.": "Layby'nin ana sayfasında Şimdi düzelt'e dokunun veya Layby APK'sını AAAI, UnknownAuto ya da KingInstaller ile yükleyin. Dosyaya dokunarak yüklemek yetmez: Android Auto onu gizler.",
+ "2. Is \"Unknown sources\" needed?": "2. \"Bilinmeyen kaynaklar\" gerekli mi?",
+ "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "Layby için değil: Google'a göre Android Auto'nun Bilinmeyen kaynaklar seçeneği Layby gibi (Car App Library ile) yapılan uygulamalar için geçerli değildir. Yalnızca navigasyonun yanındaki deneme medya kartı için önemlidir."
 }

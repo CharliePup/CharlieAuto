@@ -1110,5 +1110,14 @@
  "Method 3: KingInstaller": "Método 3: KingInstaller",
  "1. Install with the right app": "1. Instala con la app adecuada",
  "2. Turn on unknown sources": "2. Activa los orígenes desconocidos",
- "3. Still not on the car?": "3. ¿Sigue sin aparecer en el coche?"
+ "3. Still not on the car?": "3. ¿Sigue sin aparecer en el coche?",
+ "Android couldn't install Layby. Try again, or use one of the other methods.": "Android no pudo instalar Layby. Inténtalo de nuevo o usa uno de los otros métodos.",
+ "Layby opened in Android Auto": "Layby se abrió en Android Auto",
+ "The fix worked: Layby is on the car screen.": "La corrección funcionó: Layby está en la pantalla del coche.",
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car and open Layby there: this card confirms it once it has opened.": "Abre Android Auto › Personalizar menú de aplicaciones y comprueba que Layby está marcada. Luego conecta el coche y abre Layby allí: esta tarjeta lo confirmará cuando se haya abierto.",
+ "Installation cancelled: nothing changed. Tap Fix now to try again.": "Instalación cancelada: no ha cambiado nada. Toca Corregir ahora para volver a intentarlo.",
+ "Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller.": "Probablemente Android Auto oculta Layby: solo muestra apps como Layby si Android dice que vienen de Google Play. Usa Corregir ahora en la página principal de Layby o reinstala Layby con AAAI, UnknownAuto o KingInstaller.",
+ "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.": "Toca Corregir ahora en la página principal de Layby o instala el APK de Layby con AAAI, UnknownAuto o KingInstaller. Instalarlo tocando el archivo no basta: Android Auto lo oculta.",
+ "2. Is \"Unknown sources\" needed?": "2. ¿Hacen falta los \"Orígenes desconocidos\"?",
+ "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "No para Layby: según Google, la opción Orígenes desconocidos de Android Auto no se aplica a las apps hechas como Layby (con la Car App Library). Solo cuenta para la tarjeta multimedia de prueba junto a la navegación."
 }

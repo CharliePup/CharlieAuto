@@ -1110,5 +1110,14 @@
  "Method 3: KingInstaller": "Methode 3: KingInstaller",
  "1. Install with the right app": "1. Mit der richtigen App installieren",
  "2. Turn on unknown sources": "2. Unbekannte Quellen einschalten",
- "3. Still not on the car?": "3. Immer noch nicht im Auto?"
+ "3. Still not on the car?": "3. Immer noch nicht im Auto?",
+ "Android couldn't install Layby. Try again, or use one of the other methods.": "Android konnte Layby nicht installieren. Versuche es erneut oder nutze eine der anderen Methoden.",
+ "Layby opened in Android Auto": "Layby hat sich in Android Auto geöffnet",
+ "The fix worked: Layby is on the car screen.": "Die Korrektur hat funktioniert: Layby ist auf dem Autobildschirm.",
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car and open Layby there: this card confirms it once it has opened.": "Öffne Android Auto › Launcher anpassen und prüfe, dass Layby angehakt ist. Dann verbinde das Auto und öffne Layby dort: Diese Karte bestätigt es, sobald es sich geöffnet hat.",
+ "Installation cancelled: nothing changed. Tap Fix now to try again.": "Installation abgebrochen: Nichts wurde geändert. Tippe auf Jetzt beheben, um es erneut zu versuchen.",
+ "Android Auto is probably hiding Layby: it shows apps like Layby only when Android says they came from Google Play. Use Fix now on Layby's home page, or reinstall Layby with AAAI, UnknownAuto or KingInstaller.": "Android Auto versteckt Layby wahrscheinlich: Es zeigt Apps wie Layby nur, wenn Android meldet, dass sie aus Google Play stammen. Nutze Jetzt beheben auf der Startseite von Layby oder installiere Layby mit AAAI, UnknownAuto oder KingInstaller neu.",
+ "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.": "Tippe auf Jetzt beheben auf der Startseite von Layby oder installiere die Layby-APK mit AAAI, UnknownAuto oder KingInstaller. Die Datei einfach antippen reicht nicht: Android Auto versteckt Layby dann.",
+ "2. Is \"Unknown sources\" needed?": "2. Braucht man „Unbekannte Quellen“?",
+ "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.": "Nicht für Layby: Laut Google gilt die Option Unbekannte Quellen von Android Auto nicht für Apps, die wie Layby gebaut sind (mit der Car App Library). Sie zählt nur für die Test-Medienkarte neben der Navigation."
 }
