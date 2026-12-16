@@ -154,32 +154,9 @@ object AaInstall {
         else -> Build.BRAND.replaceFirstChar { it.uppercase() }
     }
 
-    const val PLATFORM_TOOLS = "https://developer.android.com/tools/releases/platform-tools"
-    const val ADB_COMMAND = "adb install -i com.android.vending Layby.apk"
-
-    /** Step-by-step: install Layby from a computer with adb, which sets Google Play as the installer on any phone. */
-    fun showComputerGuide(a: Activity) {
-        val steps = tr("1. On the phone: Settings › About phone, tap \"Build number\" 7 times (on OPPO it's in About phone › Version; on Xiaomi tap \"OS version\").") + "\n\n" +
-            tr("2. Settings › System › Developer options: turn on \"USB debugging\" (on Xiaomi also \"Install via USB\").") + "\n\n" +
-            tr("3. On the computer: download Android's \"SDK Platform-Tools\", unzip it, and put Layby.apk (from GitHub Releases) in the same folder.") + "\n\n" +
-            tr("4. Connect the phone with a cable and allow USB debugging on the phone.") + "\n\n" +
-            tr("5. Uninstall Layby from the phone (its settings will need setting again).") + "\n\n" +
-            tr("6. In a terminal in that folder, run this (on Mac and Linux start with ./adb):") + "\n" + ADB_COMMAND + "\n\n" +
-            tr("7. Open Android Auto's settings › Customize launcher and tick Layby. Later updates install from Layby as usual.")
-        val d = android.app.AlertDialog.Builder(a).setTitle(tr("Install from a computer")).setMessage(steps)
-            .setPositiveButton(tr("Close"), null)
-            .setNeutralButton(tr("Copy command")) { _, _ ->
-                try {
-                    (a.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                        .setPrimaryClip(android.content.ClipData.newPlainText("adb", ADB_COMMAND))
-                    Toast.makeText(a, tr("Copied"), Toast.LENGTH_SHORT).show()
-                } catch (_: Exception) {}
-            }
-            .setNegativeButton(tr("Platform-Tools")) { _, _ ->
-                try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PLATFORM_TOOLS))) } catch (_: Exception) {}
-            }.show()
-        try { d.findViewById<android.widget.TextView>(android.R.id.message)?.setTextIsSelectable(true) } catch (_: Exception) {}
-    }
+    // Other installers that make Android record Google Play as the source (they use Shizuku or root on recent Android).
+    const val UNKNOWN_AUTO = "https://github.com/GitMag/UnknownAuto"
+    const val KING_INSTALLER = "https://github.com/fcaronte/KingInstaller"
 
     fun openAndroidAuto(a: Activity) {
         val pm = a.packageManager

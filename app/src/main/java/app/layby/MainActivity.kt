@@ -243,7 +243,7 @@ class MainActivity : AppCompatActivity() {
             val card = u.card()
             u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
                 if (failed) tr("The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.")
-                else if (risk == 2) tr("On %1\$s phones, Android usually ignores Layby's automatic fix and keeps its own installer. Install Layby with the free AAAI app, or from a computer: both install it the way Android Auto expects.", AaInstall.brandName())
+                else if (risk == 2) tr("On %1\$s phones, Android usually ignores Layby's automatic fix and keeps its own installer. Install it with one of these free apps instead: they install Layby the way Android Auto expects.", AaInstall.brandName())
                 else tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
                     Diagnostics.installerName(inst)) + " " + (if (risk == 1) tr("On some %1\$s phones it doesn't work: then use the free AAAI app.", AaInstall.brandName())
                     else tr("Experimental: it may not work on every phone.")), null))
@@ -251,12 +251,17 @@ class MainActivity : AppCompatActivity() {
             u.addRow(card, LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
-                addView((if (skipFix) u.pill(tr("Get AAAI"), PhoneUi.GREEN, filled = true) { openLink(AaInstall.AAAI) }
+                addView((if (skipFix) u.pill(tr("Method 1: AAAI"), PhoneUi.GREEN, filled = true) { openLink(AaInstall.AAAI) }
                     else u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) }).apply {
                     textSize = 15f; setPadding(u.dp(14), u.dp(12), u.dp(14), u.dp(12))
                 }, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
-                if (skipFix) addView(u.pill(tr("Install from a computer"), PhoneUi.BLUE) { AaInstall.showComputerGuide(this@MainActivity) },
-                    LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = u.dp(8) })
+                if (skipFix) addView(LinearLayout(this@MainActivity).apply {
+                    setPadding(0, u.dp(8), 0, 0)
+                    addView(u.pill(tr("Method 2: UnknownAuto"), PhoneUi.BLUE) { openLink(AaInstall.UNKNOWN_AUTO) },
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
+                    addView(u.pill(tr("Method 3: KingInstaller"), PhoneUi.BLUE) { openLink(AaInstall.KING_INSTALLER) },
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                })
                 addView(LinearLayout(this@MainActivity).apply {
                     setPadding(0, u.dp(8), 0, 0)
                     if (skipFix) addView(u.pill(tr(if (failed) "Try the fix again" else "Try the fix anyway"), PhoneUi.BLUE) { AaInstall.start(this@MainActivity) },
