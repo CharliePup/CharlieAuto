@@ -1100,5 +1100,9 @@
  "Bumper sumo": "سومو السيارات المتصادمة",
  "Push the other cars off the platform. Stick to drive, A to dash.": "ادفع السيارات الأخرى خارج المنصة. العصا للقيادة، A للاندفاع.",
  "You and 4 computer teammates vs 5": "أنت و4 زملاء من الحاسوب ضد 5",
- "You vs 3 computer cars": "أنت ضد 3 سيارات من الحاسوب"
+ "You vs 3 computer cars": "أنت ضد 3 سيارات من الحاسوب",
+ "Allow Layby to install apps, then come back: it carries on by itself": "اسمح لـ Layby بتثبيت التطبيقات ثم عُد: سيتابع وحده",
+ "The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.": "لم ينجح الإصلاح التلقائي على هذا الهاتف: احتفظ Android بأداة التثبيت القديمة. ثبّت Layby بتطبيق AAAI المجاني (أو AA Enabler أو UnknownAuto أو KingInstaller): يثبّته بالطريقة التي يتوقعها Android Auto ويخبرك بالتحديثات.",
+ "Fixed: one last step in Android Auto": "تم الإصلاح: خطوة أخيرة في Android Auto",
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "افتح Android Auto › تخصيص المشغّل وتأكد من تحديد Layby. ثم وصّل السيارة: Layby في قائمة التطبيقات."
 }

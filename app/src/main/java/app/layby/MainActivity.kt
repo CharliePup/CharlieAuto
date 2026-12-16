@@ -171,6 +171,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (carUi == null && Sites.isFirstRun(this)) { startActivity(Intent(this, ServicesActivity::class.java)); Sites.save(this, Sites.load(this)) }
+        if (carUi == null) AaInstall.resumePending(this)
         if (carUi == null) render()
         if (carUi == null && onPad) pad?.start()
         if (carUi == null && !onPad) { window.decorView.removeCallbacks(drivingWatch); window.decorView.post(drivingWatch) }
@@ -222,22 +223,38 @@ class MainActivity : AppCompatActivity() {
         val inst = Diagnostics.installer(this)
         val hideKey = installerHideKey()
         refreshInstallerBanner()
+        if (!installerWarning() && AaInstall.nextStepPending(this)) {
+            val card = u.card()
+            u.addRow(card, u.row(u.icon(emoji = "✅"), tr("Fixed: one last step in Android Auto"),
+                tr("Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list."), null))
+            u.addRow(card, LinearLayout(this).apply {
+                setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
+                addView(u.pill(tr("Open Android Auto"), PhoneUi.GREEN, filled = true) { AaInstall.openAndroidAuto(this@MainActivity) },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
+                addView(u.pill(tr("Done"), PhoneUi.MUTED) { AaInstall.nextStepDone(this@MainActivity); render() },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            })
+            list.addView(card, u.lp(4))
+        }
         if (installerWarning()) {
             val failed = AaInstall.triedAndFailed(this)
             val card = u.card()
             u.addRow(card, u.row(u.icon(emoji = "⚠️"), tr("Android Auto is hiding Layby"),
-                if (failed) tr("The automatic fix didn't work on this phone: Android kept the old installer. Use Android Auto's own switch instead: open Android Auto, tap Version 10 times, then ⋮ › Developer settings › tick Unknown sources. Then reconnect the car.") + " " + tr("Or install Layby with the free AAAI app: it installs it the way Android Auto expects and tells you about updates.")
+                if (failed) tr("The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.")
                 else tr("Installed by %1\$s, so Layby doesn't show up in the car. Tap Fix now: Layby reinstalls itself the way Android Auto expects. Nothing is lost.",
                     Diagnostics.installerName(inst)) + " " + tr("Experimental: it may not work on every phone."), null))
             (card.getChildAt(card.childCount - 1) as? ViewGroup)?.let { allTexts(it).forEach { t -> t.maxLines = 12 } }
             u.addRow(card, LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(u.dp(12), u.dp(4), u.dp(12), u.dp(12))
-                addView((if (failed) u.pill(tr("Open Android Auto"), PhoneUi.GREEN, filled = true) { AaInstall.openAndroidAuto(this@MainActivity) }
+                addView((if (failed) u.pill(tr("Get AAAI"), PhoneUi.GREEN, filled = true) { openLink(AaInstall.AAAI) }
                     else u.pill(tr("Fix now"), PhoneUi.GREEN, filled = true) { AaInstall.start(this@MainActivity) }).apply {
                     textSize = 15f; setPadding(u.dp(14), u.dp(12), u.dp(14), u.dp(12))
                 }, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
-                if (failed) addView(u.pill(tr("Get AAAI"), PhoneUi.BLUE) { openLink(AaInstall.AAAI) },
+                if (failed) addView(u.pill(tr("How to"), PhoneUi.BLUE) {
+                        val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
+                        openLink("https://github.com/macchinina/layby/blob/main/docs/" + (if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"))
+                    },
                     LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = u.dp(8) })
                 addView(LinearLayout(this@MainActivity).apply {
                     setPadding(0, u.dp(8), 0, 0)

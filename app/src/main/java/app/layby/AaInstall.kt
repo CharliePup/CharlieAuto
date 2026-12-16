@@ -24,7 +24,9 @@ object AaInstall {
     fun start(a: Activity, isFix: Boolean = true) {
         // Android asks once to allow Layby to install apps (only Layby itself, here).
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(a, tr("Allow Layby to install apps, then tap again"), Toast.LENGTH_LONG).show()
+            // Remember what was asked: when the user comes back with the permission on, it carries on by itself.
+            a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putString("aa_pending", if (isFix) "fix" else "update").apply()
+            Toast.makeText(a, tr("Allow Layby to install apps, then come back: it carries on by itself"), Toast.LENGTH_LONG).show()
             try { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName))) } catch (_: Exception) {}
             return
         }
@@ -37,6 +39,19 @@ object AaInstall {
             }
         }
     }
+
+    /** Back from Android's "install unknown apps" screen: continue the fix or update that asked for it, once. */
+    fun resumePending(a: Activity) {
+        val sp = a.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        val what = sp.getString("aa_pending", null) ?: return
+        sp.edit().remove("aa_pending").apply()
+        if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) return // the user said no
+        start(a, isFix = what == "fix")
+    }
+
+    /** After a fix that worked: one card pointing to the last step in Android Auto, until the user taps Done. */
+    fun nextStepPending(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_next_step", false)
+    fun nextStepDone(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("aa_next_step", false).apply()
 
     private fun dir(a: Activity) = File(a.cacheDir, "apk").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
 
@@ -112,6 +127,7 @@ object AaInstall {
         val at = completedAttempt(c)
         if (at == 0L || sp.getLong("aa_fix_reported", 0L) == at) return
         sp.edit().putLong("aa_fix_reported", at).apply()
+        if (Diagnostics.installerLooksOk(Diagnostics.installer(c))) sp.edit().putBoolean("aa_next_step", true).apply()
         Stats.track(c, "aa_fix_result", mapOf("ok" to Diagnostics.installerLooksOk(Diagnostics.installer(c)), "installer" to installerKind(c)))
     }
 

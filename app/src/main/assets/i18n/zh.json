@@ -1100,5 +1100,9 @@
  "Bumper sumo": "碰碰车相扑",
  "Push the other cars off the platform. Stick to drive, A to dash.": "把其他车推下平台。摇杆驾驶，A 冲刺。",
  "You and 4 computer teammates vs 5": "你和 4 名电脑队友对 5 人",
- "You vs 3 computer cars": "你对 3 辆电脑车"
+ "You vs 3 computer cars": "你对 3 辆电脑车",
+ "Allow Layby to install apps, then come back: it carries on by itself": "允许 Layby 安装应用，然后回来：它会自动继续",
+ "The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.": "自动修复在这部手机上没有生效：Android 保留了原来的安装程序。请改用免费应用 AAAI（或 AA Enabler、UnknownAuto、KingInstaller）安装 Layby：它会按 Android Auto 要求的方式安装，并提醒更新。",
+ "Fixed: one last step in Android Auto": "已修复：在 Android Auto 中还有最后一步",
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "打开 Android Auto › 自定义启动器，确认已勾选 Layby。然后连接汽车：Layby 就在应用列表中。"
 }
