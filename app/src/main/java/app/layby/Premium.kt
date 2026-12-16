@@ -11,8 +11,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Layby Premium: Games, the Spaceship cockpit, and Spotify lyrics and music videos are a thank-you for a contribution of any amount.
- * A contribution on Ko-fi gets a code; the code is checked once with Layby's server and then remembered on the phone.
+ * Layby Premium: Games, the Spaceship cockpit, and Spotify lyrics and music videos, for €5 once (Ko-fi shop), or free by
+ * inviting 2 friends (see Referral). Buying on Ko-fi emails a code; the code is checked once with Layby's server and then remembered on the phone.
  * It is a symbolic gesture, not a lock: Layby stays open source. Everything that was free before stays free:
  *  - phones that already had Layby before 3.0 keep Spaceship mode, lyrics and music videos,
  *  - Spotify's player in the car (play, pause, queue, library) is never locked,
@@ -21,8 +21,10 @@ import java.util.Locale
  */
 object Premium {
     const val KOFI = "https://ko-fi.com/macchinina"
+    /** Where Premium is bought (€5). Points to the shop until the product's own link is known. */
+    const val KOFI_SHOP = "https://ko-fi.com/macchinina/shop"
     private const val REDEEM = "https://lbxoiugztewxuozsrwda.supabase.co/rest/v1/rpc/redeem_premium"
-    private const val KEY = "sb_publishable_zKf-Ah1pA7b2AJJQQk-iZw_IglNZfkS" // publishable: can only call redeem_premium
+    internal const val KEY = "sb_publishable_zKf-Ah1pA7b2AJJQQk-iZw_IglNZfkS" // publishable: can only call the Premium and invite functions
 
     /** Once, on the first start of a version with Premium: was Layby already set up on this phone? */
     fun init(c: Context) {
@@ -52,7 +54,7 @@ object Premium {
         return true
     }
 
-    private fun device(c: Context): String {
+    internal fun device(c: Context): String {
         val id = Settings.Secure.getString(c.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
         val d = MessageDigest.getInstance("SHA-256").digest("layby-premium:$id".toByteArray())
         return d.take(16).joinToString("") { "%02x".format(it) } // not the ID itself: only a fingerprint of it
@@ -83,7 +85,7 @@ object Premium {
 
     /**
      * A locked part was opened on the car: a notification on the phone leads straight to the Premium page,
-     * where the Ko-fi panel takes a contribution of any amount. At most once every 30 minutes.
+     * where Premium can be bought or earned by inviting friends. At most once every 30 minutes.
      */
     fun askOnPhone(c: Context) {
         if (unlocked(c)) return
@@ -99,7 +101,7 @@ object Premium {
         val n = androidx.core.app.NotificationCompat.Builder(c, "premium")
             .setSmallIcon(R.drawable.ms_rocket)
             .setContentTitle(tr("Thank you for using Layby!"))
-            .setContentText(tr("Premium is a thank-you for a contribution of any amount. Tap to see how."))
+            .setContentText(tr("Premium: €5 once, or free if 2 friends join with your invite code. Tap to see how."))
             .setContentIntent(pi).setAutoCancel(true)
             .build()
         try { nm.notify(41, n) } catch (_: SecurityException) {}
@@ -120,7 +122,7 @@ object Premium {
     fun hideCard(c: Context) { Prefs.sp(c).edit().putLong("premium_card_hidden_until", System.currentTimeMillis() + 30 * 86_400_000L).apply() }
     /** One line for the card, changing by day. */
     fun cardLine(): String {
-        val lines = listOf(tr("All games on the car, every day"), tr("Every cockpit look, F1 included"), tr("Lyrics and music videos for your songs"))
+        val lines = listOf(tr("All games on the car, every day"), tr("Every cockpit look, F1 included"), tr("Lyrics and music videos for your songs"), tr("Invite 2 friends and Premium is free"))
         return lines[((System.currentTimeMillis() / 86_400_000L) % lines.size).toInt()]
     }
 
@@ -137,7 +139,7 @@ object Premium {
         sp.edit().putLong("premium_reminded", now).apply()
         android.app.AlertDialog.Builder(a)
             .setTitle(tr("Enjoying Layby?"))
-            .setMessage(tr("Layby is free and stays free. If it's useful to you, a contribution of any amount unlocks Premium as a thank-you: games, Spaceship mode, lyrics and music videos."))
+            .setMessage(tr("Layby is free and stays free. If it's useful to you, Premium unlocks games, Spaceship mode, lyrics and music videos: €5 once, or free if 2 friends join with your invite code."))
             .setPositiveButton(tr("Support")) { _, _ -> a.startActivity(android.content.Intent(a, PremiumActivity::class.java).putExtra("thanks", true)) }
             .setNegativeButton(tr("Not now"), null)
             .show()

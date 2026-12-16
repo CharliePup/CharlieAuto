@@ -184,6 +184,7 @@ class MainActivity : AppCompatActivity() {
         if (carUi == null) { showStatsNoticeOnce(); Stats.daily(this); Stats.flush(this) }
         if (carUi == null) Updates.check(this) { render() } // a quick look on GitHub, at most every 6 hours
         if (carUi == null && !Sites.isFirstRun(this)) Premium.maybeRemind(this)
+        if (carUi == null) Referral.refreshDaily(this)
     }
 
     /** Android Auto opens us on its own display; the phone screen is the default display. */
@@ -300,7 +301,7 @@ class MainActivity : AppCompatActivity() {
         if (Premium.showCard(this)) {
             val card = u.card()
             u.addRow(card, u.row(u.icon(res = R.drawable.ms_rocket, bg = PhoneUi.GREEN), tr("Layby Premium"),
-                Premium.cardLine() + "\n" + tr("A thank-you for any contribution on Ko-fi. Layby stays free."),
+                Premium.cardLine() + "\n" + tr("€5 once on Ko-fi, or free: invite 2 friends. Layby stays free."),
                 { startActivity(Intent(this, PremiumActivity::class.java)) },
                 u.pill(tr("See"), PhoneUi.GREEN, filled = true) { startActivity(Intent(this, PremiumActivity::class.java)) },
                 u.pill("×", PhoneUi.MUTED) { Premium.hideCard(this); render() }))

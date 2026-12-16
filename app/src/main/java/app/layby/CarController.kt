@@ -199,6 +199,7 @@ object CarController {
                 Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height,
                     "installed_ok" to Diagnostics.installerLooksOk(Diagnostics.installer(context))))
                 AaInstall.confirmIfFixed(context)
+                Referral.confirmIfInvited(context)
             } catch (e: Throwable) {
                 Log.e(TAG, "Could not show on car screen", e)
                 (owner as? androidx.car.app.Screen)?.carContext?.let { cc ->

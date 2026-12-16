@@ -133,7 +133,7 @@ class HelpActivity : AppCompatActivity() {
             "The skip button jumps in the video instead of the next one" to "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.",
             "A Live TV channel doesn't play" to "Playlists change often. If a source stops working, the next one takes over by itself; check your playlists in Sources & folders. Some channels only work in their own country.",
             "A streaming service doesn't play" to "Some services limit playback inside apps like Layby. In Your services, tap the service › Reset sign-in, then sign in again.",
-            "How do I get Layby Premium?" to "Support Layby with any amount on Ko-fi and write your e-mail in the message: the code arrives there. Then open Layby Premium › Enter your code.",
+            "How do I get Layby Premium?" to "Buy it once for €5 in Layby's Ko-fi shop: the code arrives by email; enter it in Layby Premium. Or get it free: share your invite code from Layby Premium, and when 2 friends have used it and opened Layby on their car, Premium unlocks.",
         ).forEach { (t, d) -> u.addRow(steps, u.row(null, tr(t), tr(d))) }
         page.addView(steps)
 
@@ -174,7 +174,7 @@ class HelpActivity : AppCompatActivity() {
         // ---- Premium ----
         val pr = u.card()
         u.addRow(pr, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Premium.unlocked(this)) PhoneUi.GREEN else 0xFF5A1050.toInt()), tr("Layby Premium"),
-            if (Premium.unlocked(this)) tr("On · thank you!") else tr("Games, Spaceship mode, lyrics and music videos, for a contribution of any amount"),
+            if (Premium.unlocked(this)) tr("On · thank you!") else tr("Games, Spaceship mode, lyrics and music videos: €5 once, or invite 2 friends"),
             { startActivity(Intent(this, PremiumActivity::class.java)) }, u.chevron()))
         page.addView(pr)
 
