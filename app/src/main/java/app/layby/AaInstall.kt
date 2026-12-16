@@ -141,7 +141,11 @@ object AaInstall {
     /** Opens Android Auto's own settings (where Version → Developer settings → Unknown sources lives). */
     fun openAndroidAuto(a: Activity) {
         val pm = a.packageManager
-        val i = pm.getLaunchIntentForPackage(SetupCheck.AA)
+        // Android Auto's own settings (the screen with "Customize launcher"). It has no launcher icon on Android 10+,
+        // so getLaunchIntentForPackage is null there; the system Settings entry uses this action instead.
+        val ia = Intent("com.android.settings.action.IA_SETTINGS").setPackage(SetupCheck.AA)
+        val i = ia.takeIf { it.resolveActivity(pm) != null }
+            ?: pm.getLaunchIntentForPackage(SetupCheck.AA)
             ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + SetupCheck.AA))
         try { a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {
             Toast.makeText(a, tr("Android Auto isn't installed"), Toast.LENGTH_LONG).show()
