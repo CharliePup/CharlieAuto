@@ -18,7 +18,7 @@ about it, and turning it off also deletes anything not yet sent.
 - links shared to the car (only the built-in service's name, or "custom");
 - crashes: the type of error and its message, the cause and its message, up to 8 code locations inside Layby or Android where it happened, and the name of the thread it happened on. Before sending, Layby removes quoted text, web addresses, e-mail addresses, file paths, IP addresses, coordinates, phone numbers and long numbers from the messages and the thread name (from Layby 3.2.0-beta7; thread name cleaned from 3.2.1-beta7). From 3.2.1-beta14 a crash also lists the last few Layby screens that opened or closed before it (for example "MainActivity resumed"): names of Layby's own screens only, nothing about what was on them;
 - Layby version, Android version, phone model, and the phone's language setting (e.g. `it-IT`).
-- from 3.2.4-beta2, how Layby was installed, so I can see on which phones the "Fix for Android Auto" works: when the fix starts and, after reinstalling, whether it worked, with the name of the installer app (for example Google Play or the phone's file installer); car sessions also say whether Layby is installed the way Android Auto expects (yes or no).
+- from 3.2.4-beta2, how Layby was installed, so I can see on which phones the "Fix for Android Auto" works: when the fix starts and, after reinstalling, whether it worked, with only the kind of installer (Google Play, the phone's own installer, or "other"; never the installer app's name); car sessions also say whether Layby is installed the way Android Auto expects (yes or no).
 
 **What is never sent**
 
