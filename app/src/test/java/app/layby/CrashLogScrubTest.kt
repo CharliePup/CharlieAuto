@@ -68,4 +68,35 @@ class CrashLogScrubTest {
         val p = CrashLog.crashProps("Layby · thread main\n\nX: y\nScreens: http://evil")
         assertThat(p["screens"]).isNull()
     }
+
+    @Test fun exceptionPropsUseOnlyTheCleanedDetails() {
+        val text = """Layby 3.2.4 · thread main
+            |
+            |java.lang.RuntimeException: boom at https://x.example/secret
+            |	at app.layby.CarUi.build(CarUi.kt:47)
+            |	at android.app.Dialog.dispatchOnCreate(Dialog.java:887)
+            |Caused by: java.lang.NullPointerException: name 'Mario'""".trimMargin()
+        val e = CrashLog.exceptionProps(CrashLog.crashProps(text), handled = false)
+        assertThat(e.toString()).doesNotContain("secret")
+        assertThat(e.toString()).doesNotContain("Mario")
+        assertThat(e["\$exception_level"]).isEqualTo("fatal")
+        @Suppress("UNCHECKED_CAST") val list = e["\$exception_list"] as List<Map<String, Any?>>
+        assertThat(list.size).isEqualTo(2)
+        assertThat(list[0]["type"]).isEqualTo("java.lang.RuntimeException")
+        assertThat(list[1]["type"]).isEqualTo("java.lang.NullPointerException")
+        @Suppress("UNCHECKED_CAST") val frames = (list[0]["stacktrace"] as Map<String, Any?>)["frames"] as List<Map<String, Any?>>
+        // Outermost call first, the frame that threw last.
+        assertThat(frames.last()["module"]).isEqualTo("app.layby.CarUi")
+        assertThat(frames.last()["function"]).isEqualTo("build")
+        assertThat(frames.last()["lineno"]).isEqualTo(47)
+        assertThat(frames.last()["in_app"]).isEqualTo(true)
+        assertThat(frames.first()["in_app"]).isEqualTo(false)
+    }
+    @Test fun frameHandlesOddLines() {
+        assertThat(CrashLog.frame("not a frame")).isNull()
+        val f = CrashLog.frame("dalvik.system.VMStack.getThreadStackTrace(Native Method)")!!
+        assertThat(f.containsKey("filename")).isEqualTo(false)
+        assertThat(f.containsKey("lineno")).isEqualTo(false)
+        assertThat(CrashLog.frame("app.layby.X.y(null:-1)")!!.containsKey("filename")).isEqualTo(false)
+    }
 }

@@ -41,14 +41,16 @@ object CarLog {
         synchronized(reported) { if (!reported.add(key)) return }
         val root = generateSequence(e) { it.cause }.last()
         try {
-            Stats.track(ctx, "car_error", mapOf(
+            val props = mapOf(
                 "where" to where.take(60),
                 "error" to e.javaClass.name.take(120),
                 "message" to e.message?.let(CrashLog::scrub),
                 "cause" to root.takeIf { it !== e }?.javaClass?.name?.take(120),
                 "cause_message" to root.takeIf { it !== e }?.message?.let(CrashLog::scrub),
                 "stack" to e.stackTrace.take(6).joinToString("\n") { "${it.className}.${it.methodName}(${it.fileName}:${it.lineNumber})" }.take(900),
-            ))
+            )
+            Stats.track(ctx, "car_error", props)
+            Stats.track(ctx, "\$exception", CrashLog.exceptionProps(props, handled = true)) // the same, for PostHog's Error tracking
         } catch (_: Throwable) {}
     }
 

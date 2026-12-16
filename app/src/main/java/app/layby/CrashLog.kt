@@ -118,6 +118,51 @@ object CrashLog {
         )
     }
 
+    /**
+     * The same cleaned details as [crashProps] (or a car screen error), in the shape PostHog's Error tracking reads
+     * (a "\$exception" event), so crashes are grouped into issues there. Built only from those details: nothing
+     * more leaves the phone. Plain lists and maps; Stats turns them into JSON.
+     */
+    internal fun exceptionProps(p: Map<String, Any?>, handled: Boolean): Map<String, Any?> {
+        val mechanism = mapOf("handled" to handled, "synthetic" to false)
+        // PostHog wants the outermost call first and the frame that threw last.
+        val frames = (p["stack"] as? String)?.lines()?.mapNotNull(::frame)?.reversed().orEmpty()
+        val main = mapOf(
+            "type" to (p["error"] as? String ?: "Error"),
+            "value" to p["message"],
+            "mechanism" to mechanism,
+            "stacktrace" to frames.takeIf { it.isNotEmpty() }?.let { mapOf("type" to "raw", "frames" to it) },
+        ).filterValues { it != null }
+        val cause = (p["cause"] as? String)?.let { mapOf("type" to it, "value" to p["cause_message"], "mechanism" to mechanism).filterValues { v -> v != null } }
+        return mapOf(
+            "\$exception_list" to listOfNotNull(main, cause),
+            "\$exception_level" to if (handled) "error" else "fatal",
+            "screens" to p["screens"],
+            "thread" to p["thread"],
+            "where" to p["where"],
+        ).filterValues { it != null }
+    }
+
+    /** "app.layby.CarUi.build(CarUi.kt:47)" as a PostHog stack frame. Plain string work, no regex (see SCRUBS). */
+    internal fun frame(line: String): Map<String, Any>? {
+        val l = line.trim().removePrefix("at ")
+        val open = l.indexOf('(')
+        if (open <= 0 || !l.endsWith(")")) return null
+        val code = l.substring(0, open)
+        val where = l.substring(open + 1, l.length - 1)
+        val dot = code.lastIndexOf('.')
+        val file = where.substringBefore(':').takeIf { it.isNotEmpty() && it != "null" && it != "Native Method" && it != "Unknown Source" }
+        val lineNo = where.substringAfter(':', "").toIntOrNull()
+        return buildMap<String, Any> {
+            put("platform", "custom"); put("lang", "java")
+            put("function", if (dot > 0) code.substring(dot + 1) else code)
+            if (dot > 0) put("module", code.substring(0, dot))
+            if (file != null) put("filename", file)
+            if (lineNo != null) put("lineno", lineNo)
+            put("in_app", code.startsWith("app.layby."))
+        }
+    }
+
     /** If the last run crashed, show what happened. */
     fun showIfAny(a: Activity) {
         val f = File(a.filesDir, "last_crash.txt")
@@ -125,7 +170,9 @@ object CrashLog {
         val text = try { f.readText() } catch (e: Exception) { return }
         // Anonymous crash report: the error's type, its message with anything personal removed, where it happened
         // in Layby, and the top of the stack (code locations only), so crashes outside Layby's own code can be traced too.
-        Stats.track(a, "crash", crashProps(text))
+        val props = crashProps(text)
+        Stats.track(a, "crash", props)
+        Stats.track(a, "\$exception", exceptionProps(props, handled = false)) // the same, for PostHog's Error tracking
         // Keep a copy for "Report a problem", then don't show it again.
         try { f.copyTo(File(a.filesDir, "last_crash_seen.txt"), overwrite = true) } catch (e: Exception) {}
         f.delete()

@@ -53,7 +53,7 @@ object Stats {
         if (!active(app)) return
         try {
             val p = JSONObject()
-            props.forEach { (k, v) -> if (v != null) p.put(k, v) }
+            props.forEach { (k, v) -> if (v != null) p.put(k, json(v)) }
             p.put("\$process_person_profile", false) // anonymous event: no person profile
             p.put("\$geoip_disable", true)            // no location lookup
             p.put("\$lib", "layby-android")
@@ -71,6 +71,13 @@ object Stats {
                 if (q.length() >= 15 || System.currentTimeMillis() - prefs(app).getLong("sent", 0) > 15 * 60_000) flush(app)
             }
         } catch (_: Exception) {}
+    }
+
+    /** Lists and maps (an error report's stack frames) as JSON; anything else as it is. */
+    private fun json(v: Any?): Any? = when (v) {
+        is Map<*, *> -> JSONObject().also { o -> v.forEach { (k, x) -> if (x != null) o.put(k.toString(), json(x)) } }
+        is List<*> -> JSONArray().also { a -> v.forEach { a.put(json(it)) } }
+        else -> v
     }
 
     /** One "active" event per day, with a few counts that show how Layby is set up. */
