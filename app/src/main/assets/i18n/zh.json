@@ -1104,5 +1104,18 @@
  "Allow Layby to install apps, then come back: it carries on by itself": "允许 Layby 安装应用，然后回来：它会自动继续",
  "The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.": "自动修复在这部手机上没有生效：Android 保留了原来的安装程序。请改用免费应用 AAAI（或 AA Enabler、UnknownAuto、KingInstaller）安装 Layby：它会按 Android Auto 要求的方式安装，并提醒更新。",
  "Fixed: one last step in Android Auto": "已修复：在 Android Auto 中还有最后一步",
- "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "打开 Android Auto › 自定义启动器，确认已勾选 Layby。然后连接汽车：Layby 就在应用列表中。"
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "打开 Android Auto › 自定义启动器，确认已勾选 Layby。然后连接汽车：Layby 就在应用列表中。",
+ "On %1$s phones, Android usually ignores Layby's automatic fix and keeps its own installer. Install Layby with the free AAAI app, or from a computer: both install it the way Android Auto expects.": "在 %1$s 手机上，Android 通常会忽略 Layby 的自动修复并保留自己的安装程序。请用免费应用 AAAI 或从电脑安装 Layby：两者都会按 Android Auto 要求的方式安装。",
+ "On some %1$s phones it doesn't work: then use the free AAAI app.": "在部分 %1$s 手机上无效：此时请使用免费应用 AAAI。",
+ "Install from a computer": "从电脑安装",
+ "Try the fix anyway": "仍然尝试修复",
+ "Copy command": "复制命令",
+ "Platform-Tools": "Platform-Tools",
+ "1. On the phone: Settings › About phone, tap \"Build number\" 7 times (on OPPO it's in About phone › Version; on Xiaomi tap \"OS version\").": "1. 在手机上：设置 › 关于手机，连续点按“版本号”7 次（OPPO 在“关于手机 › 版本”中；小米请点按“OS 版本”）。",
+ "2. Settings › System › Developer options: turn on \"USB debugging\" (on Xiaomi also \"Install via USB\").": "2. 设置 › 系统 › 开发者选项：打开“USB 调试”（小米还需打开“USB 安装”）。",
+ "3. On the computer: download Android's \"SDK Platform-Tools\", unzip it, and put Layby.apk (from GitHub Releases) in the same folder.": "3. 在电脑上：下载 Android 的“SDK Platform-Tools”并解压，把 Layby.apk（来自 GitHub Releases）放在同一文件夹。",
+ "4. Connect the phone with a cable and allow USB debugging on the phone.": "4. 用数据线连接手机，并在手机上允许 USB 调试。",
+ "5. Uninstall Layby from the phone (its settings will need setting again).": "5. 从手机卸载 Layby（之后需要重新设置）。",
+ "6. In a terminal in that folder, run this (on Mac and Linux start with ./adb):": "6. 在该文件夹中打开终端，运行以下命令（Mac 和 Linux 以 ./adb 开头）：",
+ "7. Open Android Auto's settings › Customize launcher and tick Layby. Later updates install from Layby as usual.": "7. 打开 Android Auto 设置 › 自定义启动器，勾选 Layby。以后的更新照常在 Layby 中安装。"
 }

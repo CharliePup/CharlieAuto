@@ -1104,5 +1104,18 @@
  "Allow Layby to install apps, then come back: it carries on by itself": "اسمح لـ Layby بتثبيت التطبيقات ثم عُد: سيتابع وحده",
  "The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.": "لم ينجح الإصلاح التلقائي على هذا الهاتف: احتفظ Android بأداة التثبيت القديمة. ثبّت Layby بتطبيق AAAI المجاني (أو AA Enabler أو UnknownAuto أو KingInstaller): يثبّته بالطريقة التي يتوقعها Android Auto ويخبرك بالتحديثات.",
  "Fixed: one last step in Android Auto": "تم الإصلاح: خطوة أخيرة في Android Auto",
- "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "افتح Android Auto › تخصيص المشغّل وتأكد من تحديد Layby. ثم وصّل السيارة: Layby في قائمة التطبيقات."
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "افتح Android Auto › تخصيص المشغّل وتأكد من تحديد Layby. ثم وصّل السيارة: Layby في قائمة التطبيقات.",
+ "On %1$s phones, Android usually ignores Layby's automatic fix and keeps its own installer. Install Layby with the free AAAI app, or from a computer: both install it the way Android Auto expects.": "على هواتف %1$s، يتجاهل Android عادةً إصلاح Layby التلقائي ويحتفظ بأداة التثبيت الخاصة به. ثبّت Layby بتطبيق AAAI المجاني أو من الكمبيوتر: كلاهما يثبّته بالطريقة التي يتوقعها Android Auto.",
+ "On some %1$s phones it doesn't work: then use the free AAAI app.": "لا يعمل على بعض هواتف %1$s: استخدم حينها تطبيق AAAI المجاني.",
+ "Install from a computer": "التثبيت من الكمبيوتر",
+ "Try the fix anyway": "جرّب الإصلاح على أي حال",
+ "Copy command": "نسخ الأمر",
+ "Platform-Tools": "Platform-Tools",
+ "1. On the phone: Settings › About phone, tap \"Build number\" 7 times (on OPPO it's in About phone › Version; on Xiaomi tap \"OS version\").": "1. على الهاتف: الإعدادات › حول الهاتف، اضغط 7 مرات على \"رقم الإصدار\" (في OPPO ضمن حول الهاتف › الإصدار؛ في Xiaomi اضغط \"إصدار النظام\").",
+ "2. Settings › System › Developer options: turn on \"USB debugging\" (on Xiaomi also \"Install via USB\").": "2. الإعدادات › النظام › خيارات المطوّر: فعّل \"تصحيح أخطاء USB\" (وفي Xiaomi أيضًا \"التثبيت عبر USB\").",
+ "3. On the computer: download Android's \"SDK Platform-Tools\", unzip it, and put Layby.apk (from GitHub Releases) in the same folder.": "3. على الكمبيوتر: نزّل \"SDK Platform-Tools\" من Android وفك ضغطه، وضع Layby.apk (من GitHub Releases) في المجلد نفسه.",
+ "4. Connect the phone with a cable and allow USB debugging on the phone.": "4. وصّل الهاتف بالكابل واسمح بتصحيح أخطاء USB على الهاتف.",
+ "5. Uninstall Layby from the phone (its settings will need setting again).": "5. ألغِ تثبيت Layby من الهاتف (ستحتاج إلى ضبط إعداداته من جديد).",
+ "6. In a terminal in that folder, run this (on Mac and Linux start with ./adb):": "6. في طرفية داخل ذلك المجلد شغّل هذا (على Mac وLinux ابدأ بـ ‎./adb):",
+ "7. Open Android Auto's settings › Customize launcher and tick Layby. Later updates install from Layby as usual.": "7. افتح إعدادات Android Auto › تخصيص المشغّل وحدّد Layby. التحديثات اللاحقة تُثبَّت من Layby كالمعتاد."
 }

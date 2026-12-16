@@ -1104,5 +1104,18 @@
  "Allow Layby to install apps, then come back: it carries on by itself": "Layby'nin uygulama yüklemesine izin verin ve geri dönün: kendisi devam eder",
  "The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.": "Otomatik düzeltme bu telefonda işe yaramadı: Android eski yükleyiciyi korudu. Layby'yi ücretsiz AAAI uygulamasıyla yükleyin (veya AA Enabler, UnknownAuto, KingInstaller): Android Auto'nun beklediği şekilde yükler ve güncellemeleri bildirir.",
  "Fixed: one last step in Android Auto": "Düzeltildi: Android Auto'da son bir adım",
- "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "Android Auto › Başlatıcıyı özelleştir'i açın ve Layby'nin işaretli olduğunu kontrol edin. Sonra arabayı bağlayın: Layby uygulama listesinde."
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "Android Auto › Başlatıcıyı özelleştir'i açın ve Layby'nin işaretli olduğunu kontrol edin. Sonra arabayı bağlayın: Layby uygulama listesinde.",
+ "On %1$s phones, Android usually ignores Layby's automatic fix and keeps its own installer. Install Layby with the free AAAI app, or from a computer: both install it the way Android Auto expects.": "%1$s telefonlarda Android genellikle Layby'nin otomatik düzeltmesini yok sayar ve kendi yükleyicisini korur. Layby'yi ücretsiz AAAI uygulamasıyla veya bir bilgisayardan yükleyin: ikisi de Android Auto'nun beklediği şekilde yükler.",
+ "On some %1$s phones it doesn't work: then use the free AAAI app.": "Bazı %1$s telefonlarda çalışmaz: o zaman ücretsiz AAAI uygulamasını kullanın.",
+ "Install from a computer": "Bilgisayardan yükle",
+ "Try the fix anyway": "Yine de düzeltmeyi dene",
+ "Copy command": "Komutu kopyala",
+ "Platform-Tools": "Platform-Tools",
+ "1. On the phone: Settings › About phone, tap \"Build number\" 7 times (on OPPO it's in About phone › Version; on Xiaomi tap \"OS version\").": "1. Telefonda: Ayarlar › Telefon hakkında, \"Derleme numarası\"na 7 kez dokunun (OPPO'da Telefon hakkında › Sürüm; Xiaomi'de \"OS sürümü\"ne dokunun).",
+ "2. Settings › System › Developer options: turn on \"USB debugging\" (on Xiaomi also \"Install via USB\").": "2. Ayarlar › Sistem › Geliştirici seçenekleri: \"USB hata ayıklama\"yı açın (Xiaomi'de \"USB ile yükle\"yi de).",
+ "3. On the computer: download Android's \"SDK Platform-Tools\", unzip it, and put Layby.apk (from GitHub Releases) in the same folder.": "3. Bilgisayarda: Android'in \"SDK Platform-Tools\" paketini indirip açın ve Layby.apk'yı (GitHub Releases'tan) aynı klasöre koyun.",
+ "4. Connect the phone with a cable and allow USB debugging on the phone.": "4. Telefonu kabloyla bağlayın ve telefonda USB hata ayıklamaya izin verin.",
+ "5. Uninstall Layby from the phone (its settings will need setting again).": "5. Layby'yi telefondan kaldırın (ayarlarını yeniden yapmanız gerekecek).",
+ "6. In a terminal in that folder, run this (on Mac and Linux start with ./adb):": "6. O klasörde bir terminalde şunu çalıştırın (Mac ve Linux'ta ./adb ile başlayın):",
+ "7. Open Android Auto's settings › Customize launcher and tick Layby. Later updates install from Layby as usual.": "7. Android Auto ayarları › Başlatıcıyı özelleştir'i açın ve Layby'yi işaretleyin. Sonraki güncellemeler her zamanki gibi Layby'den yüklenir."
 }

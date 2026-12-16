@@ -1104,5 +1104,18 @@
  "Allow Layby to install apps, then come back: it carries on by itself": "Pozwól Layby instalować aplikacje i wróć: dokończy sama",
  "The automatic fix didn't work on this phone: Android kept the old installer. Install Layby with the free AAAI app instead (or AA Enabler, UnknownAuto, KingInstaller): it installs Layby the way Android Auto expects and tells you about updates.": "Automatyczna poprawka nie zadziałała na tym telefonie: Android zachował poprzedni instalator. Zainstaluj Layby darmową aplikacją AAAI (albo AA Enabler, UnknownAuto, KingInstaller): instaluje ją tak, jak oczekuje Android Auto, i informuje o aktualizacjach.",
  "Fixed: one last step in Android Auto": "Naprawione: ostatni krok w Android Auto",
- "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "Otwórz Android Auto › Dostosuj program uruchamiający i sprawdź, czy Layby jest zaznaczone. Potem podłącz samochód: Layby jest na liście aplikacji."
+ "Open Android Auto › Customize launcher and check that Layby is ticked. Then connect the car: Layby is in the app list.": "Otwórz Android Auto › Dostosuj program uruchamiający i sprawdź, czy Layby jest zaznaczone. Potem podłącz samochód: Layby jest na liście aplikacji.",
+ "On %1$s phones, Android usually ignores Layby's automatic fix and keeps its own installer. Install Layby with the free AAAI app, or from a computer: both install it the way Android Auto expects.": "Na telefonach %1$s Android zwykle ignoruje automatyczną poprawkę Layby i zachowuje własny instalator. Zainstaluj Layby darmową aplikacją AAAI albo z komputera: oba sposoby instalują ją tak, jak oczekuje Android Auto.",
+ "On some %1$s phones it doesn't work: then use the free AAAI app.": "Na niektórych telefonach %1$s to nie działa: wtedy użyj darmowej aplikacji AAAI.",
+ "Install from a computer": "Zainstaluj z komputera",
+ "Try the fix anyway": "Mimo to spróbuj poprawki",
+ "Copy command": "Kopiuj polecenie",
+ "Platform-Tools": "Platform-Tools",
+ "1. On the phone: Settings › About phone, tap \"Build number\" 7 times (on OPPO it's in About phone › Version; on Xiaomi tap \"OS version\").": "1. Na telefonie: Ustawienia › Informacje o telefonie, stuknij 7 razy „Numer kompilacji” (na OPPO: Informacje o telefonie › Wersja; na Xiaomi stuknij „Wersja OS”).",
+ "2. Settings › System › Developer options: turn on \"USB debugging\" (on Xiaomi also \"Install via USB\").": "2. Ustawienia › System › Opcje programistyczne: włącz „Debugowanie USB” (na Xiaomi także „Instaluj przez USB”).",
+ "3. On the computer: download Android's \"SDK Platform-Tools\", unzip it, and put Layby.apk (from GitHub Releases) in the same folder.": "3. Na komputerze: pobierz „SDK Platform-Tools” Androida, rozpakuj i umieść Layby.apk (z GitHub Releases) w tym samym folderze.",
+ "4. Connect the phone with a cable and allow USB debugging on the phone.": "4. Podłącz telefon kablem i zezwól na debugowanie USB na telefonie.",
+ "5. Uninstall Layby from the phone (its settings will need setting again).": "5. Odinstaluj Layby z telefonu (ustawienia trzeba będzie ustawić ponownie).",
+ "6. In a terminal in that folder, run this (on Mac and Linux start with ./adb):": "6. W terminalu w tym folderze uruchom (na Macu i Linuksie zacznij od ./adb):",
+ "7. Open Android Auto's settings › Customize launcher and tick Layby. Later updates install from Layby as usual.": "7. Otwórz ustawienia Android Auto › Dostosuj program uruchamiający i zaznacz Layby. Kolejne aktualizacje instalujesz z Layby jak zwykle."
 }
