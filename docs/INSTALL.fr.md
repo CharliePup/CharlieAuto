@@ -18,6 +18,8 @@ Ce guide vous accompagne pas à pas : de la préparation du téléphone jusqu'à
 
 Android Auto n'affiche que les applis qui semblent installées depuis le Play Store. Layby n'est pas sur le Play Store (Google n'accepte pas pour l'instant les applis vidéo et web pour Android Auto sur téléphone). Si vous installez le fichier en le touchant simplement, Layby fonctionne sur le téléphone mais **n'apparaît pas dans la voiture**. Les installateurs ci-dessus l'installent de façon à ce qu'Android Auto l'accepte.
 
+> **La correction de Layby (expérimentale).** Vous avez déjà installé Layby en touchant le fichier ? Ouvrez-la : si un avertissement jaune indique **Android Auto masque Layby**, touchez **Corriger**. Layby se réinstalle elle-même comme Android Auto l'attend, en gardant vos réglages. C'est une méthode nouvelle et alternative, pas la plus courante : elle marche sur beaucoup de téléphones mais pas tous (certains Xiaomi, Honor et realme l'ignorent). Si Layby indique ensuite que ça n'a pas marché, utilisez un installateur ci-dessous. Vos réglages sont conservés dans tous les cas.
+
 ---
 
 ## Étape 1 · Autorisez le téléphone à installer des applis téléchargées
@@ -113,6 +115,7 @@ C'est fait ! En voiture, à l'arrêt, ouvrez **Layby** depuis le menu des applis
 ## Mises à jour
 
 - Layby vous prévient quand une nouvelle version sort.
+- Dans Layby, vous pouvez aussi toucher **Installer** dans la bannière de mise à jour : la mise à jour s'installe comme avec **Corriger**, et Android Auto continue d'afficher Layby (sur les téléphones où la correction marche).
 - Installez la mise à jour **avec le même installateur** (AA Enabler, UnknownAuto ou KingInstaller), par-dessus la version que vous avez déjà.
 - **Ne désinstallez pas avant**, sinon vous perdez vos connexions et vos réglages. Toutes les versions sont signées avec la même clé, elles s'installent donc l'une sur l'autre.
 - N'utilisez pas d'applis comme Obtainium pour mettre à jour : Android Auto masquerait alors Layby.

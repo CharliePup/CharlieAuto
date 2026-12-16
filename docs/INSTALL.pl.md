@@ -18,6 +18,8 @@ Ten poradnik prowadzi krok po kroku: od przygotowania telefonu do zobaczenia Lay
 
 Android Auto pokazuje tylko aplikacje, które wyglądają na zainstalowane ze Sklepu Play. Layby nie ma w Sklepie Play (Google na razie nie przyjmuje aplikacji wideo i internetowych dla Android Auto na telefonach). Jeśli po prostu dotkniesz pliku i go zainstalujesz, Layby działa na telefonie, ale **nie pojawia się w samochodzie**. Powyższe instalatory instalują ją tak, żeby Android Auto ją zaakceptował.
 
+> **Własna poprawka Layby (eksperymentalna).** Layby jest już zainstalowane przez dotknięcie pliku? Otwórz je: jeśli żółte ostrzeżenie mówi **Android Auto ukrywa Layby**, dotknij **Napraw teraz**. Layby zainstaluje się ponownie tak, jak oczekuje Android Auto, zachowując ustawienia. To nowa, alternatywna droga, nie najczęstsza: działa na wielu telefonach, ale nie na wszystkich (niektóre Xiaomi, Honor i realme ją ignorują). Jeśli potem Layby napisze, że nie zadziałało, użyj jednego z instalatorów poniżej. Ustawienia zostają w każdym przypadku.
+
 ---
 
 ## Krok 1 · Pozwól telefonowi instalować pobrane aplikacje
@@ -113,6 +115,7 @@ Gotowe! W samochodzie, na postoju, otwórz **Layby** z menu aplikacji Android Au
 ## Aktualizacje
 
 - Layby sama powie ci, kiedy wyjdzie nowa wersja.
+- W Layby możesz też dotknąć **Zainstaluj** w powiadomieniu o aktualizacji: aktualizacja instaluje się tak jak przy **Napraw teraz**, więc Android Auto dalej pokazuje Layby (na telefonach, na których poprawka działa).
 - Instaluj aktualizację **tym samym instalatorem** (AA Enabler, UnknownAuto lub KingInstaller), na wersję, którą już masz.
 - **Nie odinstalowuj wcześniej**, bo stracisz logowania i ustawienia. Wszystkie wersje są podpisane tym samym kluczem, więc instalują się jedna na drugą.
 - Nie aktualizuj aplikacjami typu Obtainium: Android Auto ukryłby wtedy Layby.

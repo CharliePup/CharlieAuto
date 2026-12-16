@@ -18,6 +18,8 @@ Bu kılavuz sizi adım adım götürür: telefonu hazırlamaktan Layby'yi araç 
 
 Android Auto yalnızca Play Store'dan yüklenmiş gibi görünen uygulamaları gösterir. Layby Play Store'da değildir (Google şu anda telefonlardaki Android Auto için video ve web uygulamalarını kabul etmiyor). Dosyaya dokunup doğrudan yüklerseniz Layby telefonda çalışır ama **araçta görünmez**. Yukarıdaki yükleyiciler onu Android Auto'nun kabul edeceği şekilde yükler.
 
+> **Layby'nin kendi düzeltmesi (deneysel).** Layby'yi dosyaya dokunarak mı yüklediniz? Açın: sarı bir uyarı **Android Auto Layby'yi gizliyor** diyorsa **Şimdi düzelt**'e dokunun. Layby ayarlarınızı koruyarak kendini Android Auto'nun beklediği şekilde yeniden yükler. Bu yeni ve alternatif bir yol, en yaygın olanı değil: birçok telefonda çalışır ama hepsinde değil (bazı Xiaomi, Honor ve realme telefonlar bunu yok sayar). Layby ardından işe yaramadığını söylerse aşağıdaki yükleyicilerden birini kullanın. Ayarlarınız her durumda korunur.
+
 ---
 
 ## 1. adım · Telefonun indirilen uygulamaları yüklemesine izin verin
@@ -113,6 +115,7 @@ Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **Layb
 ## Güncellemeler
 
 - Yeni sürüm çıktığında Layby size haber verir.
+- Layby içinde güncelleme uyarısındaki **Yükle**'ye de dokunabilirsiniz: güncelleme **Şimdi düzelt** gibi yüklenir, böylece Android Auto Layby'yi göstermeye devam eder (düzeltmenin çalıştığı telefonlarda).
 - Güncellemeyi **aynı yükleyiciyle** (AA Enabler, UnknownAuto veya KingInstaller), mevcut sürümün üzerine yükleyin.
 - **Önce kaldırmayın**, yoksa oturumlarınızı ve ayarlarınızı kaybedersiniz. Tüm sürümler aynı anahtarla imzalanır, bu yüzden üst üste yüklenir.
 - Güncellemek için Obtainium gibi uygulamalar kullanmayın: Android Auto o zaman Layby'yi gizler.

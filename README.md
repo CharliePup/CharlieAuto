@@ -24,7 +24,7 @@
   <a href="docs/INSTALL.ar.md">العربية</a> ·
   <a href="https://ko-fi.com/macchinina">Support on Ko-fi</a>
 </p>
-<p align="center"><sub>Install it with AA Enabler, UnknownAuto or KingInstaller so Android Auto shows it (see the install guide).</sub></p>
+<p align="center"><sub>Install it with AAAI, AA Enabler, UnknownAuto or KingInstaller so Android Auto shows it (see the install guide). New, experimental: Layby can also try to fix this itself with <b>Fix now</b>.</sub></p>
 
 ---
 
@@ -210,14 +210,20 @@ location. Details: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 1. Download the latest `Layby-vX.Y.Z.apk` from the [**Releases**](../../releases) page.
 2. Install it with a tool that installs apps the way the Play Store does, so Android Auto shows them.
-   Common choices are **AA Enabler** or **UnknownAuto**. Android Auto's own "Unknown sources"
+   Common choices are **AAAI** (free, open source, has Layby in its catalogue), **AA Enabler** or **UnknownAuto**. Android Auto's own "Unknown sources"
    option is not enough for this kind of app.
 3. In Android Auto, turn on developer mode (*Settings → Android Auto → tap Version 10 times*), then
    in the ⋮ menu → *Developer settings* turn on **Unknown sources**.
 4. Android Auto → **Customise launcher** → tick **Layby**.
 5. Open **Layby on the phone**: pick your services and sign in to each one once.
 
-Updates: install the new APK over the old one, **without uninstalling**. Your sign-ins and settings stay.
+**Layby's own fix (experimental, an alternative, not the usual way).** If you installed Layby by just tapping the
+file, open it: a yellow warning says *Android Auto is hiding Layby*. Tap **Fix now** and Layby reinstalls itself the
+way Android Auto expects, keeping your settings. It works on many phones but not all (some Xiaomi, Honor and realme
+phones ignore it); if Layby then says it didn't work, use an installer as above.
+
+Updates: install the new APK over the old one, **without uninstalling**. Your sign-ins and settings stay. Inside
+Layby, the update banner's **Install** button does this the same way as *Fix now*.
 
 **Layby installed but not showing in Android Auto?** Android Auto remembers apps it rejected:
 1. Uninstall Layby.
