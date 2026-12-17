@@ -291,7 +291,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
             v.settings.javaScriptEnabled = true
             v.settings.domStorageEnabled = true
             v.settings.mediaPlaybackRequiresUserGesture = false
-            v.webViewClient = RetroClient(context) { web = null; stopGame(); lockMsg = tr("The game stopped because the phone ran low on memory. Pick it again to carry on."); renderList() }
+            v.webViewClient = RetroClient(context) { web = null; stopGame(); lockMsg = tr("The game stopped because the phone ran low on memory. Pick it again to carry on."); lockTitle = if (RetroClient.active) tr("Retro console") else null; renderList() }
             v.webChromeClient = object : WebChromeClient() {
                 override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
                     if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) GameDiag.jsErrors++

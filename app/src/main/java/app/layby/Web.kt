@@ -162,6 +162,9 @@ class CarHubWebClient(onGone: ((String?) -> Unit)? = null) : SafeWebClient(onGon
         val scheme = request.url.scheme ?: return true
         if (scheme != "http" && scheme != "https") return true
         if (!request.isForMainFrame) return false
+        // Streaming turned off in Sections: a link to one of your services doesn't open it
+        val c = view.context
+        if (!Tiles.on(c, "x:streaming") && Sites.forUrl(c, request.url.toString()) != null) return true
         // "Get our app" pages (Play Store, App Store) instead of the video: stay on the service's page.
         val host = request.url.host.orEmpty()
         val path = request.url.path.orEmpty()
