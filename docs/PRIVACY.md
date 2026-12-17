@@ -92,6 +92,8 @@ who searched.
 
 Entering a Premium code sends the code and an anonymous fingerprint of your phone (a one-way hash, not the phone's ID) to Layby's Supabase project, once, to check it. Nothing else is sent.
 
+**Send full configuration.** Nothing leaves the phone until you tap it and pick where to send it (e-mail, chat…). It contains Layby's settings, phone and Android Auto versions, and the car screen diary: when the car screen opened, its size, errors, and (from 4.1.0-beta2) Live TV's back and home buttons and where the next few taps landed after closing a channel, to find touch problems. No passwords or sign-ins.
+
 **Buying Premium (from 3.2.4-beta8).** Premium is bought in Layby's Ko-fi shop, or (from 17 December 2026) with a one-time Ko-fi tip of about €5 or more. Ko-fi sends Layby's server a notice of the order or tip; the server checks it, creates your code and emails it to the address you gave Ko-fi, using Resend. Layby's server keeps the Ko-fi transaction number, the amount, the currency, whether it was an order or a tip, and the code, not your name or email. Ko-fi's and Resend's own privacy policies apply to what you give them.
 
 **Invites (from 3.2.4-beta8).** Opening the Premium page asks Layby's server for this phone's invite code, using the same anonymous fingerprint. Entering a friend's invite code links the two fingerprints; the first time Layby then opens on your car screen, the server marks that invite as counted. Nothing else is sent: no names, numbers or contacts, and sharing your code is done by you, with the share menu.

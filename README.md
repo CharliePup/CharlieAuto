@@ -203,7 +203,7 @@ download one yourself from the [**Releases**](../../releases) page: betas are th
 off and install the latest finished version over it. Betas can have rough edges: please
 [open an issue](../../issues/new) if something breaks.
 
-**Now in beta (4.1.0-beta1):** for rooted phones, Layby works as an **LSPosed / Vector module**, so Android Auto lists it without an installer app. See [Rooted phones](docs/INSTALL.md#rooted-phones-lsposed-or-vector-from-410-beta1) in the install guide.
+**Now in beta (4.1.0-beta2):** for rooted phones, Layby works as an **LSPosed / Vector module**, so Android Auto lists it without an installer app. Also: Live TV's ← acts once the tap has finished, and Metrolist, VIVI Music and other YouTube Music players are recognised as music apps. See [Rooted phones](docs/INSTALL.md#rooted-phones-lsposed-or-vector-from-410-beta1) in the install guide.
 
 ## Privacy
 
