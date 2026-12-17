@@ -80,7 +80,7 @@ class MainActivity : AppCompatActivity() {
     /** Hidden only when the user taps "It works, hide" (per installer, so it comes back if Layby is reinstalled badly). */
     private fun installerHideKey() = "installer_warn_hidden_" + (Diagnostics.installer(this) ?: "none")
 
-    private fun installerWarning() = !Diagnostics.installerLooksOk(Diagnostics.installer(this)) &&
+    private fun installerWarning() = !XposedState.active() && !Diagnostics.installerLooksOk(Diagnostics.installer(this)) &&
         !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(installerHideKey(), false)
 
     private fun allTexts(v: View): List<TextView> = when (v) {

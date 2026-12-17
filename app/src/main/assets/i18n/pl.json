@@ -1180,5 +1180,6 @@
  "Car Park Chase": "Pościg na parkingu",
  "Layby 8-bit: pick up every coin in the car park and dodge the wardens. A turbo turns the tables. D-pad to drive.": "Layby 8-bit: zbierz wszystkie monety na parkingu i unikaj parkingowych. Turbo odwraca role. Krzyżak do jazdy.",
  "1 player · 8-bit": "1 gracz · 8-bit",
- "Updates come from the app you installed Layby with": "Aktualizacje przychodzą z aplikacji, za pomocą której zainstalowano Layby"
+ "Updates come from the app you installed Layby with": "Aktualizacje przychodzą z aplikacji, za pomocą której zainstalowano Layby",
+ "The LSPosed/Vector module is on: Android Auto lists Layby whatever installed it.": "Moduł LSPosed/Vector jest włączony: Android Auto pokazuje Layby niezależnie od tego, czym je zainstalowano."
 }

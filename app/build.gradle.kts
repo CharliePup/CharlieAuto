@@ -13,8 +13,8 @@ android {
         applicationId = "app.layby"
         minSdk = 26
         targetSdk = 35
-        versionCode = 114
-        versionName = "4.0.0"
+        versionCode = 115
+        versionName = "4.1.0-beta1"
     }
 
     // Release signing: the key is never stored in the repository. GitHub Actions passes it in from
@@ -60,6 +60,8 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.4.1")
     implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
     implementation("androidx.mediarouter:mediarouter:1.7.0")
+    // LSPosed / Vector module API: provided by the framework on rooted phones, so compile-only.
+    compileOnly("de.robv.android.xposed:api:82")
     // Unit tests on pure logic only (no screen, network or disk): run by CI on every build.
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

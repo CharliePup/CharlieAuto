@@ -1180,5 +1180,6 @@
  "Car Park Chase": "停车场大追逐",
  "Layby 8-bit: pick up every coin in the car park and dodge the wardens. A turbo turns the tables. D-pad to drive.": "Layby 8-bit：收集停车场里的所有金币，躲开管理员。加速道具能反败为胜。用方向键驾驶。",
  "1 player · 8-bit": "1 名玩家 · 8-bit",
- "Updates come from the app you installed Layby with": "更新由你安装 Layby 时使用的应用提供"
+ "Updates come from the app you installed Layby with": "更新由你安装 Layby 时使用的应用提供",
+ "The LSPosed/Vector module is on: Android Auto lists Layby whatever installed it.": "LSPosed/Vector 模块已开启：无论用什么安装，Android Auto 都会显示 Layby。"
 }

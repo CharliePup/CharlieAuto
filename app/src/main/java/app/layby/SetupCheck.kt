@@ -48,8 +48,10 @@ object SetupCheck {
     fun items(c: Context, carConnected: Boolean?): List<Item> {
         val out = ArrayList<Item>()
         val inst = Diagnostics.installer(c)
-        val okInstall = Diagnostics.installerLooksOk(inst)
-        out += Item(okInstall, if (okInstall) tr("Installed the right way") else tr("Android Auto may hide Layby"),
+        val viaModule = XposedState.active()
+        val okInstall = viaModule || Diagnostics.installerLooksOk(inst)
+        if (viaModule) out += Item(true, tr("Installed the right way"), tr("The LSPosed/Vector module is on: Android Auto lists Layby whatever installed it."))
+        else out += Item(okInstall, if (okInstall) tr("Installed the right way") else tr("Android Auto may hide Layby"),
             if (okInstall) tr("Installed by %1\$s. Android Auto should list Layby.", Diagnostics.installerName(inst))
             else tr("Installed by %1\$s. Android Auto only lists apps that look like they came from Google Play: tap Fix, or reinstall with one of the apps in step 1.", Diagnostics.installerName(inst)),
             if (okInstall) null else tr("Fix"), if (okInstall) null else { c -> (c as? android.app.Activity)?.let { AaInstall.start(it) } })

@@ -63,6 +63,11 @@
             android:value="5" />
         <meta-data android:name="distractionOptimized" android:value="true" />
         <meta-data android:name="android.max_aspect" android:value="4.0" />
+        <!-- LSPosed / Vector module (rooted phones only): see XposedHook. Ignored everywhere else. -->
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="Lets Android Auto list Layby without an installer app" />
+        <meta-data android:name="xposedminversion" android:value="82" />
+        <meta-data android:name="xposedscope" android:resource="@array/xposedscope" />
 
         <activity
             android:name=".MainActivity"
