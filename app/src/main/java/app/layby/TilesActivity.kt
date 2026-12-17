@@ -23,7 +23,7 @@ class TilesActivity : AppCompatActivity() {
     private fun render() {
         col.removeAllViews()
         val u = ui
-        val all = Tiles.all(this)
+        val all = Tiles.all(this).filter { Tiles.on(this, it.key) } // a section turned off in Sections takes its tiles with it
         val hidden = Tiles.hidden(this)
         col.addView(u.note(tr("Top of the list = first tile on the car. Streaming services and phone apps are removed from their own screens; ") +
             tr("built-in tiles can be hidden here. Changes show the next time the car's home screen opens.")))

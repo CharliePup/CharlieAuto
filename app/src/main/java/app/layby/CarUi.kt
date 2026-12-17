@@ -58,7 +58,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val saver = ScreensaverView(ctx) { showHome() }.apply { visibility = GONE }
     private val mirror = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = GONE }
     private val mirrorHint = TextView(ctx)
-    private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { showMirror(NowPlaying.SPOTIFY) }; onOpenPlayer = { openMusic() } }
+    private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { if (Tiles.on(context, "x:phone")) showMirror(NowPlaying.SPOTIFY) }; onOpenPlayer = { openMusic() } }
     private val books = BooksView(ctx).apply { visibility = GONE }
     private val videos = VideosView(ctx).apply { visibility = GONE }
     private val media = MediaView(ctx).apply { visibility = GONE }
@@ -344,7 +344,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (tv.visibility == VISIBLE) { if (!tv.back()) showHome(); return }
         when {
             fullscreen.visibility == VISIBLE -> { fsCallback?.onCustomViewHidden(); hideFullscreen() }
-            home.visibility == VISIBLE -> if (web.url != null) showWeb()
+            home.visibility == VISIBLE -> if (web.url != null && !streamingPageOff()) showWeb()
             web.canGoBack() -> web.goBack()
             else -> showHome()
         }
@@ -724,7 +724,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
     /** The player's Lyrics button: the lyrics screen, whose Player button comes back. */
     fun lyricsFromPlayer() {
-        if (isDriving) return
+        if (isDriving || sectionOff("b:spotify")) return
         musicOpen = false; setCover(false)
         if (lyrics.visibility != VISIBLE) showLyrics()
     }
@@ -840,7 +840,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     fun simpleStepTv(delta: Int) { if (tv.visibility == VISIBLE) tv.stepChannel(delta) }
 
     /** Plays a phone video picked in the car's list. */
-    fun simplePlayVideo(id: Long) { showVideos(); videos.playById(id) }
+    fun simplePlayVideo(id: Long) { showVideos(); if (videos.visibility == VISIBLE) videos.playById(id) }
 
     /** Jumps in whatever is playing (negative = back). */
     fun simpleSeek(seconds: Int) {
@@ -894,9 +894,10 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
         updateHomeNow()
 
-        if (find == null) homeContent.addView(pill("🔎  " + tr("Find a film or series")) { CarController.openKeyboard?.invoke() },
+        val streamingOn = Tiles.on(c, "x:streaming")
+        if (find == null && streamingOn) homeContent.addView(pill("🔎  " + tr("Find a film or series")) { CarController.openKeyboard?.invoke() },
             LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
-        find?.let { findSection(c, it) }
+        if (streamingOn) find?.let { findSection(c, it) }
 
         // A new version is out: a short note (installing happens on the phone, not while driving)
         Updates.check(c) { if (home.visibility == VISIBLE) rebuildHome() }
@@ -1328,16 +1329,25 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** A switch changed in Sections on the phone: the home shows it at once, and a part turned off closes. */
     fun refreshSections() {
+        refreshSideButton()
+        driveMusic.setLyricsAllowed(!sectionOff("b:spotify"))
         driveViewButton?.visibility = if (sectionOff("b:spaceship")) GONE else VISIBLE
         val open = listOf(tv to "b:tv", lyrics to "b:spotify", books to "b:books", videos to "b:videos", media to "b:media",
             ship to "b:spaceship", saver to "b:saver", mirror to "b:remoteplay")
         val game = GameInput.current
         val gameKey = if (game?.mode == Game.RETRO) "b:retro" else "b:games"
-        val siteOpen = web.visibility == VISIBLE && web.url?.let { u -> Sites.load(context).any { Site.shownHost(it.url) == Site.shownHost(u) } } == true
+        // the web page stays loaded under the other screens: a service's page is "open" only when nothing covers it
+        val pageOff = streamingPageOff()
+        if (pageOff) web.evaluateJavascript(Js.PAUSE_ALL, null)
+        val pageShown = pageOff && listOf(games, ship, media, videos, books, lyrics, saver, mirror, tv, home).none { it.visibility == VISIBLE }
+        if (sectionOff("b:books")) books.pause() // an audiobook stops with its section
         val closing = open.any { (v, k) -> v.visibility == VISIBLE && sectionOff(k) } ||
-            (games.visibility == VISIBLE && sectionOff(gameKey)) || (siteOpen && sectionOff("x:streaming"))
+            (games.visibility == VISIBLE && sectionOff(gameKey)) || pageShown
         if (closing) showHome() else if (home.visibility == VISIBLE) rebuildHome()
     }
+
+    /** A streaming service's page is loaded while Streaming is turned off in Sections. */
+    private fun streamingPageOff() = sectionOff("x:streaming") && web.url?.let { Sites.forUrl(context, it) != null } == true
 
     /** Is this part of Layby turned off in Sections on the phone? */
     private fun sectionOff(key: String) = !Tiles.on(context, key)

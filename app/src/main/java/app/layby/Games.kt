@@ -274,6 +274,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
 
     fun play(g: Game) {
         val retro = g.mode == Game.RETRO
+        if (!Tiles.on(context, if (retro) "b:retro" else "b:games")) return // turned off in Sections
         val free = g.id == "scores" // looking at the boards isn't a game
         if (retro && !Premium.unlocked(context)) {
             showLocked(tr("The retro console is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."), tr("Retro console"))

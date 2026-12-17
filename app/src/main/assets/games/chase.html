@@ -8,15 +8,15 @@ const DIFF = [{ ws: 0.82, lives: 5, turbo: 2 }, { ws: 0.93, lives: 4, turbo: 1 }
 const dif = () => DIFF[L.level] || DIFF[1];
 
 const T8 = {
-  en: { ready: 'READY!', level: 'LEVEL', clear: 'CAR PARK CLEARED!', lives: 'CARS', start: 'A to start' },
-  it: { ready: 'PRONTI!', level: 'LIVELLO', clear: 'PARCHEGGIO RIPULITO!', lives: 'AUTO', start: 'A per iniziare' },
-  es: { ready: '¡LISTOS!', level: 'NIVEL', clear: '¡APARCAMIENTO LIMPIO!', lives: 'COCHES', start: 'A para empezar' },
-  de: { ready: 'BEREIT!', level: 'LEVEL', clear: 'PARKHAUS GESCHAFFT!', lives: 'AUTOS', start: 'A zum Starten' },
-  pl: { ready: 'GOTOWI!', level: 'POZIOM', clear: 'PARKING WYCZYSZCZONY!', lives: 'AUTA', start: 'A, aby zacząć' },
-  fr: { ready: 'PRÊTS !', level: 'NIVEAU', clear: 'PARKING NETTOYÉ !', lives: 'VOITURES', start: 'A pour commencer' },
-  tr: { ready: 'HAZIR!', level: 'SEVİYE', clear: 'OTOPARK TEMİZ!', lives: 'ARABA', start: 'Başlamak için A' },
-  zh: { ready: '准备！', level: '关卡', clear: '停车场清空了！', lives: '赛车', start: '按 A 开始' },
-  ar: { ready: '!استعد', level: 'المستوى', clear: '!تم تنظيف الموقف', lives: 'سيارات', start: 'اضغط A للبدء' },
+  en: { ready: 'READY!', level: 'LEVEL', clear: 'CAR PARK CLEARED!' },
+  it: { ready: 'PRONTI!', level: 'LIVELLO', clear: 'PARCHEGGIO RIPULITO!' },
+  es: { ready: '¡LISTOS!', level: 'NIVEL', clear: '¡APARCAMIENTO LIMPIO!' },
+  de: { ready: 'BEREIT!', level: 'LEVEL', clear: 'PARKHAUS GESCHAFFT!' },
+  pl: { ready: 'GOTOWI!', level: 'POZIOM', clear: 'PARKING WYCZYSZCZONY!' },
+  fr: { ready: 'PRÊTS !', level: 'NIVEAU', clear: 'PARKING NETTOYÉ !' },
+  tr: { ready: 'HAZIR!', level: 'SEVİYE', clear: 'OTOPARK TEMİZ!' },
+  zh: { ready: '准备！', level: '关卡', clear: '停车场清空了！' },
+  ar: { ready: '!استعد', level: 'المستوى', clear: '!تم تنظيف الموقف' },
 };
 const t8 = k => (T8[L.lang] || T8.en)[k] || T8.en[k];
 
@@ -161,11 +161,12 @@ function step(dt) {
   flash += dt; waka = Math.max(0, waka - dt);
   for (const p of popups) p.t -= dt; popups = popups.filter(p => p.t > 0);
   if (!started) { started = true; newGame(); return; } // after the start screen, so the level picked there counts
+  const tapA = L.tapA(); // read every frame, so a press made while playing can't skip the Game Over screen
   const d = L.dir(999); if (d) player.want = d;
   if (phase === 'ready') { phaseT -= dt; if (phaseT <= 0) phase = 'play'; return; }
-  if (phase === 'dead') { phaseT -= dt; if (phaseT <= 0) { if (lives > 0) resetActors(); else { phase = 'over'; best = L.best('chase', score, false); } } return; }
+  if (phase === 'dead') { phaseT -= dt; if (phaseT <= 0) { if (lives > 0) resetActors(); else { phase = 'over'; phaseT = 1; best = L.best('chase', score, false); } } return; }
   if (phase === 'clear') { phaseT -= dt; if (phaseT <= 0) { level++; newLevel(); } return; }
-  if (phase === 'over') { if (L.tapA()) newGame(); return; }
+  if (phase === 'over') { phaseT -= dt; if (tapA && phaseT <= 0) newGame(); return; }
 
   // scatter / chase rhythm (paused while a turbo runs)
   if (turboT > 0) { turboT -= dt; if (turboT <= 0) { wardens.forEach(w => w.fright = false); chain = 0; } }
@@ -298,11 +299,7 @@ function render() {
   ctx.save(); ctx.font = `bold ${f}px monospace`;
   for (const p of popups) txt(p.s, ox + (p.x + 0.5) * TILE * k, oy + (HUD + (p.y - (1 - p.t)) * TILE) * k, f * 0.8, '#2ef0ff', 'center', false);
   txt(t8('level') + ' ' + (level || 1), ox + dw * 0.66, oy + 6.5 * k, k * 5.5, '#9fc7ff', 'center', false);
-  if (!started) {
-    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(ox, oy, dw, dh);
-    txt('CAR PARK CHASE', cx, oy + dh * 0.38, Math.min(dw / 11, k * 14), '#ffd23f');
-    if ((flash % 1) < 0.6) txt(t8('start'), cx, oy + dh * 0.6, k * 7, '#ffffff', 'center', false);
-  } else if (phase === 'ready') txt(t8('ready'), cx, ty + 2 * TILE * k, k * 8, '#ffd23f');
+  if (phase === 'ready') txt(t8('ready'), cx, ty + 2 * TILE * k, k * 8, '#ffd23f');
   else if (phase === 'clear') txt(t8('clear'), cx, ty + 2 * TILE * k, Math.min(k * 8, dw / 16), '#39ff7a');
   else if (phase === 'over') {
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(ox, oy, dw, dh);

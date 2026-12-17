@@ -4,7 +4,7 @@
 // Easy: lighter traffic (practice, not sent to the world boards). Hard: heavier, faster traffic.
 L.useLevels = true;
 let coins = [], combo = 0, comboT = 0, shakeRoad = 0;
-const TRAFFIC = [0.45, 0.8, 1.4];
+const TRAFFIC = [0.45, 1, 1.4]; // Normal unchanged: its scores go to the world boards
 let px, speed, dist, cars, over, boost, best = L.best('racer', 0), stripe = 0, started = false, treeScroll = 0;
 function reset() { px = 0; speed = 0.35; dist = 0; cars = []; over = false; boost = 1; started = true; coins = []; combo = 0; comboT = 0; }
 function scr(x, y) { const rw = Math.min(W * 0.56, H * 1.05), rx = (W - rw) / 2; return [rx + rw / 2 + x * rw * 0.38, y * H]; }

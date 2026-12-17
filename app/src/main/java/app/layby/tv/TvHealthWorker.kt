@@ -27,6 +27,7 @@ class TvHealthWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
 
     override fun doWork(): Result {
         val c = applicationContext
+        if (!app.layby.Tiles.on(c, "b:tv")) return Result.success() // Live TV turned off in Sections: no checks, no notifications
         TvSources.all(c).forEachIndexed { i, s ->
             val letter = 'A' + i
             val old = TvSources.status(c)[s.id]

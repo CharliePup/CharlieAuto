@@ -115,7 +115,11 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
     }
 
     /** Lyrics are for when you're parked: the button hides while driving. */
-    fun setParked(parked: Boolean) { lyricsBtn.visibility = if (parked) VISIBLE else GONE }
+    private var lyricsAllowed = Tiles.on(ctx, "b:spotify")
+    private var parkedNow = false
+    fun setParked(parked: Boolean) { parkedNow = parked; lyricsBtn.visibility = if (parked && lyricsAllowed) VISIBLE else GONE }
+    /** "Music · lyrics" turned on or off in Sections. */
+    fun setLyricsAllowed(on: Boolean) { lyricsAllowed = on; setParked(parkedNow) }
 
     private fun build() {
         player.setPadding(dp(24), dp(12), dp(24), dp(12))

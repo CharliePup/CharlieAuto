@@ -183,6 +183,7 @@ class ControllerActivity : AppCompatActivity(), SensorEventListener {
             .setTitle(tr("%1\$s wants to play", inv.fromName))
             .setMessage(g.title)
             .setPositiveButton(tr("Play")) { _, _ ->
+                if (!Tiles.on(this, "b:games")) { Hub.answer(this, false); Toast.makeText(this, tr("Turned off in Sections"), Toast.LENGTH_LONG).show(); return@setPositiveButton }
                 if (GameInput.startOnCar == null) { Toast.makeText(this, tr("Open Layby on the car screen first, then answer again"), Toast.LENGTH_LONG).show(); return@setPositiveButton }
                 if (!Premium.canPlay(this)) { Hub.answer(this, false); startGame(g); return@setPositiveButton }
                 Hub.answer(this, true)
@@ -211,6 +212,7 @@ class ControllerActivity : AppCompatActivity(), SensorEventListener {
                     .setTitle(tr("Ask %1\$s to play", peer.name))
                     .setItems(games.map { it.icon + "  " + it.title }.toTypedArray()) { _, i ->
                         val g = games[i]
+                        if (!Tiles.on(this, "b:games")) { Toast.makeText(this, tr("Turned off in Sections"), Toast.LENGTH_LONG).show(); return@setItems }
                         if (GameInput.startOnCar == null) { Toast.makeText(this, tr("Open Layby on the car screen first, then pick the game again"), Toast.LENGTH_LONG).show(); return@setItems }
                         if (!Premium.canPlay(this)) { startGame(g); return@setItems }
                         Hub.ping(this, peer, g.id)
