@@ -39,7 +39,7 @@ playlists, your Plex, Jellyfin, Emby or Kodi library, or the videos on your phon
 in time with the song; listen to free audiobooks with the text following along; play games with your phone
 as the controller, alone or online with friends; or just look at a calm screensaver or one of 17 Spaceship
 cockpits. You sign in to your services once on the phone, and the car screen uses the same sign-ins.
-Free and open source, in eight languages (nine in the beta, with Simplified Chinese), for cars with a touchscreen or a knob or touchpad.
+Free and open source, in nine languages, for cars with a touchscreen or a knob or touchpad.
 
 > **Parked use only.** Layby hides videos and web pages as soon as the car moves (the sound keeps playing).
 > There is no setting to turn this off, by design. The only thing shown while moving is Spaceship mode's calm
@@ -75,7 +75,7 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 | ![High scores for today, this week, this month and this year](docs/screenshots/19-high-scores.png) | ![Snake](docs/screenshots/20-snake.png) |
 | **High scores** by day, week, month and year | **Snake** |
 | ![Who is it? Your board of faces, your secret person and the questions asked so far](docs/screenshots/25-who-is-it.png) | ![Four in a row against the computer](docs/screenshots/26-four-in-a-row.png) |
-| **Who is it?** (beta): ask yes/no questions on the phone to find the other player's secret face, against the computer or online | **Four in a row** against the computer |
+| **Who is it?**: ask yes/no questions on the phone to find the other player's secret face, against the computer or online | **Four in a row** against the computer |
 | ![Tanks: two tanks in an arena with walls](docs/screenshots/27-tanks.png) | ![Racer: dodge the traffic on a highway at speed](docs/screenshots/28-racer.png) |
 | **Tanks:** a duel in an arena with walls | **Racer:** dodge the traffic, with a boost on A |
 
@@ -131,7 +131,7 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
   shortcut to Spotify, if installed.
 - **Phone app** to sign in, manage services and playlists, and watch Live TV on the phone itself.
 - **In your language.** The app and the games are in English, Italian, Spanish, German, Polish, French,
-  Turkish and Arabic (Simplified Chinese too in the beta), set in *Help & settings › Language*. The install
+  Turkish, Arabic and Simplified Chinese, set in *Help & settings › Language*. The install
   guide is in the first eight.
 - **Update notice.** Layby tells you when a new version is out (on the phone and on the car's home screen);
   installing always happens on the phone.
@@ -158,7 +158,18 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 - **Fill the screen:** a button stretches the video over the whole car display; long-press to choose which part stays in view.
 - **Sound and picture in sync:** if the car plays sound ahead of the picture, set a small delay in Help & settings › Advanced settings and help.
 - **VPN for Layby:** send only Layby's pages and Live TV through your own VPN (WireGuard, SOCKS5 or HTTP); the rest of the phone is untouched.
-- **Layby Premium:** €5 once in Layby's [Ko-fi shop](https://ko-fi.com/s/4e071f731c) (the code arrives by email), or free when 2 friends join with your invite code (from 3.2.4-beta8). Layby itself stays free and open source.
+- **Layby Premium:** €5 once in Layby's [Ko-fi shop](https://ko-fi.com/s/4e071f731c) (the code arrives by email), or free when 2 friends join with your invite code (from 4.0). Layby itself stays free and open source.
+
+**New in 4.0**
+
+- **Sections:** one switch for each part of Layby on the phone; what you turn off leaves the car and the phone app.
+- **Car Park Chase (8-bit),** a new game: pick up every coin and dodge the wardens.
+- **Easier games:** every game starts on Easy, and Easy and Normal are gentler. Game Over can't be skipped by a press made while playing.
+- **Steering-wheel next/previous change channel** on Live TV.
+- **Fix now:** no crash on renamed installs; on OPPO, Nothing and Motorola Layby leads with the installer apps.
+- **The popcorn-tub icon,** themed on Android 13+.
+- **Premium codes arrive by email automatically** for the Ko-fi shop and for tips of €5 or more; or free with 2 friends.
+- **Installed from an F-Droid app or Obtainium?** Layby leaves updates to it.
 
 **New in 3.2**
 
