@@ -129,7 +129,7 @@ Si votre téléphone est rooté avec LSPosed ou Vector, vous pouvez vous passer 
 2. Dans LSPosed (ou Vector) › Modules, activez **Layby** et cochez **Android Auto** dans sa portée.
 3. Forcez l'arrêt d'Android Auto (Paramètres › Applications › Android Auto › Forcer l'arrêt), puis branchez la voiture.
 
-Android Auto affiche alors Layby quelle que soit la façon dont il a été installé, et les mises à jour s'installent comme pour toute appli. Seulement dans Android Auto, et seulement pour Layby, la réponse à « qui l'a installé » devient Google Play. La *vérification de la configuration* de Layby indique quand le module est actif.
+Android Auto affiche alors Layby quelle que soit la façon dont il a été installé, et les mises à jour s'installent comme pour toute appli. Seulement dans Android Auto, et seulement pour Layby, la réponse à « qui l'a installé » devient Google Play. La *Vérification de la configuration* de Layby indique quand le module est actif.
 
 ## Mises à jour
 

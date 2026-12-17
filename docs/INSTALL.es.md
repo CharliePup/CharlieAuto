@@ -129,7 +129,7 @@ Si tu móvil tiene root con LSPosed o Vector, puedes prescindir de la app instal
 2. En LSPosed (o Vector) › Módulos, activa **Layby** y marca **Android Auto** en su ámbito.
 3. Fuerza la detención de Android Auto (Ajustes › Aplicaciones › Android Auto › Forzar detención) y conecta el coche.
 
-Android Auto mostrará Layby sin importar cómo se instaló, y las actualizaciones se instalan como en cualquier app. Solo dentro de Android Auto, y solo para Layby, la respuesta a "quién lo instaló" pasa a ser Google Play. La *comprobación de la configuración* de Layby indica cuándo el módulo está activo.
+Android Auto mostrará Layby sin importar cómo se instaló, y las actualizaciones se instalan como en cualquier app. Solo dentro de Android Auto, y solo para Layby, la respuesta a "quién lo instaló" pasa a ser Google Play. La *Comprobación de configuración* de Layby indica cuándo el módulo está activo.
 
 ## Actualizaciones
 

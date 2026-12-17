@@ -129,7 +129,7 @@ Hat dein Handy Root mit LSPosed oder Vector, brauchst du die Installer-App nicht
 2. Schalte in LSPosed (oder Vector) › Module **Layby** ein und hake im Bereich **Android Auto** an.
 3. Beende Android Auto erzwungen (Einstellungen › Apps › Android Auto › Stopp erzwingen) und verbinde dann das Auto.
 
-Android Auto zeigt Layby dann an, egal wie es installiert wurde, und Updates installieren sich wie bei jeder App. Nur in Android Auto und nur für Layby lautet die Antwort auf „wer hat es installiert“ dann Google Play. Der *Einrichtungs-Check* in Layby zeigt, wann das Modul aktiv ist.
+Android Auto zeigt Layby dann an, egal wie es installiert wurde, und Updates installieren sich wie bei jeder App. Nur in Android Auto und nur für Layby lautet die Antwort auf „wer hat es installiert“ dann Google Play. Die *Einrichtungsprüfung* in Layby zeigt, wann das Modul aktiv ist.
 
 ## Updates
 
