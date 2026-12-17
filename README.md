@@ -119,6 +119,7 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 - **My teams.** Pick teams or whole competitions (football leagues, Formula 1 or your F1 team, NBA, NFL,
   NHL, MLB): the home screen shows each one's next game or session.
 - **Your order.** Put the car screen's tiles in the order you like and hide the ones you don't use.
+- **Sections** (from 4.0). One switch for each part of Layby: Live TV, streaming, Continue watching, My media, music, phone videos, books, games, retro console, cockpit, screensaver, phone apps and sport. A section you turn off disappears from the car and from the phone app, and comes back as it was when you turn it on again. Video while moving has no switch: it is always off.
 - **Your phone apps on the car.** Add any app from your phone as a tile: tapping it opens the app and
   shows the phone screen on the car display (parked only).
 - **Optional ad and tracker blocking** for the websites shown in Layby (off by default).
@@ -153,7 +154,7 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 **New in 3.0**
 
 - **17 cockpits in Spaceship mode:** futuristic, classic GT and cartoon looks, with a picker on the car screen.
-- **Games on the car, your phone as the controller** (parked): Kart with tilt steering, Briscola and Burraco against the computer or friends online, Snake, Four in a row, Tanks, Tilt racer and more. One free game a day; all of them with Premium.
+- **Games on the car, your phone as the controller** (parked): Kart with tilt steering, Briscola and Burraco against the computer or friends online, Frontline (a 5 vs 5 flag battle), Air hockey, Bumper sumo, Car Park Chase (8-bit), Snake, Four in a row, Tanks, Tilt racer and more. Easy, Normal and Hard levels; every game starts on Easy. One free game a day; all of them with Premium.
 - **Fill the screen:** a button stretches the video over the whole car display; long-press to choose which part stays in view.
 - **Sound and picture in sync:** if the car plays sound ahead of the picture, set a small delay in Help & settings › Advanced settings and help.
 - **VPN for Layby:** send only Layby's pages and Live TV through your own VPN (WireGuard, SOCKS5 or HTTP); the rest of the phone is untouched.
