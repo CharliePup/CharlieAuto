@@ -207,6 +207,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     // ---------- navigation ----------
 
     fun open(url: String, desktopMode: Boolean) {
+        if (sectionOff("x:streaming") && Sites.forUrl(context, url) != null) { showHome(); return } // Streaming turned off in Sections
         lastOwn = null // something new takes over the players
         Stats.track(context, "service_open", mapOf("service" to Stats.serviceName(url)))
         exitFullscreen()
@@ -488,6 +489,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private var findPick: WhereToWatch.Title? = null
 
     fun startFind(q: String) {
+        if (sectionOff("x:streaming")) return // Find belongs to Streaming
         find = Triple(q, null, false); findPick = null
         rebuildHome(); home.scrollTo(0, 0)
         Stats.track(context, "feature_open", mapOf("feature" to "where_to_watch"))
@@ -1343,6 +1345,11 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (pageOff) web.evaluateJavascript(Js.PAUSE_ALL, null)
         val pageShown = pageOff && listOf(games, ship, media, videos, books, lyrics, saver, mirror, tv, home).none { it.visibility == VISIBLE }
         if (sectionOff("b:books")) books.pause() // an audiobook stops with its section
+        if (sectionOff("b:videos")) videos.pause()
+        if (sectionOff("b:media")) media.pause()
+        // play/pause and the media card no longer pick up something whose section is off
+        if ((lastOwn == "books" && sectionOff("b:books")) || (lastOwn == "videos" && sectionOff("b:videos")) || (lastOwn == "media" && sectionOff("b:media"))) lastOwn = null
+        lyrics.allowSpotifyApp(!sectionOff("x:phone"))
         val closing = open.any { (v, k) -> v.visibility == VISIBLE && sectionOff(k) } ||
             (games.visibility == VISIBLE && sectionOff(gameKey)) || pageShown
         if (closing) showHome() else if (home.visibility == VISIBLE) rebuildHome()

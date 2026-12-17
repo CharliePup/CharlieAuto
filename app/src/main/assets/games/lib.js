@@ -8,7 +8,7 @@ const L = {
   tapA() { const t = this._pa || (this.a && !this._a); this._pa = false; this._a = this.a; return t; },
   // On the Game Over screen: true for an A press made there, after a short pause, so a press from the game
   // itself (boost, fire) can't skip the screen. Call it only while the game is over.
-  again(waitMs = 800) { const n = performance.now(); if (!this._ovLast || n - this._ovLast > 250) { this._ovStart = n; this.tapA(); } this._ovLast = n; return n - this._ovStart > waitMs && this.tapA(); },
+  again(waitMs = 800) { const n = performance.now(); if (!this._ovLast || n - this._ovLast > 250) { this._ovStart = n; this.tapA(); } this._ovLast = n; const t = this.tapA(); return n - this._ovStart > waitMs && t; }, // presses during the pause are dropped
   tapB() { const t = this._pb || (this.b && !this._b); this._pb = false; this._b = this.b; return t; },
   // D-pad style direction from the stick: 'l','r','u','d' once per push, repeating while held
   dir(repeatMs = 160) {

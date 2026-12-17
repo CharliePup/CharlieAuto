@@ -110,6 +110,7 @@ object Hub {
     private fun received(c: Context, fromId: String, name: String, gameId: String) {
         val g = Games.byId(gameId) ?: return
         if (g.id !in Games.PINGABLE) return
+        if (!Tiles.on(c, "b:games")) return // Games turned off in Sections: no invitations
         // Only from someone in your friends list, and with the name you saved for them (nobody can pretend to be "Mum").
         val code = peers[fromId]?.code ?: return
         val friend = Friends.all(c).firstOrNull { it.code == code } ?: return
