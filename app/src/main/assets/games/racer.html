@@ -10,7 +10,7 @@ function reset() { px = 0; speed = 0.35; dist = 0; cars = []; over = false; boos
 function scr(x, y) { const rw = Math.min(W * 0.56, H * 1.05), rx = (W - rw) / 2; return [rx + rw / 2 + x * rw * 0.38, y * H]; }
 reset();
 loop(dt => {
-  if (over) { if (L.tapA()) reset(); }
+  if (over) { if (L.again()) reset(); }
   else {
     const target = 0.35 + Math.min(0.9, dist / 4000);
     speed += ((L.b ? 0.15 : (L.a && boost > 0 ? target * 1.7 : target)) - speed) * dt * 2;

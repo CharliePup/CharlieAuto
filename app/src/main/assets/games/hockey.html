@@ -62,7 +62,7 @@ function goal(side) { // side 0: you scored
 }
 let _view = { ox: 0, oy: 0, k: 1 };
 loop(dt => {
-  if (over) { if (L.tapA()) reset(true); }
+  if (over) { if (L.again()) reset(true); }
   else {
     serveT -= dt;
     const st = L.stick(0.1), sp = L.a ? 150 : 115;

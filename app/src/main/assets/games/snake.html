@@ -19,7 +19,7 @@ reset();
 loop(dt => {
   animT += dt;
   const d = L.dir(999); if (d) queue.push(d);
-  if (over) { if (L.tapA()) reset(); } else {
+  if (over) { if (L.again()) reset(); } else {
     t += dt; if (t > 1 / speed) { t = 0;
       while (queue.length) { const q = queue.shift(); if (q === 'l' && dirx !== 1) { dirx = -1; diry = 0; break; } if (q === 'r' && dirx !== -1) { dirx = 1; diry = 0; break; } if (q === 'u' && diry !== 1) { dirx = 0; diry = -1; break; } if (q === 'd' && diry !== -1) { dirx = 0; diry = 1; break; } }
       const rows = Math.round(N * 0.6); let h = [snake[0][0] + dirx, snake[0][1] + diry];

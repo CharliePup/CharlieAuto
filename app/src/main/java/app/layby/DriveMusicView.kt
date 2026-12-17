@@ -76,6 +76,8 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
     private val glassDark = 0x66000000
     private val lyricsBtn = TextView(ctx)
 
+    private var lyricsAllowed = Tiles.on(ctx, "b:spotify")
+    private var parkedNow = false
     init {
         build()
         addView(backdrop, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -115,8 +117,6 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
     }
 
     /** Lyrics are for when you're parked: the button hides while driving. */
-    private var lyricsAllowed = Tiles.on(ctx, "b:spotify")
-    private var parkedNow = false
     fun setParked(parked: Boolean) { parkedNow = parked; lyricsBtn.visibility = if (parked && lyricsAllowed) VISIBLE else GONE }
     /** "Music · lyrics" turned on or off in Sections. */
     fun setLyricsAllowed(on: Boolean) { lyricsAllowed = on; setParked(parkedNow) }

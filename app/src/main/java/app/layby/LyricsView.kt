@@ -36,6 +36,10 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor")
 class LyricsView(ctx: Context) : FrameLayout(ctx) {
+    /** "Spotify's own app" (shown only while Phone apps and screen is on in Sections; set while init builds it). */
+    private var spotifyAppBtn: View? = null
+    fun allowSpotifyApp(on: Boolean) { spotifyAppBtn?.visibility = if (on) VISIBLE else GONE }
+
 
     /** Opens Spotify's own app on the car screen (screen sharing), with its own lyrics view. */
     var onOpenSpotifyApp: (() -> Unit)? = null
@@ -177,6 +181,7 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
                 setOnClickListener { onOpenPlayer?.invoke() }
             }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
             addView(TextView(ctx).apply {
+                spotifyAppBtn = this
                 text = tr("Spotify's own app  ›"); textSize = 12f; setTextColor(0xFFCCCCCC.toInt()); gravity = Gravity.CENTER
                 setPadding(dp(12), dp(6), dp(12), dp(6))
                 setOnClickListener { onOpenSpotifyApp?.invoke() }
@@ -415,7 +420,7 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
             0, 1 -> { list.addView(note(tr("Opening your Spotify library…"))); return }
             3 -> {
                 list.addView(note(tr("Spotify doesn't let other apps open your library. Use Up next or Search here, or Spotify's own app:")))
-                list.addView(chip(tr("Open Spotify's own app  ›"), true) { onOpenSpotifyApp?.invoke() }, LinearLayout.LayoutParams(WRAP, WRAP).apply { setMargins(dp(14), dp(6), 0, dp(10)) })
+                if (Tiles.on(context, "x:phone")) list.addView(chip(tr("Open Spotify's own app  ›"), true) { onOpenSpotifyApp?.invoke() }, LinearLayout.LayoutParams(WRAP, WRAP).apply { setMargins(dp(14), dp(6), 0, dp(10)) })
                 return
             }
         }
@@ -508,7 +513,7 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
             r == null -> { showInfo(tr("Couldn't reach the lyrics service. Check the phone's connection."), null) {}; return }
             r.instrumental -> { showInfo(tr("♪  Instrumental"), null) {}; return }
             !r.found -> {
-                if (controller?.packageName == NowPlaying.SPOTIFY) showInfo(tr("No lyrics found for this song."), tr("Spotify's own lyrics  ›")) { onOpenSpotifyApp?.invoke() }
+                if (controller?.packageName == NowPlaying.SPOTIFY && Tiles.on(context, "x:phone")) showInfo(tr("No lyrics found for this song."), tr("Spotify's own lyrics  ›")) { onOpenSpotifyApp?.invoke() }
                 else showInfo(tr("No lyrics found for this song."), null) {}
                 return
             }

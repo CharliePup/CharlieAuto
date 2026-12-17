@@ -768,7 +768,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             media.visibility == VISIBLE || media.isPlaying -> if (wantPlaying == null) media.playPause() else media.setPlaying(wantPlaying)
             tv.visibility == VISIBLE && tv.isPlaying -> if (wantPlaying == null) tv.playPause() else tv.setPlaying(wantPlaying)
             books.isPlaying || books.visibility == VISIBLE -> if (wantPlaying == null) books.playPause() else books.setPlaying(wantPlaying)
-            else -> web.evaluateJavascript(when (wantPlaying) { true -> Js.PLAY; false -> Js.PAUSE_ALL; null -> Js.PLAY_PAUSE }, null)
+            else -> if (streamingPageOff()) web.evaluateJavascript(Js.PAUSE_ALL, null) // Streaming turned off: its page stays paused
+                else web.evaluateJavascript(when (wantPlaying) { true -> Js.PLAY; false -> Js.PAUSE_ALL; null -> Js.PLAY_PAUSE }, null)
         }
     }
 
@@ -1255,6 +1256,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     fun showLyrics() {
         if (sectionOff("b:spotify")) { showHome(); return } // turned off in Sections
+        lyrics.allowSpotifyApp(!sectionOff("x:phone"))
         lastOwn = null // something new takes over the players
         Stats.track(context, "feature_open", mapOf("feature" to "spotify"))
         exitFullscreen()

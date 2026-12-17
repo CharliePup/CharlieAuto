@@ -98,7 +98,7 @@ function score1(winner) {
 let _view = { ox: 0, oy: 0, k: 1 };
 function view() { return _view; }
 loop(dt => {
-  if (over) { if (L.tapA()) { fx = []; tracks = []; reset(true); } }
+  if (over) { if (L.again()) { fx = []; tracks = []; reset(true); } }
   else if (banner > 0) { banner -= dt; L.tapA(); }
   else if (!me.dead && !cpu.dead) {
     const st = L.stick(), ox = me.x, oy = me.y;

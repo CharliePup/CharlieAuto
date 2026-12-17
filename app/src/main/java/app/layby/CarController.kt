@@ -312,6 +312,7 @@ object CarController {
     fun openFromPhone(url: String, desktop: Boolean): String? {
         val u = ui ?: return tr("Open Layby on the car screen first")
         if (isDriving) return tr("When parked")
+        if (!Tiles.on(u.context, "x:streaming") && Sites.forUrl(u.context, url) != null) return tr("Turned off in Sections")
         onPhoneOpen?.invoke()
         u.open(url, desktop)
         return null

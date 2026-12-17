@@ -255,7 +255,7 @@ function drawSoldier(m, t) {
   if (m.hp < 100) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(m.x - 2.5, m.y - 4.6, 5, 0.8); ctx.fillStyle = m.hp > 50 ? '#7dff6a' : m.hp > 25 ? '#ffd23f' : '#ff5a5a'; ctx.fillRect(m.x - 2.5, m.y - 4.6, 5 * m.hp / 100, 0.8); }
 }
 loop(dt => {
-  if (over) { if (L.tapA()) reset(); } else update(dt);
+  if (over) { if (L.again()) reset(); } else update(dt);
   const t = performance.now() / 1000, u = U();
   ctx.fillStyle = '#10160c'; ctx.fillRect(0, 0, W, H);
   const top = Math.max(u * 10, H * 0.1), k = Math.min((W - u * 3) / MAP.w, (H - top - u * 2) / MAP.h);

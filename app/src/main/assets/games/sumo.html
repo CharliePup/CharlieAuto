@@ -41,7 +41,7 @@ function ai(c, dt) {
   drive(c, ax * P.th, ay * P.th, dash, dt);
 }
 loop(dt => {
-  if (over) { if (L.tapA()) reset(); }
+  if (over) { if (L.again()) reset(); }
   else if (banner > 0) { banner -= dt; L.tapA(); }
   else {
     roundT += dt; if (roundT > 20) ring = Math.max(17, ring - dt * 1.0);

@@ -29,11 +29,14 @@ class TilesActivity : AppCompatActivity() {
             tr("built-in tiles can be hidden here. Changes show the next time the car's home screen opens.")))
         col.addView(u.section(tr("Order")))
         val c = u.card()
+        val full = Tiles.all(this).map { it.key }
+        // the arrows swap with the next tile shown here (tiles of sections turned off are skipped)
+        fun moveTo(t: Tiles.Tile, n: Tiles.Tile?) { if (n != null) Tiles.move(this, t.key, full.indexOf(n.key) - full.indexOf(t.key)); render() }
         all.forEachIndexed { i, t ->
             val off = t.key in hidden
             val pills = mutableListOf(
-                u.pill("↑", PhoneUi.BLUE) { Tiles.move(this, t.key, -1); render() }.apply { alpha = if (i > 0) 1f else 0.3f },
-                u.pill("↓", PhoneUi.BLUE) { Tiles.move(this, t.key, 1); render() }.apply { alpha = if (i < all.size - 1) 1f else 0.3f },
+                u.pill("↑", PhoneUi.BLUE) { moveTo(t, all.getOrNull(i - 1)) }.apply { alpha = if (i > 0) 1f else 0.3f },
+                u.pill("↓", PhoneUi.BLUE) { moveTo(t, all.getOrNull(i + 1)) }.apply { alpha = if (i < all.size - 1) 1f else 0.3f },
             )
             if (t.builtIn) pills += u.pill(if (off) tr("Hidden") else tr("Shown"), if (off) PhoneUi.MUTED else PhoneUi.GREEN, filled = !off) {
                 Tiles.setHidden(this, t.key, !off); render()
