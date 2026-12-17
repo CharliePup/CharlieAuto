@@ -524,6 +524,7 @@ object CarController {
         anchorX = x; anchorY = y
         tapRipple(x, y) // the car screen can't vibrate: a quick ring shows the tap landed
         val down = SystemClock.uptimeMillis()
+        downKind = "tap"
         send(MotionEvent.ACTION_DOWN, x, y, down)
         handler.postDelayed({ send(MotionEvent.ACTION_UP, x, y, down) }, 40)
     }
@@ -542,6 +543,7 @@ object CarController {
             // Some screens say where a swipe should go (e.g. the Spotify song list), whatever was tapped last.
             val t = ui?.scrollTarget(anchorX, anchorY)
             dragX = t?.x ?: anchorX; dragY = t?.y ?: anchorY; dragMoved = 0f
+            downKind = "swipe"
             send(MotionEvent.ACTION_DOWN, dragX, dragY, dragDown)
         }
         lastDx = distanceX * SCROLL_GAIN; lastDy = distanceY * SCROLL_GAIN
@@ -622,8 +624,11 @@ object CarController {
         val taken = root.dispatchTouchEvent(ev)
         ev.recycle()
         if (action == MotionEvent.ACTION_DOWN && CarLog.watchingTaps())
-            CarLog.tap(root.context, "tap ${x.toInt()},${y.toInt()} ${if (taken) "taken by" else "NOT taken, under it"}: ${viewAt(root, x, y)}")
+            CarLog.tap(root.context, "$downKind ${x.toInt()},${y.toInt()} ${if (taken) "taken by" else "NOT taken, under it"}: ${viewAt(root, x, y)}")
     }
+
+    /** For the diary: whether the last finger-down was a tap or the start of a swipe. */
+    private var downKind = "tap"
 
     /** For the diary: the innermost visible view under a point (its type and label), to see what a tap landed on. */
     private fun viewAt(root: View, x: Float, y: Float): String {

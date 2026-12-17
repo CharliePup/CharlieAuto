@@ -467,10 +467,14 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (lyrics.visibility == VISIBLE) return lyrics.scrollTarget()
         // Books: the middle (the book's page). Elsewhere (home, web pages, Live TV): where you last tapped, so
         // rows that scroll sideways still work, unless that was the sidebar, whose buttons don't scroll.
-        val centre = android.graphics.PointF((dp(SIDEBAR_DP) + width) / 2f, height / 2f)
+        // Where the sidebar really is: Settings › Car screen margins and Android Auto's own panels move everything
+        // (padding on this view). Using a fixed 0..76 dp here sent swipes that began after a tap on the sidebar to the
+        // sidebar's buttons when a margin was set, so a slightly moving finger on ← cancelled it (4.1.0-beta3 diary).
+        val sideR = paddingLeft + if (sidebar.visibility == VISIBLE) sidebar.width else 0
+        val centre = android.graphics.PointF((sideR + width - paddingRight) / 2f, (paddingTop + height - paddingBottom) / 2f)
         if (fullscreen.visibility == VISIBLE) return null
         if (books.visibility == VISIBLE || videos.visibility == VISIBLE || media.visibility == VISIBLE) return centre
-        return if (lastX < dp(SIDEBAR_DP)) centre else null
+        return if (lastX < sideR) centre else null
     }
 
     fun typeText(text: String) {
