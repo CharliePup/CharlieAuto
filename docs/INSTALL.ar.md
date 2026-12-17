@@ -114,6 +114,16 @@
 
 ---
 
+## تحديثات تلقائية مع Obtainium (اختياري)
+
+يثبّت [Obtainium](https://github.com/ImranR98/Obtainium) تطبيق Layby مباشرة من GitHub ويحدّثه بنفسه. لا يعرض Android Auto تطبيق Layby إلا إذا بدا مثبّتًا من Google Play، لذا يجب أن يثبّت Obtainium عبر **Shizuku** مع تفعيل خيار **التثبيت باسم Google Play** (Obtainium › الإعدادات). من دونه يخفي Android Auto تطبيق Layby.
+
+1. ثبّت Obtainium و[Shizuku](https://shizuku.rikka.app)، ثم شغّل Shizuku.
+2. في Obtainium › الإعدادات اختر Shizuku طريقةً للتثبيت وفعّل التثبيت باسم Google Play.
+3. افتح على الهاتف [هذا الرابط](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (أو أضف `https://github.com/macchinina/layby` في Obtainium)، ثم ثبّت.
+
+عندما يثبّت Obtainium تطبيق Layby، يترك Layby إشعارات التحديث لـ Obtainium.
+
 ## التحديثات
 
 - يخبرك Layby عند صدور إصدار جديد.

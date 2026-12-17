@@ -112,6 +112,16 @@ Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **Layb
 
 ---
 
+## Obtainium ile otomatik güncellemeler (isteğe bağlı)
+
+[Obtainium](https://github.com/ImranR98/Obtainium), Layby'yi doğrudan GitHub'dan yükler ve kendisi günceller. Android Auto, Layby'yi yalnızca Google Play'den yüklenmiş gibi görünürse gösterir; bu yüzden Obtainium **Shizuku** üzerinden, **Google Play olarak yükleme** seçeneği açıkken yüklemelidir (Obtainium › Ayarlar). Bu olmadan Android Auto Layby'yi gizler.
+
+1. Obtainium'u ve [Shizuku](https://shizuku.rikka.app)'yu yükle, Shizuku'yu başlat.
+2. Obtainium › Ayarlar'da yükleme yöntemi olarak Shizuku'yu seç ve Google Play olarak yüklemeyi aç.
+3. Telefonda [bu bağlantıyı](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) aç (ya da Obtainium'a `https://github.com/macchinina/layby` ekle), sonra yükle.
+
+Layby'yi Obtainium yüklediyse, Layby güncelleme bildirimlerini Obtainium'a bırakır.
+
 ## Güncellemeler
 
 - Yeni sürüm çıktığında Layby size haber verir.

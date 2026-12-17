@@ -112,6 +112,16 @@ C'est fait ! En voiture, à l'arrêt, ouvrez **Layby** depuis le menu des applis
 
 ---
 
+## Mises à jour automatiques avec Obtainium (facultatif)
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installe Layby directement depuis GitHub et le met à jour tout seul. Android Auto n'affiche Layby que s'il semble installé par Google Play : Obtainium doit donc installer via **Shizuku**, avec son option pour **installer en tant que Google Play** activée (Obtainium › Paramètres). Sans elle, Android Auto masque Layby.
+
+1. Installez Obtainium et [Shizuku](https://shizuku.rikka.app), puis démarrez Shizuku.
+2. Dans Obtainium › Paramètres, choisissez Shizuku comme méthode d'installation et activez l'installation en tant que Google Play.
+3. Sur le téléphone, ouvrez [ce lien](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (ou ajoutez `https://github.com/macchinina/layby` dans Obtainium), puis installez.
+
+Quand Obtainium a installé Layby, Layby lui laisse les avis de mise à jour.
+
 ## Mises à jour
 
 - Layby vous prévient quand une nouvelle version sort.

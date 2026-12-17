@@ -25,7 +25,7 @@
   <a href="docs/INSTALL.ar.md">العربية</a> ·
   <a href="https://ko-fi.com/macchinina">Support on Ko-fi</a>
 </p>
-<p align="center"><sub>Install it with AAAI, AA Enabler, UnknownAuto or KingInstaller so Android Auto shows it (see the install guide). New, experimental: Layby can also try to fix this itself with <b>Fix now</b>.</sub></p>
+<p align="center"><sub>Install it with AAAI, AA Enabler, UnknownAuto or KingInstaller so Android Auto shows it (see the install guide). New, experimental: Layby can also try to fix this itself with <b>Fix now</b>. Automatic updates: <a href="docs/INSTALL.md#automatic-updates-with-obtainium-optional">Obtainium</a>.</sub></p>
 
 ---
 
