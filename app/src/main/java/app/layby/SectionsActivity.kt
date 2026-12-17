@@ -41,7 +41,8 @@ class SectionsActivity : AppCompatActivity() {
     }
 
     private fun flip(key: String, on: Boolean) {
-        Tiles.setHidden(this, key, on)
+        Tiles.setSection(this, key, !on)
+        if (on && key == "x:phone" && Mirror.isRunning) Mirror.stop() // the phone screen on the car stops with its section
         CarController.ui?.let { ui -> ui.post { ui.refreshSections() } }
         render()
     }

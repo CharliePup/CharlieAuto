@@ -199,7 +199,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
         // Passenger actions
         val actions = listOf(
             Triple(tr("Switch music app"), R.drawable.ms_music, Look.MUSIC) to { pickMusicApp() },
-            Triple(tr("Next cockpit look"), R.drawable.ms_rocket, Look.COCKPIT) to { CarController.ui?.cockpitNextLook(); Unit },
+            Triple(tr("Next cockpit look"), R.drawable.ms_rocket, Look.COCKPIT) to { if (Tiles.on(a, "b:spaceship")) CarController.ui?.cockpitNextLook(); Unit },
             Triple(tr("Driving screen"), R.drawable.ic_home, Look.SAVER) to { result(CarController.ui?.openFromPhone("home")) },
         )
         // (What waits until parked is said in the note at the top: a row of locked tiles only made the page scroll.)

@@ -6,7 +6,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import org.junit.jupiter.api.Test
 
-/** Sections (4.0): a section turned off takes its tiles with it, and nothing else. */
+/** Sections (4.0): a section turned off takes its tiles with it, and nothing else. Hidden tiles are a separate list. */
 class SectionsTest {
     @Test fun everythingOnByDefault() {
         val h = emptySet<String>()
@@ -35,9 +35,18 @@ class SectionsTest {
         assertThat(Tiles.on(h, "b:videos")).isTrue()
     }
 
-    @Test fun aHiddenTileStaysHiddenWithItsSectionOn() {
-        assertThat(Tiles.on(setOf("b:remoteplay"), "b:remoteplay")).isFalse()
-        assertThat(Tiles.on(setOf("b:remoteplay"), "a:com.example")).isTrue()
+    @Test fun tilesBelongToTheirSection() {
+        assertThat(Tiles.sectionOf("s:https://a.example")).isEqualTo("x:streaming")
+        assertThat(Tiles.sectionOf("a:com.example")).isEqualTo("x:phone")
+        assertThat(Tiles.sectionOf("b:remoteplay")).isEqualTo("x:phone")
+        assertThat(Tiles.sectionOf("b:tv")).isEqualTo("b:tv")
+        assertThat(Tiles.sectionOf("x:sport")).isEqualTo("x:sport")
+    }
+
+    @Test fun everyTileSectionIsListed() {
+        val keys = Tiles.SECTIONS.map { it.key }.toSet()
+        listOf("b:tv", "b:spotify", "b:books", "b:remoteplay", "b:saver", "b:videos", "b:spaceship", "b:games", "b:retro", "b:media", "s:x", "a:y")
+            .forEach { assertThat(keys.contains(Tiles.sectionOf(it))).isTrue() }
     }
 
     @Test fun everySectionHasAUniqueKey() {

@@ -20,7 +20,10 @@ object SideButton {
 
     fun press(ui: CarUi) {
         val c = ui.context
-        when (val v = get(c)) {
+        val v = get(c)
+        val section = when (v) { TV -> "b:tv"; MUSIC -> null; LAST -> "x:continue"; else -> "x:streaming" }
+        if ((section != null && !Tiles.on(c, section)) || (v != TV && v != MUSIC && !Tiles.on(c, "x:streaming"))) { ui.showHome(); return } // turned off in Sections
+        when (v) {
             TV -> ui.showTv()
             MUSIC -> ui.openMusic()
             LAST -> {
@@ -34,6 +37,7 @@ object SideButton {
 
     /** The choices, in Settings' order. */
     fun choices(c: Context): List<Pair<String, String>> =
-        listOf(TV to tr("Live TV"), MUSIC to tr("Music player"), LAST to tr("Last streaming service watched")) +
-            Sites.load(c).map { site(it.name) to it.name }
+        (listOf(TV to tr("Live TV"), MUSIC to tr("Music player"), LAST to tr("Last streaming service watched")) +
+            Sites.load(c).map { site(it.name) to it.name })
+            .filter { (k, _) -> when (k) { TV -> Tiles.on(c, "b:tv"); MUSIC -> true; LAST -> Tiles.on(c, "x:streaming") && Tiles.on(c, "x:continue"); else -> Tiles.on(c, "x:streaming") } }
 }

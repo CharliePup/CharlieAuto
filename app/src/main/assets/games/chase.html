@@ -15,6 +15,7 @@ const T8 = {
   pl: { ready: 'GOTOWI!', level: 'POZIOM', clear: 'PARKING WYCZYSZCZONY!', lives: 'AUTA', start: 'A, aby zacząć' },
   fr: { ready: 'PRÊTS !', level: 'NIVEAU', clear: 'PARKING NETTOYÉ !', lives: 'VOITURES', start: 'A pour commencer' },
   tr: { ready: 'HAZIR!', level: 'SEVİYE', clear: 'OTOPARK TEMİZ!', lives: 'ARABA', start: 'Başlamak için A' },
+  zh: { ready: '准备！', level: '关卡', clear: '停车场清空了！', lives: '赛车', start: '按 A 开始' },
   ar: { ready: '!استعد', level: 'المستوى', clear: '!تم تنظيف الموقف', lives: 'سيارات', start: 'اضغط A للبدء' },
 };
 const t8 = k => (T8[L.lang] || T8.en)[k] || T8.en[k];
@@ -91,6 +92,10 @@ function newLevel() {
   coins = maze.map((row, y) => row.map((w, x) => (w || (y >= 5 && y <= 9 && x >= 11 && x <= 15) ? 0 : 1)));
   for (const [x, y] of [[1, 1], [COLS - 2, 1], [1, ROWS - 2], [COLS - 2, ROWS - 2]]) coins[y][x] = 2; // turbos
   coins[ROWS - 2][13] = 0;
+  // the depot can cut the car park in two: only tiles the player can drive to keep their coins
+  const seen = new Set(['13,' + (ROWS - 2)]), q = [[13, ROWS - 2]];
+  while (q.length) { const [x, y] = q.shift(); for (const d of ['u', 'd', 'l', 'r']) if (playerCan(x, y, d)) { const nx = x + DIRS[d][0], ny = y + DIRS[d][1], k = nx + ',' + ny; if (!seen.has(k)) { seen.add(k); q.push([nx, ny]); } } }
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!seen.has(x + ',' + y)) coins[y][x] = 0;
   coinsLeft = coins.flat().filter(Boolean).length;
   resetActors();
 }

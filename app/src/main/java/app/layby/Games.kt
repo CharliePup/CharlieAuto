@@ -426,7 +426,12 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        startFn = { g: Game -> post { (parent as? CarUi)?.showGames(); if (visibility == VISIBLE) play(g) }; true }.also { GameInput.startOnCar = it }
+        startFn = { g: Game ->
+            // the retro console and the other games each follow their own switch in Sections
+            val key = if (g.mode == Game.RETRO) "b:retro" else "b:games"
+            if (!Tiles.on(context, key)) false
+            else { post { (parent as? CarUi)?.showGames(force = true); if (visibility == VISIBLE) play(g) }; true }
+        }.also { GameInput.startOnCar = it }
     }
 
     private companion object { const val LOAD_GRACE_MS = 8000L }

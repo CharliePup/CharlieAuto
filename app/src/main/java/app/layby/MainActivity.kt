@@ -456,7 +456,7 @@ class MainActivity : AppCompatActivity() {
             { pickMargins() }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_order), tr("Car screen tiles"), tr("Put the tiles in your order, hide the ones you don't use"),
             { startActivity(Intent(this, TilesActivity::class.java)) }, u.chevron()))
-        if (Tiles.on(this, "x:continue")) u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
+        if (Tiles.on(this, "x:continue") && Tiles.on(this, "x:streaming")) u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
             WatchStore.clear(this); toast(tr("Cleared"))
         }))
         list.addView(car)

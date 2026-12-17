@@ -10,6 +10,7 @@ import android.content.Context
 object Tiles {
     private const val ORDER = "tile_order"
     private const val HIDDEN = "tile_hidden"
+    private const val SECTIONS_OFF = "section_off"
 
     class Tile(val key: String, val label: String, val builtIn: Boolean)
 
@@ -35,11 +36,12 @@ object Tiles {
     }
 
     /** The tiles to show on the car, in order: hidden ones and those of a section turned off are left out. */
-    fun visible(c: Context): List<Tile> { val h = hidden(c); return all(c).filter { on(h, it.key) } }
+    fun visible(c: Context): List<Tile> { val h = hidden(c); val off = sectionsOff(c); return all(c).filter { it.key !in h && on(off, it.key) } }
 
     // ---------- sections (4.0): whole parts of Layby, each with its own switch ----------
-    // A built-in section is its tile ("b:tv"); the others have an "x:" key. Both are kept in the hidden set,
-    // so tiles hidden before 4.0 come back as sections turned off. Turning one off keeps its data.
+    // A built-in section has its tile's key ("b:tv"); the others have an "x:" key. They're kept apart from the
+    // hidden tiles: hiding a tile only takes it off the home, turning a section off closes every way in.
+    // Turning one off keeps its data.
 
     class Section(val key: String, val label: String, val note: String)
 
@@ -59,17 +61,25 @@ object Tiles {
         Section("x:sport", "Sport", "Your teams' next games on the car's home"),
     )
 
-    /** The section a tile belongs to, when it isn't a section itself. */
-    private fun group(key: String) = when {
+    /** The section a tile or section key belongs to. */
+    internal fun sectionOf(key: String) = when {
         key.startsWith("s:") -> "x:streaming"
         key.startsWith("a:") || key == "b:remoteplay" -> "x:phone"
-        else -> null
+        else -> key
     }
 
-    internal fun on(h: Set<String>, key: String) = key !in h && group(key).let { it == null || it !in h }
+    /** With these sections turned off, is this key's section on? */
+    internal fun on(off: Set<String>, key: String) = sectionOf(key) !in off
 
-    /** Is this tile or section on? Takes a tile key ("b:tv", "s:…", "a:…") or a section key ("x:sport"). */
-    fun on(c: Context, key: String) = on(hidden(c), key)
+    fun sectionsOff(c: Context): Set<String> = Prefs.sp(c).getStringSet(SECTIONS_OFF, emptySet())!!.toSet()
+
+    /** Is the section of this tile ("b:tv", "s:…", "a:…") or this section ("x:sport") turned on? */
+    fun on(c: Context, key: String) = on(sectionsOff(c), key)
+
+    fun setSection(c: Context, key: String, on: Boolean) {
+        val s = sectionsOff(c).toMutableSet(); if (on) s -= key else s += key
+        Prefs.sp(c).edit().putStringSet(SECTIONS_OFF, s).apply()
+    }
 
     fun move(c: Context, key: String, delta: Int) {
         val l = all(c).map { it.key }.toMutableList()

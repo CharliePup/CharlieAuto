@@ -690,6 +690,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             }, LinearLayout.LayoutParams(0, WRAP, 1f))
             addView(Button(context).apply {
+                driveViewButton = this
+                visibility = if (Tiles.on(context, "b:spaceship")) VISIBLE else GONE // the drive view is part of Cockpit
                 text = tr("Drive view"); textSize = 15f; isAllCaps = false
                 setTextColor(Color.WHITE)
                 background = rounded(0xFF26304A.toInt(), dp(14).toFloat())
@@ -1322,8 +1324,17 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         Games.byId("retro")?.let { g -> post { games.play(g) } }
     }
 
-    /** A switch changed in Sections on the phone: the home shows it at once. */
-    fun refreshSections() { if (home.visibility == VISIBLE) rebuildHome() }
+    private var driveViewButton: View? = null
+
+    /** A switch changed in Sections on the phone: the home shows it at once, and a part turned off closes. */
+    fun refreshSections() {
+        driveViewButton?.visibility = if (sectionOff("b:spaceship")) GONE else VISIBLE
+        val open = listOf(tv to "b:tv", lyrics to "b:spotify", books to "b:books", videos to "b:videos", media to "b:media",
+            ship to "b:spaceship", saver to "b:saver", mirror to "b:remoteplay")
+        val closing = open.any { (v, k) -> v.visibility == VISIBLE && sectionOff(k) } ||
+            (games.visibility == VISIBLE && sectionOff("b:games") && sectionOff("b:retro"))
+        if (closing) showHome() else if (home.visibility == VISIBLE) rebuildHome()
+    }
 
     /** Is this part of Layby turned off in Sections on the phone? */
     private fun sectionOff(key: String) = !Tiles.on(context, key)
@@ -1419,7 +1430,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (sectionOff("b:media")) { showHome(); return } // turned off in Sections
         if (!Premium.unlocked(context)) {
             showGames(force = true)
-            games.showLocked(tr("My media (Plex, Jellyfin, Emby and Kodi on the car) is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."))
+            games.showLocked(tr("My media (Plex, Jellyfin, Emby and Kodi on the car) is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."), tr("My media"))
             return
         }
         Stats.track(context, "feature_open", mapOf("feature" to "my_media"))

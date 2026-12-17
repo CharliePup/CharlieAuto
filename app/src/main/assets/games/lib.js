@@ -83,6 +83,8 @@ L.waiting = !!TITLE;
 const LEVEL_WORDS = { en: ['Easy', 'Normal', 'Hard'], it: ['Facile', 'Normale', 'Difficile'], es: ['Fácil', 'Normal', 'Difícil'], de: ['Leicht', 'Normal', 'Schwer'],
   pl: ['Łatwy', 'Normalny', 'Trudny'], fr: ['Facile', 'Normal', 'Difficile'], tr: ['Kolay', 'Normal', 'Zor'], zh: ['简单', '普通', '困难'], ar: ['سهل', 'عادي', 'صعب'] };
 const _gid = location.pathname.split('/').pop().replace('.html', '');
+// Snake and Tilt racer stay on Normal by default: their world high scores count from Normal up
+if (_gid === 'snake' || _gid === 'racer') L.level = 1;
 try { const v = +localStorage.getItem('level_' + _gid); if (v >= 0 && v <= 2 && localStorage.getItem('level_' + _gid) !== null) L.level = v; } catch (e) {}
 function setLevel(v) { v = Math.max(0, Math.min(2, v)); if (v === L.level) return; L.level = v; beep(520 + v * 160, 50, 'triangle', 0.05); try { localStorage.setItem('level_' + _gid, v); } catch (e) {} }
 let _chips = [];
