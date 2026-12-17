@@ -775,7 +775,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }
     }
 
-    /** Next / previous: 30 s forward or 10 s back in a video; the next or previous chapter in an audiobook. */
+    /** Next / previous: 30 s forward or 10 s back in a video; the next or previous chapter in an audiobook; the next or previous channel on Live TV. */
     fun mediaSkip(forward: Boolean) {
         when {
             lyrics.visibility == VISIBLE -> lyrics.skipVideo(forward) // the song video, if it's up
@@ -785,7 +785,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             videos.visibility == VISIBLE || videos.isPlaying -> videos.seekBy(if (forward) 30_000 else -10_000)
             media.visibility == VISIBLE || media.isPlaying -> media.seekBy(if (forward) 30_000 else -10_000)
             books.isPlaying || books.visibility == VISIBLE -> books.skip(forward)
-            tv.visibility == VISIBLE -> {}
+            tv.visibility == VISIBLE -> tv.stepChannel(if (forward) 1 else -1) // Live TV: next / previous channel
             else -> if (Prefs.sp(context).getString("skip_mode", "seek") == "next")
                 web.evaluateJavascript(Js.nextVideo(forward)) { r -> if (r != "true") web.evaluateJavascript(Js.seekBy(if (forward) 30 else -10), null) }
             else web.evaluateJavascript(Js.seekBy(if (forward) 30 else -10), null)
