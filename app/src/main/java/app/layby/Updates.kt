@@ -20,6 +20,22 @@ object Updates {
 
     private fun prefs(c: Context) = c.getSharedPreferences("updates", Context.MODE_PRIVATE)
 
+    /**
+     * Installed from an F-Droid-style store (IzzyOnDroid through F-Droid, Droid-ify, Neo Store…) or Obtainium:
+     * the store brings the updates, so Layby doesn't check GitHub on its own, notify, or show its update banner.
+     */
+    private val STORES = setOf(
+        "org.fdroid.fdroid", "org.fdroid.basic", "com.looker.droidify", "com.machiav3lli.fdroid",
+        "dev.imranr.obtainium", "dev.imranr.obtainium.fdroid", "eu.bubu1.fdroidclassic", "in.sunilpaulmathew.izzyondroid",
+    )
+
+    fun fromStore(c: Context): Boolean = try {
+        val pm = c.packageManager
+        val who = if (android.os.Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(c.packageName).installingPackageName
+            else @Suppress("DEPRECATION") pm.getInstallerPackageName(c.packageName)
+        who != null && who in STORES
+    } catch (e: Exception) { false }
+
     /** Beta versions: also offer test versions before everyone gets them. Off by default. */
     fun beta(c: Context): Boolean = prefs(c).getBoolean("beta", false)
 
@@ -34,6 +50,7 @@ object Updates {
 
     /** The newer release we know about, or null if Layby is up to date (or we haven't checked yet). */
     fun available(c: Context): Release? {
+        if (fromStore(c)) return null
         val p = prefs(c)
         val v = p.getString("version", null) ?: return null
         if (!newer(v, current(c))) return null
@@ -72,6 +89,7 @@ object Updates {
     /** Checks GitHub in the background if it's time; [onNew] runs on the main thread when a newer version is found. */
     fun check(c: Context, force: Boolean = false, onNew: (Release) -> Unit = {}) {
         val app = c.applicationContext
+        if (!force && fromStore(app)) return
         val p = prefs(app)
         val now = System.currentTimeMillis()
         if (!force && now - p.getLong("checked", 0) < EVERY_MS) return
@@ -117,6 +135,10 @@ object Updates {
 
     /** Every 12 hours, with Layby closed too: a new version gets its phone notification without opening the app. */
     fun schedule(c: Context) {
+        if (fromStore(c)) {
+            try { androidx.work.WorkManager.getInstance(c).cancelUniqueWork("update-check") } catch (_: Exception) {}
+            return
+        }
         try {
             val req = androidx.work.PeriodicWorkRequestBuilder<UpdateWorker>(12, java.util.concurrent.TimeUnit.HOURS)
                 .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
