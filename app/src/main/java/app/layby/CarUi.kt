@@ -475,7 +475,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         when {
             t.startsWith("http://") || t.startsWith("https://") -> open(t, desktop)
             !t.contains(' ') && t.contains('.') -> open("https://$t", desktop)
-            (web.url ?: "").contains("youtube.") -> open("https://m.youtube.com/results?search_query=$q", false)
+            (web.url ?: "").contains("youtube.") && !streamingPageOff() -> open("https://m.youtube.com/results?search_query=$q", false)
             home.visibility == VISIBLE && !sectionOff("x:streaming") -> startFind(t) // on the home screen: films and series across your services
             else -> open("https://www.google.com/search?q=$q", desktop)
         }

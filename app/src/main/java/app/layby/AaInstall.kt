@@ -74,13 +74,20 @@ object AaInstall {
         val out = File(dir(a), "layby.apk"); src.copyTo(out, overwrite = true); return out
     }
 
+    /**
+     * A shareable link to one of Layby's own files, or null. The provider's authority is fixed when Layby is built
+     * ("app.layby.files"); an installer that renames the package (e.g. app.layby.aaai) changes packageName but not
+     * the authority, so Android is asked for the real one.
+     */
+    fun fileUri(c: Context, f: File): android.net.Uri? = try {
+        val auth = c.packageManager.getProviderInfo(android.content.ComponentName(c, FileProvider::class.java), 0).authority
+        FileProvider.getUriForFile(c, auth, f)
+    } catch (e: Exception) { null }
+
     private fun install(a: Activity, f: File, isFix: Boolean) {
         // The provider's authority is fixed when Layby is built ("app.layby.files"); an installer that renames the
         // package (e.g. app.layby.aaai) changes packageName but not the authority, so ask Android for the real one.
-        val uri = try {
-            val auth = a.packageManager.getProviderInfo(android.content.ComponentName(a, FileProvider::class.java), 0).authority
-            FileProvider.getUriForFile(a, auth, f)
-        } catch (e: Exception) {
+        val uri = fileUri(a, f) ?: run {
             if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "provider"))
             Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show()
             return

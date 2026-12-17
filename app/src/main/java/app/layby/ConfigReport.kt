@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
-import androidx.core.content.FileProvider
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -30,7 +29,7 @@ object ConfigReport {
 
     private fun send(a: Activity, f: File?) {
         if (f == null) { Toast.makeText(a, tr("Couldn't prepare the file. Try again."), Toast.LENGTH_LONG).show(); return }
-        val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
+        val uri = AaInstall.fileUri(a, f) ?: run { Toast.makeText(a, tr("Couldn't prepare the file. Try again."), Toast.LENGTH_LONG).show(); return }
         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
             .putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "Layby configuration " + Updates.current(a))
