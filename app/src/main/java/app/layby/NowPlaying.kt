@@ -39,7 +39,9 @@ object NowPlaying {
 
     /** Music apps the lyrics follow besides Spotify. */
     val MUSIC_APPS = setOf(SPOTIFY, "com.google.android.apps.youtube.music", "com.amazon.mp3", "com.apple.android.music",
-        "deezer.android.app", "com.aspiro.tidal", "com.soundcloud.android", "com.qobuz.music")
+        "deezer.android.app", "com.aspiro.tidal", "com.soundcloud.android", "com.qobuz.music",
+        // Open-source YouTube Music players people use with Layby (Layby only reads what they say is playing).
+        "com.metrolist.music", "com.vivi.vivimusic", "it.vfsfitvnm.vimusic", "com.zionhuang.music", "com.dd3boh.outertune")
 
     /** For the lyrics: a music app that is playing (Spotify first, then YouTube Music, Amazon Music…);
      *  else Spotify paused; else another app that is playing; else another music app paused. */

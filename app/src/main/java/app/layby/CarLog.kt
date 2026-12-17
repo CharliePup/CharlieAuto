@@ -22,6 +22,17 @@ object CarLog {
         sp.edit().putString(KEY, lines.joinToString("\n")).apply()
     }
 
+    /**
+     * After Live TV's player closes, the next taps on the car screen go into the diary for a short while (where
+     * they landed and whether anything took them), to find why some cars stop answering touches after "back".
+     * Only in this diary, which stays on the phone until the user sends it.
+     */
+    @Volatile private var tapsUntil = 0L
+    @Volatile private var tapsLeft = 0
+    fun watchTaps(ms: Long = 20_000, max: Int = 8) { tapsUntil = android.os.SystemClock.uptimeMillis() + ms; tapsLeft = max }
+    fun watchingTaps(): Boolean = tapsLeft > 0 && android.os.SystemClock.uptimeMillis() < tapsUntil
+    fun tap(c: Context?, line: String) { if (watchingTaps()) { tapsLeft--; add(c, line) } }
+
     private val reported = HashSet<String>()
 
     fun error(c: Context?, where: String, e: Throwable) {

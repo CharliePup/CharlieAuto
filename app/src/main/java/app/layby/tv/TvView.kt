@@ -143,6 +143,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
 
     /** Returns false when there is nothing to go back to inside TV. */
     fun back(): Boolean {
+        app.layby.CarLog.add(context, "tv back (playing=$isPlaying, mode=$mode, page=${page != null})")
         if (sheet.visibility == VISIBLE) { sheet.visibility = GONE; return true }
         if (isPlaying) {
             if (mode == 2 && fullRequested && onFullScreen != null) setFull(false) else closePlayer()
@@ -152,7 +153,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
         return false
     }
 
-    fun home() { sheet.visibility = GONE; if (isPlaying) closePlayer(); page = null; group = null; render() }
+    fun home() { app.layby.CarLog.add(context, "tv home (playing=$isPlaying)"); sheet.visibility = GONE; if (isPlaying) closePlayer(); page = null; group = null; render() }
 
     fun openPage(p: String) { if (isPlaying) closePlayer(); page = p; group = null; render() }
 
@@ -177,7 +178,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
         header.apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(10), dp(18), dp(10))
-            addView(iconButton(R.drawable.ic_back) { back() }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(iconButton(R.drawable.ic_back) { post { back() } }, LinearLayout.LayoutParams(dp(48), dp(48)))
             addView(iconButton(R.drawable.ic_home) { home() }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(8) })
             addView(headerTitle.apply {
                 textSize = 21f; setTextColor(TEXT); typeface = Typeface.DEFAULT_BOLD; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
@@ -537,7 +538,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
         fullOverlay.addView(LinearLayout(c).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(14), dp(24), 0)
-            addView(iconButton(R.drawable.ic_back) { back() }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(iconButton(R.drawable.ic_back) { post { back() } }, LinearLayout.LayoutParams(dp(48), dp(48)))
             addView(LinearLayout(c).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, 0, 0)
                 addView(fullTitle.apply { textSize = 19f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
@@ -554,7 +555,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
         miniOverlay.addView(View(c).apply { setBackgroundColor(0x55000000) }, FrameLayout.LayoutParams(MATCH, MATCH))
         miniOverlay.addView(iconButton(R.drawable.ic_playpause) { player?.togglePause(); showOverlay() }, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER))
         miniOverlay.addView(iconButton(R.drawable.ic_fullscreen) { setFull(true) }, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(10), dp(10)) })
-        miniOverlay.addView(iconButton(R.drawable.ic_back) { back() }, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { setMargins(dp(10), dp(10), 0, 0) })
+        miniOverlay.addView(iconButton(R.drawable.ic_back) { post { back() } }, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { setMargins(dp(10), dp(10), 0, 0) })
         videoBox.addView(miniOverlay, FrameLayout.LayoutParams(MATCH, MATCH))
 
         statusLine.apply {
@@ -712,7 +713,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
         panelHead.addView(LinearLayout(c).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(12), dp(16), 0)
-            addView(iconButton(R.drawable.ic_back) { back() }, LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(iconButton(R.drawable.ic_back) { post { back() } }, LinearLayout.LayoutParams(dp(44), dp(44)))
             addView(iconButton(R.drawable.ic_home) { home() }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(8) })
             addView(logoSquare(ch, 44), LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(12) })
             addView(text(ch.name + if (TvRepo.isFavourite(c, ch.key)) "  ♥" else "", 18f, bold = true).apply {
@@ -763,6 +764,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
     }
 
     private fun closePlayer() {
+        app.layby.CarLog.add(context, "tv player closed (mode=$mode, full=$fullRequested)"); app.layby.CarLog.watchTaps()
         player?.stop()
         sheet.visibility = GONE
         playerArea.visibility = GONE

@@ -12,6 +12,7 @@ import android.util.Log
 import android.view.Display
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
 import androidx.car.app.SurfaceContainer
 import kotlin.math.abs
@@ -618,7 +619,25 @@ object CarController {
         val root = presentation?.window?.decorView ?: return
         val ev = MotionEvent.obtain(downTime, at, action, x, y, 0)
         ev.source = InputDevice.SOURCE_TOUCHSCREEN
-        root.dispatchTouchEvent(ev)
+        val taken = root.dispatchTouchEvent(ev)
         ev.recycle()
+        if (action == MotionEvent.ACTION_DOWN && CarLog.watchingTaps())
+            CarLog.tap(root.context, "tap ${x.toInt()},${y.toInt()} ${if (taken) "taken by" else "NOT taken, under it"}: ${viewAt(root, x, y)}")
+    }
+
+    /** For the diary: the innermost visible view under a point (its type and label), to see what a tap landed on. */
+    private fun viewAt(root: View, x: Float, y: Float): String {
+        var v: View = root
+        val loc = IntArray(2)
+        while (true) {
+            val g = v as? android.view.ViewGroup ?: break
+            val child = (g.childCount - 1 downTo 0).map { g.getChildAt(it) }.firstOrNull { ch ->
+                ch.visibility == View.VISIBLE && ch.alpha > 0f && run { ch.getLocationInWindow(loc); x >= loc[0] && x < loc[0] + ch.width && y >= loc[1] && y < loc[1] + ch.height }
+            } ?: break
+            v = child
+        }
+        val name = v.javaClass.simpleName
+        val label = (v.contentDescription ?: (v as? android.widget.TextView)?.text)?.toString()?.take(24)
+        return name + (label?.let { " \"$it\"" } ?: "") + if (v.isClickable) " (clickable)" else ""
     }
 }
