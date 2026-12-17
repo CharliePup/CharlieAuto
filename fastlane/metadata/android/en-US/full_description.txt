@@ -1,0 +1,25 @@
+Layby turns your car's Android Auto screen into a big screen for the moments you're stopped: waiting for someone, charging, or taking a break.
+
+<b>What you can do on the car screen</b>
+• Open your streaming services' own websites, signed in once on the phone
+• Live TV from your own playlists (M3U), with favourites and a programme guide
+• Your Plex, Jellyfin, Emby or Kodi library, or the videos saved on your phone
+• Spotify with lyrics in time with the song
+• Free public-domain audiobooks, with the text following along
+• Games with your phone as the controller: kart racing, Briscola, Burraco, Snake, Four in a row, Car Park Chase and more, alone or online with friends
+• A calm screensaver, or one of 17 Spaceship cockpits with speed, heading, weather and trip
+• Turn whole sections on or off, so the car screen shows only what you use
+
+<b>Parked use only</b>
+Videos and web pages are hidden as soon as the car moves (the sound keeps playing). There is no setting to turn this off, by design. While moving, only a calm drive view with speed and heading is shown.
+
+<b>Installing</b>
+Android Auto only shows apps from the Play Store unless you allow other sources. The install guide explains how: https://github.com/macchinina/layby/blob/main/docs/INSTALL.md
+
+<b>Privacy</b>
+Anonymous usage statistics (no account, no location, no personal data) help fix what breaks. Layby shows a notice before anything is sent, and you can turn them off any time in Help & settings. Details: https://github.com/macchinina/layby/blob/main/docs/PRIVACY.md
+
+Layby doesn't bundle any content, playlists or games ROMs, doesn't block or skip ads, and doesn't get around any copy protection: it shows what your own accounts and files already give you.
+
+Free and open source (MIT), in English, Italian, French, Spanish, German, Polish, Turkish, Arabic and Simplified Chinese.
+Website: https://getlayby.com

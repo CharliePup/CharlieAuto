@@ -1,0 +1,3 @@
+• Steering-wheel skip buttons can go to the next YouTube video (Help & settings › Next/previous buttons in videos)
+• Fixed: black car screen on some phones, Game Boy Advance saves overwritten, missing phone apps on the car
+• A new install offers "Fix now" first

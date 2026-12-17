@@ -1,0 +1,25 @@
+Layby trasforma lo schermo Android Auto della tua auto in un grande schermo per quando sei fermo: in attesa di qualcuno, in ricarica o in pausa.
+
+<b>Cosa puoi fare sullo schermo dell'auto</b>
+• Aprire i siti dei tuoi servizi di streaming, con l'accesso fatto una volta sul telefono
+• TV in diretta dalle tue playlist (M3U), con preferiti e guida programmi
+• La tua libreria Plex, Jellyfin, Emby o Kodi, o i video salvati sul telefono
+• Spotify con il testo a tempo con la canzone
+• Audiolibri gratuiti di pubblico dominio, con il testo che scorre
+• Giochi con il telefono come controller: kart, Briscola, Burraco, Snake, Forza quattro, Car Park Chase e altri, da solo o online con gli amici
+• Uno screensaver rilassante, o uno dei 17 cruscotti Spaceship con velocità, direzione, meteo e viaggio
+• Accendi o spegni intere sezioni, così l'auto mostra solo quello che usi
+
+<b>Solo ad auto ferma</b>
+Video e pagine web vengono nascosti appena l'auto si muove (l'audio continua). Non c'è un'impostazione per disattivarlo, per scelta. In movimento si vede solo una vista di guida tranquilla con velocità e direzione.
+
+<b>Installazione</b>
+Android Auto mostra solo le app del Play Store, a meno che non consenti altre fonti. La guida spiega come: https://github.com/macchinina/layby/blob/main/docs/INSTALL.it.md
+
+<b>Privacy</b>
+Statistiche d'uso anonime (nessun account, nessuna posizione, nessun dato personale) aiutano a correggere ciò che non va. Layby mostra un avviso prima di inviare qualsiasi cosa e puoi disattivarle quando vuoi in Aiuto e impostazioni. Dettagli: https://github.com/macchinina/layby/blob/main/docs/PRIVACY.md
+
+Layby non include contenuti, playlist o ROM di giochi, non blocca né salta la pubblicità e non aggira protezioni anti-copia: mostra quello che i tuoi account e i tuoi file ti danno già.
+
+Gratuita e open source (MIT), in italiano, inglese, francese, spagnolo, tedesco, polacco, turco, arabo e cinese semplificato.
+Sito: https://getlayby.com

@@ -1,0 +1,3 @@
+• I tasti al volante possono passare al video YouTube successivo (Aiuto e impostazioni › Tasti avanti/indietro nei video)
+• Corretti: schermo dell'auto nero su alcuni telefoni, salvataggi Game Boy Advance sovrascritti, app del telefono mancanti sull'auto
+• Una nuova installazione propone prima "Ripara ora"
