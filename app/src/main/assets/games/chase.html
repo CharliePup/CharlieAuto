@@ -54,6 +54,9 @@ function makeMaze(seed) {
   // the wardens' depot in the middle: an open box
   for (let y = 6; y <= 8; y++) for (let x = 11; x <= 15; x++) m[y][x] = 0;
   m[5][13] = 0; m[9][13] = 0;
+  // a ring road round the wardens' depot, so the depot never cuts the car park in two
+  for (let x = 10; x <= 16; x++) { m[5][x] = 0; m[9][x] = 0; }
+  for (let y = 5; y <= 9; y++) { m[y][10] = 0; m[y][16] = 0; }
   return m;
 }
 

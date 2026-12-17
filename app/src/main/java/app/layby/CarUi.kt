@@ -45,6 +45,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val musicRow = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
     /** The music player on the driving screen (created before the screen that holds it). */
     private val driveMusic = DriveMusicView(ctx, this)
+    /** The driving screen's "Drive view" button (set while the cover below is built, so declared first). */
+    private var driveViewButton: View? = null
     private val cover = buildDrivingCover()
     private val banner = TextView(ctx)
     /**
@@ -1324,15 +1326,16 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         Games.byId("retro")?.let { g -> post { games.play(g) } }
     }
 
-    private var driveViewButton: View? = null
-
     /** A switch changed in Sections on the phone: the home shows it at once, and a part turned off closes. */
     fun refreshSections() {
         driveViewButton?.visibility = if (sectionOff("b:spaceship")) GONE else VISIBLE
         val open = listOf(tv to "b:tv", lyrics to "b:spotify", books to "b:books", videos to "b:videos", media to "b:media",
             ship to "b:spaceship", saver to "b:saver", mirror to "b:remoteplay")
+        val game = GameInput.current
+        val gameKey = if (game?.mode == Game.RETRO) "b:retro" else "b:games"
+        val siteOpen = web.visibility == VISIBLE && web.url?.let { u -> Sites.load(context).any { Site.shownHost(it.url) == Site.shownHost(u) } } == true
         val closing = open.any { (v, k) -> v.visibility == VISIBLE && sectionOff(k) } ||
-            (games.visibility == VISIBLE && sectionOff("b:games") && sectionOff("b:retro"))
+            (games.visibility == VISIBLE && sectionOff(gameKey)) || (siteOpen && sectionOff("x:streaming"))
         if (closing) showHome() else if (home.visibility == VISIBLE) rebuildHome()
     }
 

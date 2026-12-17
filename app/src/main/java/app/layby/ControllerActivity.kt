@@ -316,6 +316,7 @@ class ControllerActivity : AppCompatActivity(), SensorEventListener {
             startActivity(android.content.Intent(this, PremiumActivity::class.java).putExtra("thanks", true))
             return
         }
+        if (!Tiles.on(this, if (g.mode == Game.RETRO) "b:retro" else "b:games")) { Toast.makeText(this, tr("Turned off in Sections"), Toast.LENGTH_LONG).show(); return }
         val ok = GameInput.startOnCar?.invoke(g) ?: false
         if (!ok) Toast.makeText(this, tr("Open Layby on the car screen first, then pick the game again"), Toast.LENGTH_LONG).show()
     }
