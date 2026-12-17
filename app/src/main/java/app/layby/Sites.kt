@@ -31,7 +31,9 @@ data class Site(
         fun baseHost(url: String): String {
             val h = (Uri.parse(url).host ?: return "").lowercase()
             val parts = h.split('.')
-            return if (parts.size >= 2) parts.takeLast(2).joinToString(".") else h
+            // "www.bbc.co.uk" -> "bbc.co.uk": a country's two-part ending (co.uk, com.br…) isn't a site
+            val twoPart = parts.size >= 3 && parts.last().length == 2 && parts[parts.size - 2] in setOf("co", "com", "org", "net", "gov", "edu", "ac", "or", "ne", "go")
+            return if (twoPart) parts.takeLast(3).joinToString(".") else if (parts.size >= 2) parts.takeLast(2).joinToString(".") else h
         }
     }
 }

@@ -75,7 +75,16 @@ object AaInstall {
     }
 
     private fun install(a: Activity, f: File, isFix: Boolean) {
-        val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
+        // The provider's authority is fixed when Layby is built ("app.layby.files"); an installer that renames the
+        // package (e.g. app.layby.aaai) changes packageName but not the authority, so ask Android for the real one.
+        val uri = try {
+            val auth = a.packageManager.getProviderInfo(android.content.ComponentName(a, FileProvider::class.java), 0).authority
+            FileProvider.getUriForFile(a, auth, f)
+        } catch (e: Exception) {
+            if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "provider"))
+            Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show()
+            return
+        }
         @Suppress("DEPRECATION")
         // Same request as AAAI (which works on phones where ours didn't): the APK type set, no new task, and
         // started for a result, so the installer knows Layby asked and keeps the "installed by" we pass.
@@ -203,8 +212,9 @@ object AaInstall {
     fun brandRisk(): Int {
         val b = setOf(Build.MANUFACTURER.lowercase(), Build.BRAND.lowercase())
         return when {
-            b.any { it in setOf("xiaomi", "redmi", "poco", "oppo") } -> 2
-            b.any { it in setOf("realme", "oneplus", "honor") } -> 1
+            // from the fix results (Dec 2026): OPPO 0/11, Nothing 0/9, Motorola 0/5; Xiaomi 3/4 works
+            b.any { it in setOf("oppo", "nothing", "motorola") } -> 2
+            b.any { it in setOf("xiaomi", "redmi", "poco", "realme", "oneplus", "honor", "google") } -> 1
             else -> 0
         }
     }

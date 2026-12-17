@@ -476,7 +476,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             t.startsWith("http://") || t.startsWith("https://") -> open(t, desktop)
             !t.contains(' ') && t.contains('.') -> open("https://$t", desktop)
             (web.url ?: "").contains("youtube.") -> open("https://m.youtube.com/results?search_query=$q", false)
-            home.visibility == VISIBLE -> startFind(t) // on the home screen: films and series across your services
+            home.visibility == VISIBLE && !sectionOff("x:streaming") -> startFind(t) // on the home screen: films and series across your services
             else -> open("https://www.google.com/search?q=$q", desktop)
         }
     }
@@ -643,7 +643,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         isDriving = driving
         driveMusic.setParked(!driving)
         if (driving) fillMusicRow()
-        nowPlaying.text = web.title?.takeIf { web.url != null } ?: ""
+        nowPlaying.text = web.title?.takeIf { web.url != null && !streamingPageOff() } ?: ""
         // Spaceship mode turns into a calm drive view (speed, heading, odometer, fuel…) instead of being covered.
         ship.setDriving(driving)
         // The drive view is free while moving; once parked, the full cockpit needs Premium (or an earlier Layby).
@@ -808,7 +808,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             lastOwn == "videos" && videos.nowInfo != null -> cb(videos.nowInfo!!)
             lastOwn == "media" && media.nowInfo != null -> cb(media.nowInfo!!)
             lastOwn == "books" && books.nowInfo != null -> cb(books.nowInfo!!)
-            web.url == null -> cb(NowInfo.NONE)
+            web.url == null || streamingPageOff() -> cb(NowInfo.NONE) // a service's page left paused with Streaming off isn't "playing"
             else -> {
                 val site = webBarTitle.text?.toString().orEmpty()
                 web.evaluateJavascript(Js.NOW_INFO) { r ->
@@ -1341,6 +1341,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         val game = GameInput.current
         val gameKey = if (game?.mode == Game.RETRO) "b:retro" else "b:games"
         // the web page stays loaded under the other screens: a service's page is "open" only when nothing covers it
+        if (sectionOff("x:streaming")) { find = null; findPick = null } // a search belongs to Streaming
         val pageOff = streamingPageOff()
         if (pageOff) web.evaluateJavascript(Js.PAUSE_ALL, null)
         val pageShown = pageOff && listOf(games, ship, media, videos, books, lyrics, saver, mirror, tv, home).none { it.visibility == VISIBLE }
