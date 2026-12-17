@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.svg" width="140" alt="Layby logo: a little drive-in movie screen behind a striped kerb"></p>
+<p align="center"><img src="docs/logo.svg" width="140" alt="Layby logo: a popcorn tub with LAYBY written in its red stripes"></p>
 
 <h1 align="center">Layby</h1>
 <p align="center"><b>Your streaming services, live TV, your own media, games and Spotify lyrics on the Android Auto screen, for when you're parked.</b></p>
@@ -12,6 +12,7 @@
   <a href="../../releases"><img src="https://img.shields.io/github/downloads/macchinina/layby/total?style=flat-square" alt="Total downloads"></a>
 </p>
 <p align="center">
+  <a href="https://getlayby.com">getlayby.com</a> ·
   <a href="../../releases/latest">What's new</a> ·
   <a href="#beta-versions">Try the beta</a> ·
   <a href="docs/INSTALL.md">Install guide</a> ·
@@ -89,8 +90,8 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 
 | Layby Premium | Beta versions |
 |---|---|
-| <img src="docs/screenshots/30-phone-premium.png" alt="Layby Premium: a thank-you for a contribution of any amount on Ko-fi" width="200"> | <img src="docs/screenshots/29-phone-beta-versions.png" alt="The Beta versions switch, All versions, backup and restore" width="200"> |
-| A thank-you for a contribution of any amount on Ko-fi; Layby stays free | One switch to get every beta as an update |
+| <img src="docs/screenshots/30-phone-premium.png" alt="Layby Premium: €5 once on Ko-fi, or free by inviting 2 friends" width="200"> | <img src="docs/screenshots/29-phone-beta-versions.png" alt="The Beta versions switch, All versions, backup and restore" width="200"> |
+| €5 once on Ko-fi, or free by inviting 2 friends; Layby stays free | One switch to get every beta as an update |
 
 ## Features
 
@@ -156,7 +157,7 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 - **Fill the screen:** a button stretches the video over the whole car display; long-press to choose which part stays in view.
 - **Sound and picture in sync:** if the car plays sound ahead of the picture, set a small delay in Help & settings › Advanced settings and help.
 - **VPN for Layby:** send only Layby's pages and Live TV through your own VPN (WireGuard, SOCKS5 or HTTP); the rest of the phone is untouched.
-- **Layby Premium:** a thank-you for a contribution of any amount on Ko-fi. Layby itself stays free and open source.
+- **Layby Premium:** €5 once in Layby's [Ko-fi shop](https://ko-fi.com/s/4e071f731c) (the code arrives by email), or free when 2 friends join with your invite code (from 3.2.4-beta8). Layby itself stays free and open source.
 
 **New in 3.2**
 
