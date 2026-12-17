@@ -345,10 +345,23 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (tv.visibility == VISIBLE) { if (!tv.back()) showHome(); return }
         when {
             fullscreen.visibility == VISIBLE -> { fsCallback?.onCustomViewHidden(); hideFullscreen() }
-            home.visibility == VISIBLE -> if (web.url != null && !streamingPageOff()) showWeb()
+            home.visibility == VISIBLE -> if (web.url != null && !streamingPageOff()) showWeb() else nothingBack()
             web.canGoBack() -> web.goBack()
             else -> showHome()
         }
+    }
+
+    /**
+     * Back on Layby's home with nothing behind it: say so, instead of a button that seems not to work (testers kept
+     * pressing it and thought the car screen had stopped answering, after closing a TV channel).
+     */
+    private var nothingBackAt = 0L
+    private fun nothingBack() {
+        CarLog.add(context, "back on home: nothing behind")
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - nothingBackAt < 4000) return
+        nothingBackAt = now
+        android.widget.Toast.makeText(context, tr("You're on Layby's home: there's nothing to go back to."), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     /** Back from the car's controls. Returns false when there's nothing to go back to (so the app can close). */
