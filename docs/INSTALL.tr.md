@@ -121,6 +121,15 @@ Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **Layb
 3. Telefonda [bu bağlantıyı](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) aç (ya da Obtainium'a `https://github.com/macchinina/layby` ekle), sonra yükle.
 
 Layby'yi Obtainium yüklediyse, Layby güncelleme bildirimlerini Obtainium'a bırakır.
+## Root'lu telefonlar: LSPosed veya Vector (4.1.0-beta1'den itibaren)
+
+Telefonunda LSPosed veya Vector ile root varsa yükleyici uygulamaya gerek yok:
+
+1. Layby'yi her uygulama gibi yükle (APK'dan).
+2. LSPosed (veya Vector) › Modüller'de **Layby**'yi aç ve kapsamında **Android Auto**'yu işaretle.
+3. Android Auto'yu durdurmaya zorla (Ayarlar › Uygulamalar › Android Auto › Durmaya zorla), sonra arabayı bağla.
+
+Android Auto bundan sonra Layby'yi nasıl yüklenmiş olursa olsun gösterir ve güncellemeler her uygulamadaki gibi yüklenir. Yalnızca Android Auto içinde ve yalnızca Layby için "kim yükledi" sorusunun cevabı Google Play olur. Layby'deki *Kurulum kontrolü* modülün ne zaman açık olduğunu gösterir.
 
 ## Güncellemeler
 

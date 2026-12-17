@@ -121,6 +121,15 @@ C'est fait ! En voiture, à l'arrêt, ouvrez **Layby** depuis le menu des applis
 3. Sur le téléphone, ouvrez [ce lien](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (ou ajoutez `https://github.com/macchinina/layby` dans Obtainium), puis installez.
 
 Quand Obtainium a installé Layby, Layby lui laisse les avis de mise à jour.
+## Téléphones rootés : LSPosed ou Vector (depuis la 4.1.0-beta1)
+
+Si votre téléphone est rooté avec LSPosed ou Vector, vous pouvez vous passer de l'appli installateur :
+
+1. Installez Layby comme n'importe quelle appli (depuis l'APK).
+2. Dans LSPosed (ou Vector) › Modules, activez **Layby** et cochez **Android Auto** dans sa portée.
+3. Forcez l'arrêt d'Android Auto (Paramètres › Applications › Android Auto › Forcer l'arrêt), puis branchez la voiture.
+
+Android Auto affiche alors Layby quelle que soit la façon dont il a été installé, et les mises à jour s'installent comme pour toute appli. Seulement dans Android Auto, et seulement pour Layby, la réponse à « qui l'a installé » devient Google Play. La *vérification de la configuration* de Layby indique quand le module est actif.
 
 ## Mises à jour
 

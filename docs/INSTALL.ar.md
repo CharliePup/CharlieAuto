@@ -123,6 +123,15 @@
 3. افتح على الهاتف [هذا الرابط](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (أو أضف `https://github.com/macchinina/layby` في Obtainium)، ثم ثبّت.
 
 عندما يثبّت Obtainium تطبيق Layby، يترك Layby إشعارات التحديث لـ Obtainium.
+## الهواتف التي عليها روت: LSPosed أو Vector (من الإصدار 4.1.0-beta1)
+
+إذا كان على هاتفك روت مع LSPosed أو Vector، يمكنك الاستغناء عن تطبيق المثبِّت:
+
+1. ثبّت Layby مثل أي تطبيق (من ملف APK).
+2. في LSPosed (أو Vector) › الوحدات، فعّل **Layby** وحدد **Android Auto** في نطاقه.
+3. أوقف Android Auto إجباريًا (الإعدادات › التطبيقات › Android Auto › فرض الإيقاف)، ثم وصّل السيارة.
+
+بعدها يعرض Android Auto تطبيق Layby أيًا كانت طريقة تثبيته، وتُثبَّت التحديثات مثل أي تطبيق. داخل Android Auto فقط، ولتطبيق Layby فقط، يصبح جواب «من ثبّته» هو Google Play. يبيّن *فحص الإعداد* في Layby متى تكون الوحدة مفعّلة.
 
 ## التحديثات
 

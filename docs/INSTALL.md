@@ -121,6 +121,15 @@ Done! In the car, while parked, open **Layby** from Android Auto's app menu.
 3. On your phone, open [this link](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (or add `https://github.com/macchinina/layby` in Obtainium), then install.
 
 When Obtainium installed Layby, Layby leaves its update notices to Obtainium.
+## Rooted phones: LSPosed or Vector (from 4.1.0-beta1)
+
+If your phone has root with LSPosed or Vector, you can skip the installer app:
+
+1. Install Layby like any app (from the APK).
+2. In LSPosed (or Vector) › Modules, turn on **Layby** and tick **Android Auto** in its scope.
+3. Force-stop Android Auto (Settings › Apps › Android Auto › Force stop), then connect the car.
+
+Android Auto then lists Layby however it was installed, and updates install like any app. Only inside Android Auto, and only for Layby, the answer to "who installed it" becomes Google Play. *Setup check* in Layby says when the module is on.
 
 ## Updates
 
