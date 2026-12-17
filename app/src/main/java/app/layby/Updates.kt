@@ -29,12 +29,7 @@ object Updates {
         "dev.imranr.obtainium", "dev.imranr.obtainium.fdroid", "eu.bubu1.fdroidclassic", "in.sunilpaulmathew.izzyondroid",
     )
 
-    fun fromStore(c: Context): Boolean = try {
-        val pm = c.packageManager
-        val who = if (android.os.Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(c.packageName).installingPackageName
-            else @Suppress("DEPRECATION") pm.getInstallerPackageName(c.packageName)
-        who != null && who in STORES
-    } catch (e: Exception) { false }
+    fun fromStore(c: Context): Boolean = Diagnostics.installer(c) in STORES
 
     /** Beta versions: also offer test versions before everyone gets them. Off by default. */
     fun beta(c: Context): Boolean = prefs(c).getBoolean("beta", false)
