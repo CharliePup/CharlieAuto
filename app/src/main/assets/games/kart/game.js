@@ -1,7 +1,7 @@
 // Layby Grand Prix: menus, the race screen and its HUD, results, cup. Everything is on the car screen and is
 // worked with tilt left/right, A (select) and B (back), because the phone shows only the wheel and two buttons.
 'use strict';
-let prefs = Object.assign({ ch: 0, diff: 1, opp: 5, trk: 0 }, L.load('kartprefs') || {});
+let prefs = Object.assign({ ch: 0, diff: 0, opp: 4, trk: 0 }, L.load('kartprefs') || {});
 let bests = (L.load('kartbest') || {}).t || {};
 let scr = 'main', sel = 0, flow = '', race = null, demo = null, demoTrk = -1, demoWant = 0, demoAt = 0, results = null, cup = null, cupFresh = false, clock = 0;
 const hud = { msg: '', sub: '', t: 0, col: '#fff', newBest: false, lights: 0 };

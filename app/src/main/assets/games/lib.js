@@ -20,7 +20,7 @@ const L = {
   stick(dz = 0.14) { const m = Math.hypot(this.x, this.y); if (m < dz) return { x: 0, y: 0, m: 0 }; const k = Math.min(1, (m - dz) / (1 - dz)) / m; return { x: this.x * k, y: this.y * k, m: Math.min(1, m * k) }; },
   // Difficulty chosen on the start screen: 0 easy, 1 normal, 2 hard (only games that set L.useLevels = true show it).
   useLevels: false,
-  level: 1,
+  level: 0,                              // Easy until the player picks another level (it's remembered per game)
   rumble(ms) { try { LaybyGame.rumble(ms | 0); } catch (e) {} },
   // Card games: what the phone shows (your hand), and what you tap there.
   toPhone(o) { try { LaybyGame.toPhone(JSON.stringify(o)); } catch (e) {} },
@@ -138,6 +138,16 @@ const COVERS = {
     const ax = cx - w * 0.42, ay = cy - h * 0.2;                                                                  // the apple
     ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(ax, ay, h * 0.07, 0, 7); ctx.fill();
     ctx.fillStyle = '#66bb6a'; ctx.beginPath(); ctx.ellipse(ax + h * 0.03, ay - h * 0.08, h * 0.035, h * 0.018, -0.6, 0, 7); ctx.fill();
+  },
+  chase(cx, cy, w, h, t) {                                                                                     // a yellow car eating coins, a warden behind
+    ctx.fillStyle = '#05060f'; rr(cx - w / 2, cy - h / 2, w, h, h * 0.08); ctx.fill();
+    const u = h / 12; ctx.strokeStyle = '#2b3cff'; ctx.lineWidth = u * 0.5;
+    rr(cx - w * 0.42, cy - h * 0.32, w * 0.84, h * 0.64, u); ctx.stroke(); rr(cx - w * 0.3, cy - h * 0.12, w * 0.6, h * 0.24, u * 0.6); ctx.stroke();
+    const lane = cy + h * 0.22, run = (t * 0.25) % 1, px = cx - w * 0.36 + run * w * 0.72;
+    for (let i = 0; i < 9; i++) { const x = cx - w * 0.36 + (i + 0.5) * w * 0.08; if (x > px) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - u * 0.25, lane - u * 0.25, u * 0.5, u * 0.5); } }
+    const car = (x, col) => { ctx.fillStyle = col; rr(x - u * 1.1, lane - u * 0.75, u * 2.2, u * 1.5, u * 0.35); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(x - u * 0.9, lane - u * 1, u * 0.5, u * 0.3); ctx.fillRect(x + u * 0.4, lane - u * 1, u * 0.5, u * 0.3); ctx.fillRect(x - u * 0.9, lane + u * 0.7, u * 0.5, u * 0.3); ctx.fillRect(x + u * 0.4, lane + u * 0.7, u * 0.5, u * 0.3); };
+    car(px, '#ffd23f'); car(px - w * 0.2, '#ff4d6d');
+    ctx.fillStyle = (t % 0.6) < 0.3 ? '#ffffff' : '#ffd23f'; ctx.font = `bold ${u * 2.4}px monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('T', cx, cy - h * 0.22);
   },
   fourrow(cx, cy, w, h, t) {
     const g = ctx.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); g.addColorStop(0, '#16224d'); g.addColorStop(1, '#0a1029');

@@ -34,8 +34,42 @@ object Tiles {
         Prefs.sp(c).edit().putStringSet(HIDDEN, s).apply()
     }
 
-    /** The tiles to show on the car, in order. */
-    fun visible(c: Context): List<Tile> { val h = hidden(c); return all(c).filter { it.key !in h } }
+    /** The tiles to show on the car, in order: hidden ones and those of a section turned off are left out. */
+    fun visible(c: Context): List<Tile> { val h = hidden(c); return all(c).filter { on(h, it.key) } }
+
+    // ---------- sections (4.0): whole parts of Layby, each with its own switch ----------
+    // A built-in section is its tile ("b:tv"); the others have an "x:" key. Both are kept in the hidden set,
+    // so tiles hidden before 4.0 come back as sections turned off. Turning one off keeps its data.
+
+    class Section(val key: String, val label: String, val note: String)
+
+    val SECTIONS = listOf(
+        Section("b:tv", "Live TV", "IPTV: your playlists, the guide and recordings"),
+        Section("x:streaming", "Streaming services", "Your services' websites and Find a film or series"),
+        Section("x:continue", "Continue watching", "The row of what you were watching"),
+        Section("b:media", "My media", "Plex, Jellyfin, Emby and Kodi"),
+        Section("b:spotify", "Music · lyrics", "The song playing, with its words and video"),
+        Section("b:videos", "Phone videos", "The videos saved on this phone"),
+        Section("b:books", "Books", "Free audiobooks, with the book's text"),
+        Section("b:games", "Games", "Kart, card games and the other games"),
+        Section("b:retro", "Retro console", "Your own NES, Game Boy and GBA games"),
+        Section("b:spaceship", "Cockpit", "Spaceship mode and the drive view"),
+        Section("b:saver", "Screensaver", "Aerial videos while you wait"),
+        Section("x:phone", "Phone apps and screen", "Your phone's apps and the whole phone screen on the car"),
+        Section("x:sport", "Sport", "Your teams' next games on the car's home"),
+    )
+
+    /** The section a tile belongs to, when it isn't a section itself. */
+    private fun group(key: String) = when {
+        key.startsWith("s:") -> "x:streaming"
+        key.startsWith("a:") || key == "b:remoteplay" -> "x:phone"
+        else -> null
+    }
+
+    internal fun on(h: Set<String>, key: String) = key !in h && group(key).let { it == null || it !in h }
+
+    /** Is this tile or section on? Takes a tile key ("b:tv", "s:…", "a:…") or a section key ("x:sport"). */
+    fun on(c: Context, key: String) = on(hidden(c), key)
 
     fun move(c: Context, key: String, delta: Int) {
         val l = all(c).map { it.key }.toMutableList()

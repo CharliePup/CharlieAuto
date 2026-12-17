@@ -326,7 +326,16 @@ class MainActivity : AppCompatActivity() {
             list.addView(card, u.lp(4))
         }
 
+        // Sections (4.0): what Layby shows, one switch each
+        val secCard = u.card()
+        val off = Tiles.SECTIONS.count { !Tiles.on(this, it.key) }
+        u.addRow(secCard, u.row(u.icon(res = R.drawable.ms_order, bg = PhoneUi.ACCENT), tr("Sections"),
+            if (off == 0) tr("Choose what Layby shows: Live TV, games, sport and more") else tr("%1\$s turned off · tap to change", off),
+            { startActivity(Intent(this, SectionsActivity::class.java)) }, u.chevron()))
+        list.addView(secCard, u.lp(12))
+
         // Live TV
+        if (Tiles.on(this, "b:tv")) {
         list.addView(u.section(tr("Live TV")))
         val tvCard = u.card()
         val channels = app.layby.tv.TvRepo.channels.size
@@ -336,8 +345,10 @@ class MainActivity : AppCompatActivity() {
         u.addRow(tvCard, u.row(u.icon(res = app.layby.R.drawable.ms_folder), tr("Sources & folders"), tr("Playlists, backup order, expiry, folders"),
             { startActivity(Intent(this, app.layby.tv.PhoneTvActivity::class.java)) }, u.chevron()))
         list.addView(tvCard)
+        }
 
         // Streaming services
+        if (Tiles.on(this, "x:streaming")) {
         list.addView(u.section(tr("Streaming services")))
         val svc = u.card()
         u.addRow(svc, u.row(u.icon(emoji = "🔎"), tr("Find a film or series"), tr("Which of your services has it, or which other one does"),
@@ -356,8 +367,10 @@ class MainActivity : AppCompatActivity() {
         u.addRow(svc, u.row(u.icon(res = app.layby.R.drawable.ms_edit), tr("Edit streaming services"), tr("Add, remove or reorder"),
             { startActivity(Intent(this, ServicesActivity::class.java)) }, u.chevron()))
         list.addView(svc)
+        }
 
         // My media: Plex, Jellyfin, Emby and Kodi
+        if (Tiles.on(this, "b:media")) {
         list.addView(u.section(tr("My media")))
         val mm = u.card()
         val servers = MediaServers.all(this)
@@ -365,8 +378,10 @@ class MainActivity : AppCompatActivity() {
             if (servers.isEmpty()) tr("Sign in to your own media server to watch it on the car") else servers.joinToString(" · ") { it.name },
             { startActivity(Intent(this, MediaServersActivity::class.java)) }, u.chevron()))
         list.addView(mm)
+        }
 
         // Sport
+        if (Tiles.on(this, "x:sport")) {
         list.addView(u.section(tr("Sport")))
         val sp = u.card()
         val follows = Follows.all(this)
@@ -374,14 +389,14 @@ class MainActivity : AppCompatActivity() {
             if (follows.isEmpty()) tr("Pick teams to see their next game on the car") else follows.joinToString(" · ") { it.name },
             { startActivity(Intent(this, TeamsActivity::class.java)) }, u.chevron()))
         list.addView(sp)
+        }
 
-        // Extras
-        list.addView(u.section(tr("Extras")))
+        // Extras (its title only when something in it is on)
         val ex = u.card()
-        u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_landscape, bg = 0xFF1F4E79.toInt()), tr("Screensaver"), tr("Aerial videos, day or night by the clock"),
+        if (Tiles.on(this, "b:saver")) u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_landscape, bg = 0xFF1F4E79.toInt()), tr("Screensaver"), tr("Aerial videos, day or night by the clock"),
             { startActivity(Intent(this, ScreensaverSettingsActivity::class.java)) }, u.chevron()))
         val vidsOn = VideosView.hasAccess(this)
-        u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_video, bg = 0xFF00695C.toInt()), tr("Phone videos on the car"),
+        if (Tiles.on(this, "b:videos")) u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_video, bg = 0xFF00695C.toInt()), tr("Phone videos on the car"),
             if (vidsOn) tr("On · the Phone videos tile plays the videos saved on this phone")
             else tr("Tap Allow so the Phone videos tile can show the videos saved on this phone"),
             null,
@@ -399,7 +414,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }))
         val nApps = PhoneApps.chosen(this).size
-        u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_apps, bg = 0xFF2E7D32.toInt()), tr("Phone apps on the car"),
+        if (Tiles.on(this, "x:phone")) u.addRow(ex, u.row(u.icon(res = app.layby.R.drawable.ms_apps, bg = 0xFF2E7D32.toInt()), tr("Phone apps on the car"),
             // One row for both ways (it used to be two): apps as tiles, or the whole phone screen.
             if (Mirror.isRunning) tr("Showing the phone screen on the car")
             else if (nApps == 0) tr("Your phone's apps as tiles on the car screen, or the whole phone screen (parked only)")
@@ -407,7 +422,7 @@ class MainActivity : AppCompatActivity() {
             { startActivity(Intent(this, PhoneAppsActivity::class.java)) },
             if (Mirror.isRunning) u.pill(tr("Stop"), PhoneUi.RED) { Mirror.stop(); toast(tr("Stopped showing the phone on the car screen")); render() }
             else u.chevron()))
-        list.addView(ex)
+        if (ex.childCount > 0) { list.addView(u.section(tr("Extras"))); list.addView(ex) }
 
         // Car screen
         list.addView(u.section(tr("Car screen")))
@@ -441,19 +456,19 @@ class MainActivity : AppCompatActivity() {
             { pickMargins() }, u.chevron()))
         u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_order), tr("Car screen tiles"), tr("Put the tiles in your order, hide the ones you don't use"),
             { startActivity(Intent(this, TilesActivity::class.java)) }, u.chevron()))
-        u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
+        if (Tiles.on(this, "x:continue")) u.addRow(car, u.row(u.icon(res = app.layby.R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
             WatchStore.clear(this); toast(tr("Cleared"))
         }))
         list.addView(car)
         // Help
-        list.addView(u.section(tr("Just for fun")))
         val fun_ = u.card()
         // The cockpit runs on the car: here you only choose its look (the car shows it when it's open there).
-        u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ms_rocket, bg = 0xFF5A1050.toInt()), tr("Cockpit look"),
+        val cockpitOn = Tiles.on(this, "b:spaceship")
+        if (cockpitOn) u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ms_rocket, bg = 0xFF5A1050.toInt()), tr("Cockpit look"),
             tr("%1\$s · speed, G-force, weather and more on the car screen. Tap to choose; open it on the car with the Cockpit tile.", CockpitLooks.chosenName(this)),
             { pickCockpit() }, u.chevron()))
         // F1 team radio: one row next to the cockpit look (only with an F1 look); the messages open in a list.
-        if (TeamRadio.f1Look(this)) {
+        if (cockpitOn && TeamRadio.f1Look(this)) {
             val m = TeamRadio.mode(this)
             u.addRow(fun_, u.row(u.icon(emoji = "🎧"), tr("F1 team radio"),
                 when (m) { TeamRadio.AUTO -> tr("Messages now and then on the car. Tap here to send one."); TeamRadio.BUTTONS -> tr("Only the ones you send: tap here."); else -> tr("Off") },
@@ -462,13 +477,13 @@ class MainActivity : AppCompatActivity() {
                     TeamRadio.setMode(this, (m + 2) % 3); render() // Auto → Buttons → Off
                 }))
         }
-        u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ms_games, bg = 0xFF1F3FA8.toInt()), tr("Games · phone as controller"),
+        if (Tiles.on(this, "b:games")) u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ms_games, bg = 0xFF1F3FA8.toInt()), tr("Games · phone as controller"),
             tr("Kart, card games and more, played with this phone. Parked only."),
             { startActivity(Intent(this, ControllerActivity::class.java)) }, u.chevron()))
-        u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ic_handheld, bg = 0xFF4B2A8A.toInt()), tr("Retro console"),
+        if (Tiles.on(this, "b:retro")) u.addRow(fun_, u.row(u.icon(res = app.layby.R.drawable.ic_handheld, bg = 0xFF4B2A8A.toInt()), tr("Retro console"),
             tr("Your own NES, Game Boy and GBA games."),
             { startActivity(Intent(this, RetroLibraryActivity::class.java)) }, u.chevron()))
-        list.addView(fun_)
+        if (fun_.childCount > 0) { list.addView(u.section(tr("Just for fun"))); list.addView(fun_) }
         list.addView(u.section(tr("Help")))
         val help = u.card()
         u.addRow(help, u.row(u.icon(res = app.layby.R.drawable.ms_link, bg = PhoneUi.ACCENT), tr("Send links to the car"),

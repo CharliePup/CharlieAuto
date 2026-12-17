@@ -21,8 +21,8 @@ const WORDS = {
 const WT = WORDS[L.lang] || WORDS.en, wf = (s, v) => s.replace('%s', v);
 const TEAM = [{ col: '#4db8ff', dark: '#1d5f8f', light: '#a8dcff' }, { col: '#ff5a5a', dark: '#8f1d1d', light: '#ffb0b0' }];
 const LV = [ // red side per level: aim error, reaction (s), tickets [blue, red]
-  { err: 0.24, react: 0.75, tickets: [90, 60] },
-  { err: 0.13, react: 0.45, tickets: [80, 80] },
+  { err: 0.3, react: 0.9, tickets: [100, 55] },
+  { err: 0.17, react: 0.55, tickets: [85, 75] },
   { err: 0.07, react: 0.26, tickets: [70, 95] },
 ];
 // ---- the map: buildings and sandbags (boxes), trees (circles)

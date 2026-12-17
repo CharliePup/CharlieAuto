@@ -3,7 +3,7 @@
 // Online, each phone moves only the karts it owns (its player; the host also the computer drivers): the rest are followed.
 'use strict';
 const MAXV = 12000, CF = 0.5, DRIFT = 1.5, GRID_GAP = 430;
-const DIFF = [{ v: 0.9, c: 0.84, rb: 0.07, wit: 0.35 }, { v: 0.95, c: 0.93, rb: 0.05, wit: 0.65 }, { v: 0.995, c: 1, rb: 0.035, wit: 0.95 }];
+const DIFF = [{ v: 0.86, c: 0.8, rb: 0.07, wit: 0.3 }, { v: 0.93, c: 0.9, rb: 0.05, wit: 0.55 }, { v: 0.995, c: 1, rb: 0.035, wit: 0.95 }];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 function mkKart(slot, o) {

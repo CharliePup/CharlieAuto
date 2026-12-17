@@ -2,7 +2,7 @@
 // Four in a row vs the computer. Stick/D-pad left-right to choose a column, A to drop.
 // Easy looks 1 move ahead and sometimes slips; Normal looks 4 ahead; Hard looks 5 ahead and always blocks.
 L.useLevels = true;
-const DEPTH = [1, 4, 5];
+const DEPTH = [1, 3, 5];
 const bounceOut = k => { const n = 7.5625, d = 2.75; if (k < 1 / d) return n * k * k; if (k < 2 / d) return n * (k -= 1.5 / d) * k + 0.75; if (k < 2.5 / d) return n * (k -= 2.25 / d) * k + 0.9375; return n * (k -= 2.625 / d) * k + 0.984375; };
 const COLS = 7, ROWS = 6;
 let board, col = 3, turn, over, msg, cpuAt = 0, drops = [], winCells = [], animT = 0;
@@ -62,7 +62,7 @@ loop(dt => {
   drops = drops.filter(dr => dr.t < 1);
   const d = L.dir(); if (!over && turn === 1) { if (d === 'l') col = (col + COLS - 1) % COLS; if (d === 'r') col = (col + 1) % COLS; if (d) beep(700, 25); }
   if (L.tapA()) { if (over) reset(); else if (turn === 1) drop(col, 1); }
-  if (!over && turn === 2) { cpuAt += dt; if (cpuAt > 0.5) { cpuAt = 0; let best = -1e9, bc = 3; for (const c of [3,2,4,1,5,0,6]) { const r = rowFor(board, c); if (r < 0) continue; board[r][c] = 2; const v = minimax(board, DEPTH[L.level], -1e9, 1e9, false) + (L.level === 0 ? (Math.random() - 0.5) * 160 : 0); board[r][c] = 0; if (v > best) { best = v; bc = c; } } drop(bc, 2); } }
+  if (!over && turn === 2) { cpuAt += dt; if (cpuAt > 0.5) { cpuAt = 0; let best = -1e9, bc = 3; for (const c of [3,2,4,1,5,0,6]) { const r = rowFor(board, c); if (r < 0) continue; board[r][c] = 2; const v = minimax(board, DEPTH[L.level], -1e9, 1e9, false) + (L.level === 0 ? (Math.random() - 0.5) * 240 : 0); board[r][c] = 0; if (v > best) { best = v; bc = c; } } drop(bc, 2); } }
 
   // ---- ambient lounge backdrop
   const bgG = ctx.createRadialGradient(W / 2, H * 0.48, H * 0.1, W / 2, H * 0.5, W * 0.72);

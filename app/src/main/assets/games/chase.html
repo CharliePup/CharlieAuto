@@ -1,0 +1,310 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script src="lib.js"></script><script>
+// Car Park Chase (Layby 8-bit). D-pad to drive, pick up every coin, dodge the wardens.
+// A turbo (the big flashing T) turns the tables for a few seconds. Each level is a new car park.
+// Wardens find their way with a shortest-path search over the maze, each with its own idea of where to go.
+// Easy: slower wardens, 5 cars, longer turbo. Normal: 4 cars. Hard: faster wardens, 3 cars, shorter turbo.
+L.useLevels = true;
+const DIFF = [{ ws: 0.82, lives: 5, turbo: 2 }, { ws: 0.93, lives: 4, turbo: 1 }, { ws: 1.12, lives: 3, turbo: -1.5 }];
+const dif = () => DIFF[L.level] || DIFF[1];
+
+const T8 = {
+  en: { ready: 'READY!', level: 'LEVEL', clear: 'CAR PARK CLEARED!', lives: 'CARS', start: 'A to start' },
+  it: { ready: 'PRONTI!', level: 'LIVELLO', clear: 'PARCHEGGIO RIPULITO!', lives: 'AUTO', start: 'A per iniziare' },
+  es: { ready: '¡LISTOS!', level: 'NIVEL', clear: '¡APARCAMIENTO LIMPIO!', lives: 'COCHES', start: 'A para empezar' },
+  de: { ready: 'BEREIT!', level: 'LEVEL', clear: 'PARKHAUS GESCHAFFT!', lives: 'AUTOS', start: 'A zum Starten' },
+  pl: { ready: 'GOTOWI!', level: 'POZIOM', clear: 'PARKING WYCZYSZCZONY!', lives: 'AUTA', start: 'A, aby zacząć' },
+  fr: { ready: 'PRÊTS !', level: 'NIVEAU', clear: 'PARKING NETTOYÉ !', lives: 'VOITURES', start: 'A pour commencer' },
+  tr: { ready: 'HAZIR!', level: 'SEVİYE', clear: 'OTOPARK TEMİZ!', lives: 'ARABA', start: 'Başlamak için A' },
+  ar: { ready: '!استعد', level: 'المستوى', clear: '!تم تنظيف الموقف', lives: 'سيارات', start: 'اضغط A للبدء' },
+};
+const t8 = k => (T8[L.lang] || T8.en)[k] || T8.en[k];
+
+// ---- the maze: 27 x 15 tiles, mirrored left/right, carved fresh for every level
+const COLS = 27, ROWS = 15, TILE = 8, HUD = 12;
+const PW = COLS * TILE, PH = ROWS * TILE + HUD;             // the low-res "console screen"
+const scr = document.createElement('canvas'); scr.width = PW; scr.height = PH;
+const g = scr.getContext('2d');
+
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+function makeMaze(seed) {
+  const R = rng(seed * 2654435761);
+  const m = []; for (let y = 0; y < ROWS; y++) m.push(new Array(COLS).fill(1)); // 1 wall, 0 floor
+  const open = (x, y) => { m[y][x] = 0; m[y][COLS - 1 - x] = 0; };
+  // carve the left half (cells on odd tiles, centre column included), the right half mirrors it
+  const seen = new Set(), stack = [[1, 1]]; seen.add('1,1'); open(1, 1);
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const nb = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [x + dx, y + dy, dx, dy])
+      .filter(([nx, ny]) => nx >= 1 && nx <= 13 && ny >= 1 && ny <= ROWS - 2 && !seen.has(nx + ',' + ny));
+    if (!nb.length) { stack.pop(); continue; }
+    const [nx, ny, dx, dy] = nb[R() * nb.length | 0];
+    open(x + dx / 2, y + dy / 2); open(nx, ny); seen.add(nx + ',' + ny); stack.push([nx, ny]);
+  }
+  // no dead ends: a chase needs loops, so knock through every cul-de-sac
+  for (let pass = 0; pass < 2; pass++) for (let y = 1; y < ROWS - 1; y += 2) for (let x = 1; x <= 13; x += 2) {
+    const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => m[y + dy][x + dx] === 0);
+    if (ways.length > 1) continue;
+    const walls = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => m[y + dy][x + dx] === 1 && x + dx * 2 >= 1 && x + dx * 2 <= COLS - 2 && y + dy * 2 >= 1 && y + dy * 2 <= ROWS - 2);
+    if (walls.length) { const [dx, dy] = walls[R() * walls.length | 0]; open(x + dx, y + dy); }
+  }
+  // extra loops for wider open play
+  for (let i = 0; i < 6; i++) { const x = 2 + (R() * 11 | 0) * 1, y = 1 + (R() * 6 | 0) * 2; if (x % 2 === 0 && m[y][x] === 1) open(x, y); }
+  // the wardens' depot in the middle: an open box
+  for (let y = 6; y <= 8; y++) for (let x = 11; x <= 15; x++) m[y][x] = 0;
+  m[5][13] = 0; m[9][13] = 0;
+  return m;
+}
+
+// ---- pixel sprites (a car seen from above, facing right), recoloured and turned per direction
+const CAR = ['..kk.kk.', '.bbbbbbb', 'rbbbwwbh', 'bbsbwwbb', 'bbsbwwbb', 'rbbbwwbh', '.bbbbbbb', '..kk.kk.'];
+const DIRS = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] };
+const OPP = { r: 'l', l: 'r', u: 'd', d: 'u' };
+const spriteCache = {};
+function sprite(body, dir, siren) {
+  const key = body + dir + siren; if (spriteCache[key]) return spriteCache[key];
+  const c = document.createElement('canvas'); c.width = c.height = 8; const x2 = c.getContext('2d');
+  const pal = { k: '#111', b: body, w: '#9fe8ff', h: '#fff7a8', r: '#ff3355', s: siren || body };
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const ch = CAR[y][x]; if (ch === '.') continue;
+    let X = x, Y = y;
+    if (dir === 'l') { X = 7 - x; } else if (dir === 'd') { X = 7 - y; Y = x; } else if (dir === 'u') { X = y; Y = 7 - x; }
+    x2.fillStyle = pal[ch]; x2.fillRect(X, Y, 1, 1);
+  }
+  return (spriteCache[key] = c);
+}
+
+// ---- game state
+const WARDENS = [
+  { name: 'red', col: '#ff2e4d', home: [COLS - 2, 1] },     // goes straight for you
+  { name: 'pink', col: '#ff8be0', home: [1, 1] },           // aims four tiles ahead of you
+  { name: 'cyan', col: '#2ef0ff', home: [COLS - 2, ROWS - 2] }, // flanks: uses red's position to cut you off
+  { name: 'orange', col: '#ffa22e', home: [1, ROWS - 2] },  // chases from afar, gets shy up close
+];
+let maze, coins, coinsLeft, level, score, lives, best = L.best('chase', 0, false);
+// Inside Layby the app shows the title screen with START, so the game begins at once; the test page shows its own.
+let player, wardens, phase, phaseT, mode, modeT, turboT, chain, started = false, flash = 0, popups = [], waka = 0;
+
+function newGame() { level = 1; score = 0; lives = dif().lives; newLevel(); }
+function newLevel() {
+  maze = makeMaze(level * 7919 + 17);
+  coins = maze.map((row, y) => row.map((w, x) => (w || (y >= 5 && y <= 9 && x >= 11 && x <= 15) ? 0 : 1)));
+  for (const [x, y] of [[1, 1], [COLS - 2, 1], [1, ROWS - 2], [COLS - 2, ROWS - 2]]) coins[y][x] = 2; // turbos
+  coins[ROWS - 2][13] = 0;
+  coinsLeft = coins.flat().filter(Boolean).length;
+  resetActors();
+}
+function resetActors() {
+  player = { x: 13, y: ROWS - 2, dir: 'l', want: 'l', prog: 0, moving: false };
+  wardens = WARDENS.map((w, i) => ({ ...w, x: 12 + (i % 3), y: 7 - (i === 0 ? 2 : 0), dir: 'u', prog: 0, wait: [0, 3, 7, 11][i], state: 'out', fright: false }));
+  wardens[0].x = 13; wardens[0].y = 5;
+  wardens.forEach(w => { w.dir = chooseDir(w); });
+  phase = 'ready'; phaseT = 2.2; mode = 'scatter'; modeT = 7; turboT = 0; chain = 0; popups = [];
+}
+
+const wall = (x, y) => y < 0 || y >= ROWS || x < 0 || x >= COLS || maze[y][x] === 1;
+const canGo = (x, y, d) => !wall(x + DIRS[d][0], y + DIRS[d][1]);
+// the depot is the wardens' own: the player's car can't drive in
+const inDepot = (x, y) => y >= 6 && y <= 8 && x >= 11 && x <= 15;
+const playerCan = (x, y, d) => canGo(x, y, d) && !inDepot(x + DIRS[d][0], y + DIRS[d][1]);
+
+// shortest path: distance from every tile to a target (breadth-first, every step costs the same)
+function distMap(tx, ty) {
+  tx = Math.max(0, Math.min(COLS - 1, tx)); ty = Math.max(0, Math.min(ROWS - 1, ty));
+  if (wall(tx, ty)) { // aim at the nearest open tile instead
+    let bestD = 1e9, b = [1, 1];
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!wall(x, y)) { const d = Math.abs(x - tx) + Math.abs(y - ty); if (d < bestD) { bestD = d; b = [x, y]; } }
+    [tx, ty] = b;
+  }
+  const D = maze.map(r => r.map(() => 1e9)); D[ty][tx] = 0; const q = [[tx, ty]];
+  for (let i = 0; i < q.length; i++) { const [x, y] = q[i]; for (const d in DIRS) { const nx = x + DIRS[d][0], ny = y + DIRS[d][1]; if (!wall(nx, ny) && D[ny][nx] > D[y][x] + 1) { D[ny][nx] = D[y][x] + 1; q.push([nx, ny]); } } }
+  return D;
+}
+
+function wardenTarget(w) {
+  if (w.state === 'home') return [13, 7];
+  if (mode === 'scatter') return w.home;
+  const [px, py] = [player.x, player.y], [dx, dy] = DIRS[player.dir];
+  if (w.name === 'red') return [px, py];
+  if (w.name === 'pink') return [px + dx * 4, py + dy * 4];
+  if (w.name === 'cyan') { const r = wardens[0], ax = px + dx * 2, ay = py + dy * 2; return [ax * 2 - r.x, ay * 2 - r.y]; }
+  return Math.abs(w.x - px) + Math.abs(w.y - py) > 7 ? [px, py] : w.home;
+}
+
+function chooseDir(w) {
+  const opts = Object.keys(DIRS).filter(d => canGo(w.x, w.y, d) && d !== OPP[w.dir]);
+  const list = opts.length ? opts : Object.keys(DIRS).filter(d => canGo(w.x, w.y, d));
+  if (!list.length) return w.dir;
+  if (w.fright) return list[Math.random() * list.length | 0];
+  const [tx, ty] = wardenTarget(w), D = distMap(tx, ty);
+  let bestD = 1e9, bd = list[0];
+  for (const d of ['u', 'l', 'd', 'r']) if (list.includes(d)) { const v = D[w.y + DIRS[d][1]][w.x + DIRS[d][0]]; if (v < bestD) { bestD = v; bd = d; } }
+  return bd;
+}
+
+function speedOf(w) {
+  const base = Math.min(7.0, 4.6 + level * 0.25) * dif().ws;
+  if (w.state === 'home') return 14;
+  if (w.fright) return 3.6;
+  return base;
+}
+
+function step(dt) {
+  flash += dt; waka = Math.max(0, waka - dt);
+  for (const p of popups) p.t -= dt; popups = popups.filter(p => p.t > 0);
+  if (!started) { started = true; newGame(); return; } // after the start screen, so the level picked there counts
+  const d = L.dir(999); if (d) player.want = d;
+  if (phase === 'ready') { phaseT -= dt; if (phaseT <= 0) phase = 'play'; return; }
+  if (phase === 'dead') { phaseT -= dt; if (phaseT <= 0) { if (lives > 0) resetActors(); else { phase = 'over'; best = L.best('chase', score, false); } } return; }
+  if (phase === 'clear') { phaseT -= dt; if (phaseT <= 0) { level++; newLevel(); } return; }
+  if (phase === 'over') { if (L.tapA()) newGame(); return; }
+
+  // scatter / chase rhythm (paused while a turbo runs)
+  if (turboT > 0) { turboT -= dt; if (turboT <= 0) { wardens.forEach(w => w.fright = false); chain = 0; } }
+  else { modeT -= dt; if (modeT <= 0) { mode = mode === 'scatter' ? 'chase' : 'scatter'; modeT = mode === 'chase' ? 20 : Math.max(3, 7 - level); wardens.forEach(w => { if (w.state === 'out' && !w.fright) reverse(w); }); } }
+
+  // player: grid moves with a smooth slide between tiles; the wanted turn is taken at the next tile
+  const ps = Math.min(8.4, 6.7 + level * 0.2);
+  if (!player.moving) {
+    if (playerCan(player.x, player.y, player.want)) player.dir = player.want;
+    if (playerCan(player.x, player.y, player.dir)) player.moving = true;
+  }
+  if (player.moving) {
+    if (player.want === OPP[player.dir]) { // reversing mid-tile is allowed
+      player.x += DIRS[player.dir][0]; player.y += DIRS[player.dir][1]; player.prog = 1 - player.prog; player.dir = player.want;
+    }
+    player.prog += ps * dt;
+    if (player.prog >= 1) {
+      player.prog = 0; player.moving = false;
+      player.x += DIRS[player.dir][0]; player.y += DIRS[player.dir][1];
+      const c = coins[player.y][player.x];
+      if (c) {
+        coins[player.y][player.x] = 0; coinsLeft--;
+        if (c === 1) { score += 10; if (waka <= 0) { beep(waka === 0 && (score / 10) % 2 ? 520 : 390, 45); waka = 0.09; } }
+        else { score += 50; turboT = Math.max(3.5, 8.5 - level * 0.5) + dif().turbo; chain = 0; wardens.forEach(w => { if (w.state === 'out') { w.fright = true; reverse(w); } }); beep(180, 220, 'square', 0.08); L.rumble(60); }
+        if (!coinsLeft) { phase = 'clear'; phaseT = 2.4; [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 120), i * 120)); L.rumble(120); return; }
+      }
+      if (playerCan(player.x, player.y, player.want)) player.dir = player.want;
+      if (playerCan(player.x, player.y, player.dir)) player.moving = true;
+    }
+  }
+
+  // wardens
+  for (const w of wardens) {
+    if (w.wait > 0) { w.wait -= dt; continue; }
+    if (w.prog === 0 && !canGo(w.x, w.y, w.dir)) { w.dir = chooseDir(w); if (!canGo(w.x, w.y, w.dir)) continue; }
+    w.prog += speedOf(w) * dt;
+    while (w.prog >= 1) {
+      w.prog -= 1; w.x += DIRS[w.dir][0]; w.y += DIRS[w.dir][1];
+      if (w.state === 'home' && w.x === 13 && w.y === 7) { w.state = 'out'; w.fright = false; w.wait = 0.6; w.prog = 0; }
+      w.dir = chooseDir(w);
+      if (!canGo(w.x, w.y, w.dir)) { w.prog = 0; break; }
+    }
+  }
+
+  // collisions (compare where each car actually is on screen)
+  const pp = pos(player);
+  for (const w of wardens) {
+    if (w.state === 'home') continue;
+    const wp = pos(w);
+    if (Math.abs(wp[0] - pp[0]) < 0.5 && Math.abs(wp[1] - pp[1]) < 0.5) {
+      if (w.fright) {
+        chain++; const pts = 200 * Math.pow(2, chain - 1); score += pts;
+        popups.push({ x: wp[0], y: wp[1], s: String(pts), t: 1 });
+        w.fright = false; w.state = 'home'; beep(700 + chain * 150, 120, 'triangle', 0.08); L.rumble(40);
+      } else {
+        lives--; phase = 'dead'; phaseT = 1.8; L.rumble(300);
+        [440, 370, 311, 262, 196].forEach((f, i) => setTimeout(() => beep(f, 140, 'sawtooth', 0.06), i * 140));
+        return;
+      }
+    }
+  }
+}
+
+// turn round on the spot, without a jump on screen
+function reverse(w) {
+  if (w.prog > 0) { w.x += DIRS[w.dir][0]; w.y += DIRS[w.dir][1]; w.prog = 1 - w.prog; w.dir = OPP[w.dir]; }
+  else if (canGo(w.x, w.y, OPP[w.dir])) w.dir = OPP[w.dir];
+}
+function pos(a) { const [dx, dy] = DIRS[a.dir]; const p = a.moving === false ? 0 : a.prog; return [a.x + dx * p, a.y + dy * p]; }
+
+// ---- drawing: everything goes on a small 216 x 132 screen, then scales up with crisp pixels
+function drawMaze() {
+  g.fillStyle = '#05060f'; g.fillRect(0, 0, PW, PH);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const X = x * TILE, Y = y * TILE + HUD;
+    if (maze[y][x] === 1) {
+      g.fillStyle = '#10154a'; g.fillRect(X, Y, TILE, TILE);
+      g.fillStyle = '#3f6bff';
+      if (!wall(x, y - 1)) g.fillRect(X, Y, TILE, 1);
+      if (!wall(x, y + 1)) g.fillRect(X, Y + TILE - 1, TILE, 1);
+      if (!wall(x - 1, y)) g.fillRect(X, Y, 1, TILE);
+      if (!wall(x + 1, y)) g.fillRect(X + TILE - 1, Y, 1, TILE);
+    } else if (y >= 6 && y <= 8 && x >= 11 && x <= 15) {
+      g.fillStyle = '#0b0d1f'; g.fillRect(X, Y, TILE, TILE); // depot floor
+      if (y === 7) { g.fillStyle = '#2a2f55'; g.fillRect(X + 1, Y + 3, 6, 1); } // painted bay lines
+    }
+    const c = coins && coins[y][x];
+    if (c === 1) { g.fillStyle = '#ffd23f'; g.fillRect(X + 3, Y + 3, 2, 2); }
+    else if (c === 2 && (flash % 0.5) < 0.35) {
+      g.fillStyle = '#39ff7a'; g.fillRect(X + 1, Y + 1, 6, 6);
+      g.fillStyle = '#05060f'; g.fillRect(X + 2, Y + 2, 4, 1); g.fillRect(X + 3, Y + 3, 2, 3); // a "T"
+    }
+  }
+}
+
+function drawCar(a, body, siren) {
+  const [x, y] = pos(a);
+  g.drawImage(sprite(body, a.dir, siren), Math.round(x * TILE), Math.round(y * TILE) + HUD);
+}
+
+const PIX = { // tiny 3x5 pixel digits for the HUD
+  '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
+  '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001111',
+};
+function pnum(n, x, y, col) { const s = String(n); g.fillStyle = col; for (let i = 0; i < s.length; i++) { const p = PIX[s[i]]; for (let k = 0; k < 15; k++) if (p[k] === '1') g.fillRect(x + i * 4 + (k % 3), y + (k / 3 | 0), 1, 1); } }
+
+function render() {
+  drawMaze();
+  // HUD strip: score, best, lives, level (digits drawn in pixels; words are drawn later at full size)
+  pnum(score || 0, 4, 4, '#ffffff');
+  pnum(Math.max(best, score || 0), PW / 2 - 10, 4, '#ffd23f');
+  for (let i = 0; i < Math.max(0, (lives || 0) - (phase === 'dead' ? 0 : 1)); i++) g.drawImage(sprite('#ffd23f', 'r'), PW - 12 - i * 10, 2);
+  if (started && maze) {
+    if (phase !== 'dead' || (flash % 0.24) < 0.14) drawCar(player, '#ffd23f');
+    for (const w of wardens) {
+      if (w.state === 'home') { const [x, y] = pos(w); g.fillStyle = '#fff'; g.fillRect(Math.round(x * TILE) + 2, Math.round(y * TILE) + HUD + 3, 1, 2); g.fillRect(Math.round(x * TILE) + 5, Math.round(y * TILE) + HUD + 3, 1, 2); continue; }
+      if (w.fright) { const blink = turboT < 1.6 && (flash % 0.3) < 0.15; drawCar(w, blink ? '#ffffff' : '#2b3cff', blink ? '#2b3cff' : '#ffffff'); }
+      else drawCar(w, w.col, (flash % 0.4) < 0.2 ? '#ff2e4d' : '#3b7bff');
+    }
+  }
+  // scale the little screen up, pixels kept sharp
+  ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const s = Math.max(1, Math.min(W / PW, H / PH)), si = s >= 2 ? Math.floor(s) : s;
+  const dw = PW * si, dh = PH * si, ox = (W - dw) / 2 | 0, oy = (H - dh) / 2 | 0;
+  ctx.drawImage(scr, ox, oy, dw, dh);
+  // faint scanlines for the 8-bit look
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = oy; y < oy + dh; y += Math.max(2, si)) ctx.fillRect(ox, y, dw, Math.max(1, si / 3));
+
+  const k = si, cx = W / 2, ty = oy + (HUD + 7.5 * TILE) * k, f = Math.max(12, k * 7);
+  ctx.save(); ctx.font = `bold ${f}px monospace`;
+  for (const p of popups) txt(p.s, ox + (p.x + 0.5) * TILE * k, oy + (HUD + (p.y - (1 - p.t)) * TILE) * k, f * 0.8, '#2ef0ff', 'center', false);
+  txt(t8('level') + ' ' + (level || 1), ox + dw * 0.66, oy + 6.5 * k, k * 5.5, '#9fc7ff', 'center', false);
+  if (!started) {
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(ox, oy, dw, dh);
+    txt('CAR PARK CHASE', cx, oy + dh * 0.38, Math.min(dw / 11, k * 14), '#ffd23f');
+    if ((flash % 1) < 0.6) txt(t8('start'), cx, oy + dh * 0.6, k * 7, '#ffffff', 'center', false);
+  } else if (phase === 'ready') txt(t8('ready'), cx, ty + 2 * TILE * k, k * 8, '#ffd23f');
+  else if (phase === 'clear') txt(t8('clear'), cx, ty + 2 * TILE * k, Math.min(k * 8, dw / 16), '#39ff7a');
+  else if (phase === 'over') {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(ox, oy, dw, dh);
+    txt(L.t('gameOver').toUpperCase(), cx, oy + dh * 0.36, k * 12, '#ff2e4d');
+    txt(L.t('score') + ' ' + score + '   ' + L.t('best') + ' ' + Math.max(best, score), cx, oy + dh * 0.52, k * 6.5, '#ffffff', 'center', false);
+    if ((flash % 1) < 0.6) txt(L.t('again'), cx, oy + dh * 0.66, k * 6.5, '#ffd23f', 'center', false);
+  }
+  ctx.restore();
+}
+
+maze = makeMaze(17); coins = null; if (started) newGame();
+loop(dt => { step(dt); render(); });
+</script></body></html>

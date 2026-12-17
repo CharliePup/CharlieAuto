@@ -4,7 +4,7 @@
 // Easy, Normal and Hard change how fast it moves and how well it predicts.
 L.useLevels = true;
 const T = { w: 160, h: 90, goal: 30 }, PR = 3.2, MR = 5.6, WIN = 7;
-const LV = [{ sp: 62, look: 0.25, err: 10, attack: 0.5 }, { sp: 95, look: 0.6, err: 5, attack: 0.8 }, { sp: 125, look: 1, err: 1.5, attack: 1 }];
+const LV = [{ sp: 52, look: 0.2, err: 13, attack: 0.4 }, { sp: 82, look: 0.5, err: 6.5, attack: 0.7 }, { sp: 125, look: 1, err: 1.5, attack: 1 }];
 const HW = { en: 'GOAL!', it: 'GOL!', es: '¡GOL!', de: 'TOR!', pl: 'GOL!', fr: 'BUT !', tr: 'GOL!', zh: '进球！', ar: 'هدف!' };
 let puck, you, cpu, score, over, serveT, trail, fx, lastHit = 0;
 function reset(full) {

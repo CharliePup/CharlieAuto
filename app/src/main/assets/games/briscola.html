@@ -48,7 +48,7 @@ function cpuChooseNormal() {
   return order[0];
 }
 function cpuChooseEasy() {
-  if (Math.random() < 0.35) return cpu[Math.random() * cpu.length | 0];
+  if (Math.random() < 0.5) return cpu[Math.random() * cpu.length | 0];
   const low = [...cpu].sort((a, b) => pts(a) - pts(b) || POWER[a.r] - POWER[b.r]);
   if (table.length && pts(table[0].c) >= 10) { const w = low.filter(c => beats(table[0].c, c)); if (w.length && Math.random() < 0.6) return w[0]; }
   return low[0];

@@ -110,7 +110,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
         }, lp(top = 14))
 
         // Search: typed here, opens on the car
-        addView(LinearLayout(a).apply {
+        if (Tiles.on(a, "x:streaming")) addView(LinearLayout(a).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), 0, dp(14), 0)
             background = round(p.card, 14, stroke = p.line)
@@ -122,7 +122,7 @@ class LaunchpadView(private val a: Activity) : LinearLayout(a) {
         }, lp(top = 12, h = 50))
 
         // Continue watching
-        val watched = WatchStore.all(a)
+        val watched = if (Tiles.on(a, "x:continue") && Tiles.on(a, "x:streaming")) WatchStore.all(a) else emptyList()
         if (watched.isNotEmpty()) {
             addView(section(tr("Continue watching")))
             val row = LinearLayout(a)

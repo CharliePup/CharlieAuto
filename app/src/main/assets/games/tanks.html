@@ -5,8 +5,8 @@
 L.useLevels = true;
 const ARENA = { w: 160, h: 90 };
 const LV = [ // per level: aim error (rad), shot lead (0..1), fire gap (s), dodge reaction (s), speed
-  { err: 0.32, lead: 0.0, gap: 1.5, dodge: 0.55, sp: 0.62 },
-  { err: 0.14, lead: 0.6, gap: 0.95, dodge: 0.3, sp: 0.78 },
+  { err: 0.38, lead: 0.0, gap: 1.8, dodge: 0.65, sp: 0.56 },
+  { err: 0.18, lead: 0.45, gap: 1.15, dodge: 0.38, sp: 0.72 },
   { err: 0.05, lead: 1.0, gap: 0.7, dodge: 0.14, sp: 0.92 },
 ];
 let me, cpu, shells, walls, over, msg, flash = 0, fx = [], tracks = [], crates = [], crateT = 6, banner = 0, round = 1;

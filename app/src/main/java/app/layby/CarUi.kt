@@ -228,6 +228,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** Live TV section. Pauses any web video so the two don't play at once. */
     fun showTv() {
+        if (sectionOff("b:tv")) { showHome(); return } // turned off in Sections
         lastOwn = null // something new takes over the players
         if (isDriving) { showHome(); return } // Live TV is for when you're parked: the driving screen instead
         Stats.track(context, "feature_open", mapOf("feature" to "live_tv"))
@@ -255,6 +256,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     fun openFromPhone(key: String): String? {
         if (isDriving && key != "b:spaceship" && key != "home") return tr("When parked")
         val c = context
+        if (key != "home" && !Tiles.on(c, key)) return tr("Turned off in Sections")
         when {
             key == "home" -> showHome()
             key == "b:tv" -> showTv()
@@ -277,6 +279,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     /** A "Continue watching" item picked on the phone (parked only). */
     fun openUrlFromPhone(url: String, desktop: Boolean): String? {
         if (isDriving) return tr("When parked")
+        if (!Tiles.on(context, "x:streaming") || !Tiles.on(context, "x:continue")) return tr("Turned off in Sections")
         open(url, desktop); return null
     }
 
@@ -904,14 +907,14 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }
 
         // Next game of each followed team or competition (chosen on the phone: My teams)
-        Follows.all(c).forEach { f ->
+        if (Tiles.on(c, "x:sport")) Follows.all(c).forEach { f ->
             val card = if (f.isF1) F1Schedule.next(c) { if (home.visibility == VISIBLE) rebuildHome() }?.let { f1Card(it, f) }
                 else Fixtures.next(c, f) { if (home.visibility == VISIBLE) rebuildHome() }?.let { matchCard(it, f) }
             if (card != null) homeContent.addView(card, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
         }
 
         // Continue watching
-        val watched = WatchStore.all(c)
+        val watched = if (Tiles.on(c, "x:continue") && Tiles.on(c, "x:streaming")) WatchStore.all(c) else emptyList()
         if (watched.isNotEmpty()) {
             homeContent.addView(sectionTitle(tr("Continue watching")))
             val row = LinearLayout(c)
@@ -1246,6 +1249,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showLyrics() {
+        if (sectionOff("b:spotify")) { showHome(); return } // turned off in Sections
         lastOwn = null // something new takes over the players
         Stats.track(context, "feature_open", mapOf("feature" to "spotify"))
         exitFullscreen()
@@ -1312,13 +1316,22 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** The retro console, straight from its own home tile (it isn't in the Games list any more). */
     fun showRetro() {
+        if (sectionOff("b:retro")) { showHome(); return } // turned off in Sections
         if (isDriving) return
-        showGames()
+        showGames(force = true)
         Games.byId("retro")?.let { g -> post { games.play(g) } }
     }
 
-    fun showGames() {
+    /** A switch changed in Sections on the phone: the home shows it at once. */
+    fun refreshSections() { if (home.visibility == VISIBLE) rebuildHome() }
+
+    /** Is this part of Layby turned off in Sections on the phone? */
+    private fun sectionOff(key: String) = !Tiles.on(context, key)
+
+    /** [force]: opens it even with Games turned off, for the retro console and "thank-you" messages, which use its screen. */
+    fun showGames(force: Boolean = false) {
         if (isDriving) return
+        if (!force && sectionOff("b:games")) { showHome(); return } // turned off in Sections
         Stats.track(context, "feature_open", mapOf("feature" to "games"))
         exitFullscreen()
         hideMirror()
@@ -1343,8 +1356,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showShip() {
+        if (sectionOff("b:spaceship")) { showHome(); return } // turned off in Sections
         if (!isDriving && !Premium.shipIncluded(context)) { // the drive view while moving is never locked
-            showGames()
+            showGames(force = true)
             games.showLocked(tr("Spaceship mode is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium. The drive view while moving stays free."), tr("Cockpit"))
             return
         }
@@ -1373,6 +1387,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showVideos() {
+        if (sectionOff("b:videos")) { showHome(); return } // turned off in Sections
         Stats.track(context, "feature_open", mapOf("feature" to "phone_videos"))
         exitFullscreen()
         hideShip()
@@ -1401,8 +1416,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showMedia() {
+        if (sectionOff("b:media")) { showHome(); return } // turned off in Sections
         if (!Premium.unlocked(context)) {
-            showGames()
+            showGames(force = true)
             games.showLocked(tr("My media (Plex, Jellyfin, Emby and Kodi on the car) is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."))
             return
         }
@@ -1437,6 +1453,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showBooks() {
+        if (sectionOff("b:books")) { showHome(); return } // turned off in Sections
         Stats.track(context, "feature_open", mapOf("feature" to "books"))
         exitFullscreen()
         hideShip()
@@ -1463,6 +1480,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** Aerial videos, day or night by the clock. Tap anywhere to come back. */
     fun showSaver() {
+        if (sectionOff("b:saver")) { showHome(); return } // turned off in Sections
         if (isDriving) { showHome(); return } // moving pictures are for when you're parked
         Stats.track(context, "feature_open", mapOf("feature" to "screensaver"))
         exitFullscreen()
@@ -1590,6 +1608,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showMirror(openApp: String? = null) {
+        if (sectionOff(if (openApp == null) "b:remoteplay" else "a:$openApp")) { showHome(); return } // turned off in Sections
         Stats.track(context, "feature_open", mapOf("feature" to "phone_screen"))
         exitFullscreen()
         hideSaver()

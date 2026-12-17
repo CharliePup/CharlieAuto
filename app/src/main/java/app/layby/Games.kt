@@ -52,6 +52,7 @@ object Games {
         Game("sumo", tr("Bumper sumo"), tr("Push the other cars off the platform. Stick to drive, A to dash."), Game.STICK, 0xFFB8461B.toInt(), "🚙", Game.ARCADE),
         Game("guesswho", tr("Who is it?"), tr("Ask yes/no questions to find the other player's secret face. Against the computer or online."), Game.CARDS, 0xFF6A2C91.toInt(), "🕵️", Game.BOARD),
         Game("fourrow", tr("Four in a row"), tr("Beat the computer. ◀ ▶ and A."), Game.DPAD, 0xFF1F3FA8.toInt(), "🟡", Game.BOARD),
+        Game("chase", tr("Car Park Chase"), tr("Layby 8-bit: pick up every coin in the car park and dodge the wardens. A turbo turns the tables. D-pad to drive."), Game.DPAD, 0xFF2B3CFF.toInt(), "🅿️", Game.ARCADE),
         Game("snake", "Snake", tr("The classic. D-pad to turn."), Game.DPAD, 0xFF1D8A4A.toInt(), "🐍", Game.ARCADE),
         Game("scores", tr("High scores"), tr("The world's best at Snake and Tilt racer: today, this week, month and year."), Game.DPAD, 0xFF8A6D00.toInt(), "🏆", Game.ARCADE),
         Game("retro", tr("Retro console"), tr("Your own NES, Game Boy and GBA games."), Game.RETRO, 0xFF4B2A8A.toInt(), "👾", Game.CONSOLE),
@@ -68,13 +69,14 @@ object Games {
         "frontline" -> tr("You and 4 computer teammates vs 5")
         "sumo" -> tr("You vs 3 computer cars")
         "racer", "snake" -> tr("1 player · world high scores")
+        "chase" -> tr("1 player · 8-bit")
         "scores" -> tr("World high scores")
         "retro" -> tr("1 player · your own games")
         else -> ""
     }
 
     /** Games that open on a start screen (the others have their own first screen: a menu, a lobby, a list). */
-    val TITLED = setOf("racer", "tanks", "snake", "fourrow", "frontline", "hockey", "sumo")
+    val TITLED = setOf("racer", "tanks", "snake", "chase", "fourrow", "frontline", "hockey", "sumo")
     /** Games a friend can be asked to play (online). */
     val PINGABLE = listOf("onlinebriscola", "online", "burraco", "kart", "guesswho")
 
