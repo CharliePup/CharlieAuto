@@ -65,7 +65,7 @@ class CarSelfTestActivity : Activity() {
         val content = Rect(ui.paddingLeft, ui.paddingTop, w - ui.paddingRight, h - ui.paddingBottom)
         val problems = mutableListOf<String>()
         val bad = mutableListOf<Rect>()
-        fun dp(px: Int) = (px / d).toInt()
+        fun dp(px: Int) = Math.round(px / d)
         fun box(v: View): Rect { val l = IntArray(2); v.getLocationInWindow(l); return Rect(l[0], l[1], l[0] + v.width, l[1] + v.height) }
         fun label(v: View) = (v.contentDescription ?: (v as? android.widget.TextView)?.text)?.toString()?.take(20) ?: v.javaClass.simpleName
 
