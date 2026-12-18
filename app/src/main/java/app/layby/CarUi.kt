@@ -389,8 +389,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
             val g = v as LinearLayout; val n = g.childCount.coerceAtLeast(1)
-            val room = (bottom - top - dp(20)) / n
-            val size = minOf(dp(56), room - dp(8)).coerceAtLeast(dp(36)); val gap = ((room - size) / 2).coerceIn(dp(2), dp(8))
+            // Very short screens (a wide 800×400 with margins, big text on an ultra-wide): the edge padding and
+            // gaps shrink before the buttons do, so all six stay whole at 36 dp (they were squeezed to 35 dp and cut).
+            val tight = (bottom - top - dp(20)) / n < dp(44)
+            val edge = if (tight) dp(2) else dp(10)
+            if (g.paddingTop != edge) v.post { g.setPadding(0, edge, 0, edge) }
+            val room = (bottom - top - 2 * edge) / n
+            val size = minOf(dp(56), room - dp(8)).coerceAtLeast(dp(36)); val gap = ((room - size) / 2).coerceIn(if (tight) 0 else dp(2), dp(8))
             v.post { for (i in 0 until g.childCount) (g.getChildAt(i).layoutParams as LinearLayout.LayoutParams).let { lp ->
                 if (lp.height != size || lp.topMargin != gap) { lp.width = size; lp.height = size; lp.topMargin = gap; lp.bottomMargin = gap; g.getChildAt(i).layoutParams = lp }
             } }

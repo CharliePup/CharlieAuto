@@ -201,6 +201,8 @@ object CarController {
                 // Counted only now that the picture is really on the car screen (a black screen must not count).
                 SetupCheck.carSessionStarted(context)
                 Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height,
+                    // From 4.1.0-beta5: density and Settings › Car screen margins, to test the car screen at the sizes in use.
+                    "dpi" to container.dpi, "text_scale" to Prefs.carScale(context), "margins" to Prefs.carMargins(context).joinToString(","),
                     "installed_ok" to Diagnostics.installerLooksOk(Diagnostics.installer(context))))
                 AaInstall.confirmIfFixed(context)
                 Referral.confirmIfInvited(context)

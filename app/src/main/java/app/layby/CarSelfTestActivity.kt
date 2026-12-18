@@ -78,7 +78,7 @@ class CarSelfTestActivity : Activity() {
         buttons.forEachIndexed { i, b ->
             val r = box(b); smallest = minOf(smallest, minOf(r.width(), r.height()))
             if (!content.contains(r)) { problems += "sidebar button ${i + 1} outside the usable part $r"; bad += r }
-            else if (r.height() < 36 * d - 1) { problems += "sidebar button ${i + 1} only ${dp(r.height())}dp tall"; bad += r }
+            else if (r.height() < (36 * d).toInt()) { problems += "sidebar button ${i + 1} only ${dp(r.height())}dp tall"; bad += r }
             else {
                 val hit = hitAt(ui, r.exactCenterX(), r.exactCenterY())
                 if (!isOrInside(hit, b)) { problems += "tap on sidebar button ${i + 1} reaches ${hit?.let(::label)}"; bad += r }
