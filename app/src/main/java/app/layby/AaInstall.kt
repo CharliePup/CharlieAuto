@@ -32,8 +32,11 @@ object AaInstall {
         }
         Toast.makeText(a, tr("Preparing Layby…"), Toast.LENGTH_SHORT).show()
         Net.io.execute {
-            val f = try { newest(a) ?: own(a) } catch (e: Exception) { null }
+            // An update needs the new version: if it can't be downloaded (offline), say so rather than putting the
+            // same version back. Only the Android Auto fix may reinstall the version already here.
+            val f = try { newest(a) ?: if (isFix) own(a) else null } catch (e: Exception) { null }
             a.runOnUiThread {
+                if (a.isFinishing || a.isDestroyed) return@runOnUiThread
                 if (f == null) {
                     if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "prepare"))
                     Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show(); return@runOnUiThread

@@ -28,27 +28,39 @@ object MirrorAudio {
     @Volatile private var thread: Thread? = null
     @Volatile private var running = false
 
+    // Each start has its own number: an earlier capture still finishing (stuck in read() on a silent app) ends
+    // instead of carrying on next to the new one, and its clean-up can't switch the new one off.
+    @Volatile private var gen = 0
+    @Volatile private var rec: AudioRecord? = null
+
     fun start(c: Context, p: MediaProjection) {
         if (!supported() || !on(c) || !allowed(c) || running) return
         running = true
-        thread = Thread({ pump(c, p) }, "Layby-mirror-sound").apply { priority = Thread.MAX_PRIORITY; start() }
+        val g = ++gen
+        thread = Thread({ pump(c, p, g) }, "Layby-mirror-sound").apply { priority = Thread.MAX_PRIORITY; start() }
     }
 
-    fun stop() { running = false; thread = null }
+    fun stop() {
+        running = false; thread = null; gen++
+        try { rec?.stop() } catch (_: Exception) {} // wakes a read() that waits for sound
+    }
 
     @android.annotation.SuppressLint("MissingPermission", "NewApi")
-    private fun pump(c: Context, p: MediaProjection) {
+    private fun pump(c: Context, p: MediaProjection, g: Int) {
         val rate = 48000
         val inFmt = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_IN_STEREO).build()
         val outFmt = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build()
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(4096)
         var rec: AudioRecord? = null; var out: AudioTrack? = null
+        val mine = { running && g == gen }
         try {
             val cfg = AudioPlaybackCaptureConfiguration.Builder(p)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA).addMatchingUsage(AudioAttributes.USAGE_GAME).addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
                 .excludeUid(Process.myUid()) // never Layby's own sound (it would loop)
                 .build()
             rec = AudioRecord.Builder().setAudioFormat(inFmt).setBufferSizeInBytes(min * 2).setAudioPlaybackCaptureConfig(cfg).build()
+            if (!mine()) return
+            MirrorAudio.rec = rec
             out = AudioTrack.Builder()
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 .setAudioFormat(outFmt).setBufferSizeInBytes(min * 2).setTransferMode(AudioTrack.MODE_STREAM)
@@ -56,7 +68,7 @@ object MirrorAudio {
                 .build()
             rec.startRecording(); out.play()
             val buf = ByteArray(min)
-            while (running && Mirror.isRunning) {
+            while (mine() && Mirror.isRunning) {
                 val n = rec.read(buf, 0, buf.size)
                 if (n > 0) out.write(buf, 0, n) else if (n < 0) break
             }
@@ -65,7 +77,7 @@ object MirrorAudio {
         } finally {
             try { rec?.stop() } catch (_: Exception) {}; try { rec?.release() } catch (_: Exception) {}
             try { out?.stop() } catch (_: Exception) {}; try { out?.release() } catch (_: Exception) {}
-            running = false
+            if (g == gen) { running = false; if (MirrorAudio.rec === rec) MirrorAudio.rec = null }
         }
     }
 }

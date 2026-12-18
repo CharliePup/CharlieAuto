@@ -13,11 +13,15 @@ object Logos {
     private const val MAX_AGE = 7L * 24 * 3600_000
     @Volatile private var map: Map<String, String> = emptyMap()
 
+    /** One at a time (the saved list and the refresh both call this), and the file is replaced whole, never half-written. */
+    @Synchronized
     fun load(c: Context) {
         val f = File(c.filesDir, "tv_logos.json")
         try {
             if (!f.exists() || System.currentTimeMillis() - f.lastModified() > MAX_AGE) {
-                f.writeText(TvNet.text(URL, 120_000))
+                val tmp = File(c.filesDir, "tv_logos.json.tmp")
+                tmp.writeText(TvNet.text(URL, 120_000))
+                if (!tmp.renameTo(f)) { f.writeText(tmp.readText()); tmp.delete() }
             }
             val a = JSONArray(f.readText())
             val m = HashMap<String, Pair<String, Int>>()

@@ -81,8 +81,9 @@ class ClusterScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
     private var claimed = false
 
     init {
-        carContext.getCarService(AppManager::class.java).setSurfaceCallback(this)
-        Cluster.active = true
+        // As on the main screen: a car that already dropped the connection refuses this, which must not close Layby.
+        try { carContext.getCarService(AppManager::class.java).setSurfaceCallback(this) } catch (e: Exception) { CarLog.error(carContext, "cluster setSurfaceCallback", e) }
+        Cluster.active = true; Cluster.owner = this
         // Optional (setting): tell Android Auto that Layby is "navigating", which is what most cars wait for
         // before giving an app the cluster. It stops another app's navigation (Google Maps) on the car.
         // Phones Android calls low on memory: once, switch "Ask the car" off (it can leave web pages black on
@@ -100,7 +101,9 @@ class ClusterScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
         } catch (_: Exception) {}
         lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
             override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) {
-                h.removeCallbacks(tick); Cluster.active = false
+                h.removeCallbacks(tick)
+                // Only if no newer cluster screen took over meanwhile (a quick reconnect).
+                if (Cluster.owner === this@ClusterScreen) { Cluster.active = false; Cluster.owner = null }
                 if (claimed) try { carContext.getCarService(NavigationManager::class.java).navigationEnded() } catch (_: Exception) {}
             }
         })
@@ -240,4 +243,6 @@ class ClusterScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
 object Cluster {
     /** True while the car is showing Layby behind the steering wheel. */
     @Volatile var active = false
+    /** The cluster screen showing now (only it may say the cluster is gone). */
+    @Volatile var owner: Any? = null
 }

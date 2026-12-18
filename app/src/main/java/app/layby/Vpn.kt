@@ -122,6 +122,17 @@ object Vpn {
 
     @Volatile var appContext: Context? = null
 
+    /**
+     * For work Android starts with no Layby screen open (a planned recording, the nightly channel check): the VPN
+     * is started as for the screens, and the work waits for the tunnel (at most [maxMs]) so it neither goes out over
+     * the normal connection nor counts the minutes the tunnel needs to come up as failures. Off the main thread only.
+     */
+    fun initAndWait(c: Context, maxMs: Long = 30_000) {
+        try { init(c) } catch (_: Exception) { return }
+        val until = System.currentTimeMillis() + maxMs
+        while (starting && System.currentTimeMillis() < until) try { Thread.sleep(250) } catch (_: InterruptedException) { return }
+    }
+
     val webSupported: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)
 
     @Synchronized
@@ -144,7 +155,7 @@ object Vpn {
                     }
                 } catch (e: Exception) {
                     synchronized(this) { if (gen == generation) problem = e.message ?: tr("Couldn't start WireGuard") }
-                } finally { starting = false }
+                } finally { synchronized(this) { if (gen == generation) starting = false } } // an older start must not mark a newer one ready
             }
         } else startRelay(cfg, cfg)
     }
@@ -167,11 +178,14 @@ object Vpn {
 
     /** Points Layby's web views and downloads at 127.0.0.1:[port]. */
     private fun route(port: Int) {
-        ProxyController.getInstance().setProxyOverride(
-            ProxyConfig.Builder().addProxyRule("127.0.0.1:$port").build(), { it.run() }, {})
+        // Layby's own downloads first (they don't depend on the web engine), then the web pages. The web engine's
+        // setting is made on the main thread: the WireGuard start and background work call this from elsewhere.
         for (s in listOf("http", "https")) { System.setProperty("$s.proxyHost", "127.0.0.1"); System.setProperty("$s.proxyPort", port.toString()) }
         System.setProperty("http.nonProxyHosts", "localhost|127.*|[::1]")
+        onMain { try { ProxyController.getInstance().setProxyOverride(ProxyConfig.Builder().addProxyRule("127.0.0.1:$port").build(), { it.run() }, {}) } catch (_: Exception) {} }
     }
+
+    private fun onMain(r: () -> Unit) { if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) r() else Net.main.post(r) }
 
     @Synchronized
     private fun stop() {
@@ -181,7 +195,8 @@ object Vpn {
         local?.stop(); local = null
         wg?.stop(); wg = null
         for (s in listOf("http", "https")) { System.clearProperty("$s.proxyHost"); System.clearProperty("$s.proxyPort") }
-        try { if (webSupported) ProxyController.getInstance().clearProxyOverride({ it.run() }, {}) } catch (_: Exception) {}
+        starting = false // a start still running is dropped (its generation is old)
+        onMain { try { if (webSupported) ProxyController.getInstance().clearProxyOverride({ it.run() }, {}) } catch (_: Exception) {} }
     }
 
     /** Result of a connection test: the address and country websites see. */

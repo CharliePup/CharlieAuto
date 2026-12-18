@@ -110,6 +110,9 @@ class PhoneLiveTvActivity : AppCompatActivity() {
         if (!isChangingConfigurations) tv.leave()
     }
 
+    // The rotation watch (back to portrait after full screen) keeps the motion sensor on: off with the screen.
+    override fun onDestroy() { orientationWatch?.disable(); orientationWatch = null; super.onDestroy() }
+
     override fun onResume() { super.onResume(); cast?.sessionManager?.addSessionManagerListener(castListener, CastSession::class.java) }
     override fun onPause() {
         super.onPause()

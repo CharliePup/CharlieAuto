@@ -76,8 +76,11 @@ object TvRepo {
     /** Shows cached channels right away, then refreshes in the background if stale. */
     fun ensureLoaded(c: Context) {
         val app = c.applicationContext
-        if (channels.isEmpty()) Net.io.execute { loadCache(app); notifyChanged() }
-        if (System.currentTimeMillis() - lastRefresh > REFRESH_MS) refresh(app)
+        val due = System.currentTimeMillis() - lastRefresh > REFRESH_MS
+        // The saved list first, then the refresh: run side by side, the refresh could start from an empty list and,
+        // with a provider that didn't answer, leave that provider's channels out of the guide.
+        if (channels.isEmpty()) Net.io.execute { loadCache(app); notifyChanged(); if (due) refresh(app) }
+        else if (due) refresh(app)
     }
 
     fun refresh(c: Context) {

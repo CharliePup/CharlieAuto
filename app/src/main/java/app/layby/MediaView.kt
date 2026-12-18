@@ -155,7 +155,8 @@ class MediaView(ctx: Context) : FrameLayout(ctx) {
                     }
                 }
             } catch (e: Exception) {
-                post { listBox.findViewWithTag<View>("loading")?.let { listBox.removeView(it) }
+                post { if (stack.lastOrNull() != page) return@post // another folder or server opened meanwhile
+                    listBox.findViewWithTag<View>("loading")?.let { listBox.removeView(it) }
                     listBox.addView(text(tr("Couldn't reach %1\$s. The phone needs to reach the server (same Wi-Fi, a VPN or a public address).", s.name) + "\n" + (e.message ?: ""), 15f, 0xFFFFB3A8.toInt())) }
             }
         }

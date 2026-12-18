@@ -89,6 +89,8 @@ object TeamRadio {
             override fun onStart(id: String?) {}
             override fun onDone(id: String?) { Thread { try { play(app, f) } catch (_: Exception) {} ; busy = false }.start() }
             @Deprecated("Deprecated in Java") override fun onError(id: String?) { busy = false }
+            // Speech cut short (another app took the voice engine): free again, or the radio stayed silent for good.
+            override fun onStop(id: String?, interrupted: Boolean) { busy = false }
         })
         if (t.synthesizeToFile(text, null, f, "radio") != TextToSpeech.SUCCESS) busy = false
     }

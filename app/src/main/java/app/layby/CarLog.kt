@@ -13,6 +13,7 @@ object CarLog {
     private const val KEY = "car_log"
     @Volatile private var app: Context? = null
 
+    @Synchronized // the car screen and background work both write: one at a time, so no line is lost
     fun add(c: Context?, line: String) {
         val ctx = (c ?: app)?.applicationContext ?: return
         app = ctx

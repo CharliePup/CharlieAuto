@@ -76,7 +76,12 @@ object Retro {
 
     fun saveState(c: Context, file: String, b64: String) {
         if (file.contains('/') || b64.length > 40_000_000) return
-        try { stateFile(c, file).writeBytes(Base64.decode(b64, Base64.DEFAULT)) } catch (e: Exception) {}
+        // Written next to it, then put in place: a save cut off half-way (Layby closed, phone off) leaves the old one.
+        try {
+            val f = stateFile(c, file); val tmp = File(f.path + ".tmp")
+            tmp.writeBytes(Base64.decode(b64, Base64.DEFAULT))
+            if (!tmp.renameTo(f)) { tmp.copyTo(f, overwrite = true); tmp.delete() }
+        } catch (e: Exception) {}
     }
 
     /** Keeps the save as it was before this play session (one backup per game, never exported). */
@@ -110,9 +115,13 @@ object Retro {
                 if (!e.isDirectory && name.endsWith(".state") && !name.startsWith(".") && name.length < 300) {
                     val dest = File(states(c), name)
                     if (dest.parentFile == states(c)) {
-                        var size = 0L; val buf = ByteArray(65536)
-                        dest.outputStream().use { o -> while (true) { val r = z.read(buf); if (r <= 0) break; size += r; if (size > 64_000_000) break; o.write(buf, 0, r) } }
-                        n++
+                        // Into a temporary file first: a save that's too big is skipped whole, instead of being cut
+                        // off and written over a good one.
+                        var size = 0L; val buf = ByteArray(65536); val tmp = File(dest.path + ".tmp")
+                        var tooBig = false
+                        tmp.outputStream().use { o -> while (true) { val r = z.read(buf); if (r <= 0) break; size += r; if (size > 64_000_000) { tooBig = true; break }; o.write(buf, 0, r) } }
+                        if (tooBig) tmp.delete()
+                        else { if (!tmp.renameTo(dest)) { tmp.copyTo(dest, overwrite = true); tmp.delete() }; n++ }
                     }
                 }
                 z.closeEntry()

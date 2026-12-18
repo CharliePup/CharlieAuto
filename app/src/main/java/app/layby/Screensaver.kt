@@ -124,14 +124,14 @@ class ScreensaverView(ctx: Context, private val onExit: () -> Unit) : FrameLayou
         running = false
         removeCallbacks(next)
         gen++ // pending retries from before are dropped
-        controls.visibility = GONE
-        slots.forEach { it.player.stop(); it.view.alpha = 0f }
+        removeCallbacks(hideControls)
+        controls.animate().cancel(); controls.visibility = GONE
+        // A fade still running would change the picture (or stop a player) after the screensaver closed.
+        slots.forEach { it.view.animate().cancel(); it.player.stop(); it.view.alpha = 0f }
     }
 
     override fun onDetachedFromWindow() {
-        // A fade still running would stop its player after release() below.
-        slots.forEach { it.view.animate().cancel() }
-        stop()
+        stop() // also ends any fade still running, which would stop its player after release() below
         slots.forEach { it.player.release() }
         super.onDetachedFromWindow()
     }
@@ -172,7 +172,7 @@ class ScreensaverView(ctx: Context, private val onExit: () -> Unit) : FrameLayou
         front = i
         caption.text = names[i].orEmpty()
         slots[i].view.animate().alpha(1f).setDuration(1800).start()
-        slots[old].view.animate().alpha(0f).setDuration(1800).withEndAction { if (front != old) slots[old].player.stop() } // not if it became the one showing again.start()
+        slots[old].view.animate().alpha(0f).setDuration(1800).withEndAction { if (front != old) slots[old].player.stop() }.start() // not stopped if it became the one showing again
         removeCallbacks(next)
         postDelayed(next, 40_000) // clips are short; move on after ~40 s at most
     }

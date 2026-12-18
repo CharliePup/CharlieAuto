@@ -212,7 +212,12 @@ object CarController {
                     try { androidx.car.app.CarToast.makeText(cc, "Layby: " + (e.javaClass.simpleName + " " + (e.message ?: "")).take(120), androidx.car.app.CarToast.LENGTH_LONG).show() } catch (_: Throwable) {}
                 }
                 // Undo, so the next attempt starts clean instead of resizing a display nobody shows.
+                try { shown?.uiOrNull?.destroy(); shown?.dismiss() } catch (_: Throwable) {}
+                presentation = null
                 created.release(); display = null; Hub.release("car"); sessionStart = 0
+                // Nothing is on the car screen: no GPS watch, no steering-wheel buttons until the next attempt.
+                stopDrivingWatch()
+                return
             }
         }
         w = container.width; h = container.height; dpi = newDpi

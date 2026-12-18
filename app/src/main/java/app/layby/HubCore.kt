@@ -45,6 +45,7 @@ class HubCore(
         running = false; joined = false
         heartbeat?.interrupt(); heartbeat = null
         ws?.close(); ws = null
+        io.shutdown() // its thread ends (a new connection gets its own); one was left behind per reconnect
         synchronized(peers) { peers.clear() }
         onPeers(emptyMap())
     }
@@ -65,7 +66,7 @@ class HubCore(
     @Synchronized private fun send(m: JSONObject): String {
         ref++; val r = ref.toString(); m.put("ref", r)
         val w = ws; val text = m.toString()
-        io.execute { w?.send(text) }
+        try { io.execute { w?.send(text) } } catch (_: java.util.concurrent.RejectedExecutionException) {} // stopped
         return r
     }
 

@@ -110,7 +110,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         TvRepo.addListener(listener)
-        TvRecorder.listener = recListener
+        TvRecorder.listeners.add(recListener)
         TvRepo.ensureLoaded(context)
         render()
         postDelayed(ticker, 60_000)
@@ -123,7 +123,7 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
 
     override fun onDetachedFromWindow() {
         TvRepo.removeListener(listener)
-        if (TvRecorder.listener === recListener) TvRecorder.listener = null
+        TvRecorder.listeners.remove(recListener)
         removeCallbacks(ticker)
         player?.release(); player = null
         super.onDetachedFromWindow()

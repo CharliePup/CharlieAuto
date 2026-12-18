@@ -58,7 +58,8 @@ object TvRecorder {
     /** Ids being recorded right now → set to false to stop. */
     val running = ConcurrentHashMap<String, Boolean>()
 
-    var listener: (() -> Unit)? = null
+    /** Open Live TV screens (the car's and the phone's can be open together), told when a recording changes. */
+    val listeners = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
 
     // ---------- storage ----------
 
@@ -80,7 +81,7 @@ object TvRecorder {
                 .put("s", it.start).put("e", it.end).put("st", it.status).put("u", it.uri).put("b", it.bytes).put("m", it.message))
         }
         Prefs.sp(c).edit().putString(KEY, a.toString()).apply()
-        app.layby.Net.main.post { listener?.invoke() }
+        app.layby.Net.main.post { listeners.forEach { it() } }
     }
 
     @Synchronized
@@ -335,21 +336,29 @@ class TvRecordReceiver : BroadcastReceiver() {
 /** Keeps recordings going with the screen off; shows a notification while it works. */
 class TvRecordService : Service() {
     private val active = ConcurrentHashMap.newKeySet<String>()
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    @Volatile private var lastStart = 0
 
     override fun onBind(i: Intent?): IBinder? = null
 
     override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
         val id = i?.getStringExtra("id")
         goForeground()
-        if (id == null || !active.add(id)) { if (active.isEmpty()) stopSelf(); return START_NOT_STICKY }
+        lastStart = startId
+        if (id == null || !active.add(id)) { if (active.isEmpty()) stopSelfResult(startId); return START_NOT_STICKY }
         Thread {
-            try { TvRecorder.record(applicationContext, id) } finally {
+            // Started by an alarm, Layby may have no screen open: recordings go through VPN for Layby when it's on.
+            try { app.layby.Vpn.initAndWait(applicationContext); TvRecorder.record(applicationContext, id) } finally {
                 active.remove(id)
                 val r = TvRecorder.get(applicationContext, id)
                 if (r?.status == TvRecorder.DONE) TvHealthWorker.notify(applicationContext, "rec-$id", tr("Recording saved: %1\$s", r.title.ifBlank { r.channelName }),
                     tr("%1\$s · Movies › %2\$s", TvRecorder.fmtBytes(r.bytes), TvRecorder.FOLDER))
                 if (r?.status == TvRecorder.FAILED) TvHealthWorker.notify(applicationContext, "rec-$id", tr("Recording failed: %1\$s", r.title.ifBlank { r.channelName }), r.message)
-                if (active.isEmpty()) { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE); stopSelf() } else goForeground()
+                // On the main thread, like Android's own calls, and only up to the last start: a recording that
+                // began just now (a newer start) keeps the service, instead of being stopped with this one's end.
+                main.post {
+                    if (active.isEmpty()) { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE); stopSelfResult(lastStart) } else goForeground()
+                }
             }
         }.start()
         goForeground()

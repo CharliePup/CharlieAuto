@@ -100,10 +100,19 @@ class MiniWs(
         } catch (_: Exception) { false }
     }
 
+    /**
+     * Never waits on the network: the goodbye frame and the socket's close happen on a short-lived thread, so a
+     * stalled connection can't freeze the screen that closes it (this is called from the main thread).
+     */
     fun close() {
         closing = true
-        try { frame(0x8, ByteArray(0)) } catch (_: Exception) {}
-        try { socket?.close() } catch (_: Exception) {}
+        val s = socket
+        Thread({
+            // The goodbye gets 2 s (a send stuck on a dead network holds the writer); then the socket closes anyway.
+            val bye = Thread({ try { frame(0x8, ByteArray(0)) } catch (_: Exception) {} }, "layby-ws-bye").apply { isDaemon = true; start() }
+            try { bye.join(2000) } catch (_: InterruptedException) {}
+            try { s?.close() } catch (_: Exception) {}
+        }, "layby-ws-close").apply { isDaemon = true }.start()
     }
 
     private fun readLine(i: InputStream): String {

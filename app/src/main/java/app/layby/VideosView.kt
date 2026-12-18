@@ -130,7 +130,10 @@ class VideosView(ctx: Context) : FrameLayout(ctx) {
 
     private fun prefs() = context.getSharedPreferences("phone_videos", Context.MODE_PRIVATE)
 
+    private var renderGen = 0
+
     private fun render() {
+        val g = ++renderGen // two quick opens must not both add their list (every video twice)
         listBox.removeAllViews()
         listBox.addView(text(tr("Phone videos"), 22f, bold = true))
         if (!hasAccess(context)) {
@@ -140,6 +143,7 @@ class VideosView(ctx: Context) : FrameLayout(ctx) {
         Net.io.execute {
             val vids = load(context)
             post {
+                if (g != renderGen) return@post
                 if (vids.isEmpty()) {
                     listBox.addView(text(tr("No videos saved on this phone yet."), 15f, 0xFFB8B8C8.toInt()).apply { setPadding(0, dp(10), 0, 0) })
                     return@post

@@ -28,9 +28,12 @@ import java.io.File
 class CarSelfTestActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val name = intent.getStringExtra("name")
-        val w = (intent.getIntExtra("w", 1280)).coerceIn(200, 4000)
-        val h = (intent.getIntExtra("h", 720)).coerceIn(200, 4000)
+        // This screen is open to other apps (the emulator test starts it from outside): the picture's name may only
+        // hold plain characters (no folders, no "../"), and sizes stay within real car screens, so another app
+        // can't write elsewhere in Layby's folder or make it run out of memory.
+        val name = intent.getStringExtra("name")?.replace(Regex("[^A-Za-z0-9_-]"), "_")?.take(60)?.ifEmpty { null }
+        val w = (intent.getIntExtra("w", 1280)).coerceIn(200, 2600)
+        val h = (intent.getIntExtra("h", 720)).coerceIn(200, 2000)
         val dpi = (intent.getIntExtra("dpi", 160)).coerceIn(80, 640)
         val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
         val vd = getSystemService(DisplayManager::class.java).createVirtualDisplay(
@@ -38,6 +41,7 @@ class CarSelfTestActivity : Activity() {
         val p = CarPresentation(applicationContext, vd.display)
         try { p.show() } catch (e: Throwable) {
             Log.e("LaybyCarTest", "FAIL", e)
+            vd.release(); reader.close()
             throw RuntimeException("Car screen could not be built", e)
         }
         if (name != null) {
@@ -54,6 +58,7 @@ class CarSelfTestActivity : Activity() {
             val ui = p.uiOrNull
             if (name == null) Log.i("LaybyCarTest", if (ui != null) "OK" else "FAIL: no car UI")
             else try { grid(name, ui, w, h, dpi, reader) } catch (e: Throwable) { Log.e("LaybyGrid", "$name: FAIL test error ${e.javaClass.simpleName} ${e.message}") }
+            try { p.uiOrNull?.destroy() } catch (_: Throwable) {} // its pages and players, like a real car session's end
             try { p.dismiss() } catch (_: Throwable) {}
             vd.release(); reader.close(); finish()
         }, if (name == null) 4000 else 5000)
