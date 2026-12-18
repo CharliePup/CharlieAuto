@@ -121,7 +121,7 @@ object GameInput {
 
     fun setPhoneState(json: String?) { phoneState = json; stateListeners.toList().forEach { it() } }
 
-    /** The retro console's system while one of its games plays (gb, gbc, gba, nes; null on its list): the phone's pad takes that console's look. */
+    /** The retro console's system while one of its games plays (see Retro.SYSTEMS; null on its list): the phone's pad takes that console's look. */
     @Volatile var retroSystem: String? = null
         private set
     fun setRetroSystem(s: String?) { if (s != retroSystem) { retroSystem = s; stateListeners.toList().forEach { it() } } }
@@ -447,7 +447,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         /** The retro console says whether a game is playing (Back then returns to its list, not to Games). */
         @Volatile var retroOn = false
         @JavascriptInterface fun retroPlaying(on: Boolean) { retroOn = on; if (!on) Net.main.post { GameInput.setRetroSystem(null) } }
-        @JavascriptInterface fun retroSystem(s: String) { Net.main.post { GameInput.setRetroSystem(s.takeIf { it in setOf("gb", "gbc", "gba", "nes") }) } }
+        @JavascriptInterface fun retroSystem(s: String) { Net.main.post { GameInput.setRetroSystem(s.takeIf { it in Retro.SYSTEMS }) } }
         @JavascriptInterface fun rumble(ms: Int) { Net.main.post { GameInput.rumble?.invoke(ms.coerceIn(5, 600)) } }
         @JavascriptInterface fun toPhone(json: String) { if (json.length < 20000) Net.main.post { GameDiag.toPhone++; GameInput.setPhoneState(json) } }
     }

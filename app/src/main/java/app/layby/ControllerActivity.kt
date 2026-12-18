@@ -836,6 +836,14 @@ class PadView(private val act: ControllerActivity) : View(act) {
             0xFF2A2A35.toInt(), 0xFFEDE6FF.toInt(), 0xFF2A2A35.toInt(), false)
         "nes" -> Skin(0xFFCBCBCB.toInt(), 0xFFA6A6A6.toInt(), 0xFF1B1B1B.toInt(), 0xFF101010.toInt(), 0xFFC8102E.toInt(), 0xFFFFFFFF.toInt(),
             0xFF101010.toInt(), 0xFFC8102E.toInt(), 0xFF101010.toInt(), false)
+        "pce" -> Skin(0xFFEDEDE8.toInt(), 0xFFC9C9C2.toInt(), null, 0xFF1E1E22.toInt(), 0xFF2A2A30.toInt(), 0xFFF2F2F2.toInt(),
+            0xFF3A3A40.toInt(), 0xFFE0662A.toInt(), 0xFF3A3A40.toInt(), false)
+        "a26", "a78" -> Skin(0xFF1C1C1E.toInt(), 0xFF101011.toInt(), null, 0xFF0C0C0C.toInt(), 0xFFB8432C.toInt(), 0xFFFFFFFF.toInt(),
+            0xFF4A4A50.toInt(), 0xFFD9A441.toInt(), 0xFF4A4A50.toInt(), false)
+        "ngp", "ngc" -> Skin(0xFF8E9AA8.toInt(), 0xFF5E6A78.toInt(), null, 0xFF24242A.toInt(), 0xFF24242A.toInt(), 0xFFE8EEF5.toInt(),
+            0xFF3A4250.toInt(), 0xFFF2F4F8.toInt(), 0xFF3A4250.toInt(), false)
+        "ws", "wsc" -> Skin(0xFFE6E8EE.toInt(), 0xFFB9BDC8.toInt(), null, 0xFF2A2D36.toInt(), 0xFF2F5FB5.toInt(), 0xFFFFFFFF.toInt(),
+            0xFF5A5F6C.toInt(), 0xFF2F5FB5.toInt(), 0xFF5A5F6C.toInt(), false)
         else -> null
     }
 

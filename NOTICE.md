@@ -20,10 +20,17 @@ apart from removing EmulatorJS's online update check and download fallback so it
 - [FCEUmm](https://github.com/libretro/libretro-fceumm) for NES (GPL-2.0)
 - [Gambatte](https://github.com/libretro/gambatte-libretro) for Game Boy and Game Boy Color (GPL-2.0)
 - [mGBA](https://github.com/libretro/mgba) for Game Boy Advance (MPL-2.0)
+- [Beetle PCE](https://github.com/libretro/beetle-pce-libretro) for PC Engine (GPL-2.0)
+- [Stella 2014](https://github.com/libretro/stella2014-libretro) for Atari 2600 (GPL-2.0)
+- [ProSystem](https://github.com/libretro/prosystem-libretro) for Atari 7800 (GPL-2.0)
+- [Beetle NeoPop](https://github.com/libretro/beetle-ngp-libretro) for Neo Geo Pocket and Neo Geo Pocket Color (GPL-2.0)
+- [Beetle Cygne](https://github.com/libretro/beetle-wswan-libretro) for WonderSwan and WonderSwan Color (GPL-2.0)
 
 The compiled emulator cores come from the EmulatorJS npm packages (`@emulatorjs/core-*`, 4.2.3); their source
 code is at the links above. These components keep their own licences; the rest of Layby stays MIT.
-NES, Game Boy and Game Boy Advance are trademarks of Nintendo, which has no connection with Layby.
+NES, Game Boy and Game Boy Advance are trademarks of Nintendo; PC Engine of Konami; Atari of Atari Interactive; Neo Geo
+Pocket of SNK; WonderSwan of Bandai Namco. None of them has any connection with Layby. Consoles whose emulators forbid
+use in paid apps (for example the usual Super Nintendo and Mega Drive emulators) are left out, because Layby Premium is paid.
 
 ## Data and media used at runtime
 - **Channel logos:** looked up from the public [iptv-org database](https://github.com/iptv-org/database)

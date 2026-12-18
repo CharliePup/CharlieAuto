@@ -11,10 +11,17 @@ import java.io.File
 /**
  * The retro console's library: game files the user added from their own phone, kept in Layby's private
  * storage. Layby includes no games and doesn't say where to get them.
- * Supported: NES (.nes), Game Boy (.gb), Game Boy Color (.gbc), Game Boy Advance (.gba), also inside a .zip.
+ * Supported: NES (.nes), Game Boy (.gb), Game Boy Color (.gbc), Game Boy Advance (.gba), PC Engine (.pce),
+ * Atari 2600 (.a26), Atari 7800 (.a78), Neo Geo Pocket (.ngp, .ngc), WonderSwan (.ws, .wsc), also inside a .zip.
+ * Only consoles whose open-source emulators need no console BIOS and allow use in a paid app (see NOTICE.md).
  */
 object Retro {
-    private val EXT = mapOf("nes" to "nes", "gb" to "gb", "gbc" to "gbc", "gba" to "gba")
+    private val EXT = mapOf("nes" to "nes", "gb" to "gb", "gbc" to "gbc", "gba" to "gba", "pce" to "pce", "a26" to "a26",
+        "a78" to "a78", "ngp" to "ngp", "ngc" to "ngc", "ws" to "ws", "wsc" to "wsc")
+    /** Console names shown on the phone (the car's list has its own, in retro.html). */
+    val NAMES = mapOf("nes" to "NES", "gb" to "Game Boy", "gbc" to "Game Boy Color", "gba" to "Game Boy Advance", "pce" to "PC Engine",
+        "a26" to "Atari 2600", "a78" to "Atari 7800", "ngp" to "Neo Geo Pocket", "ngc" to "Neo Geo Pocket Color", "ws" to "WonderSwan", "wsc" to "WonderSwan Color")
+    val SYSTEMS: Set<String> get() = NAMES.keys
     private const val MAX_BYTES = 64L * 1024 * 1024
 
     fun dir(c: Context) = File(c.filesDir, "roms").apply { mkdirs() }
@@ -55,14 +62,14 @@ object Retro {
         val safe = name.replace(Regex("""[/\\:*?"<>|]"""), "_").trimStart('.').take(120).ifBlank { "game" }
         if (size > MAX_BYTES) return null to tr("%1\$s is too big for these consoles.", safe)
         val ext = safe.substringAfterLast('.', "").lowercase()
-        if (ext !in EXT && ext != "zip") return null to tr("%1\$s isn't a NES, Game Boy or Game Boy Advance game file.", safe)
+        if (ext !in EXT && ext != "zip") return null to tr("%1\$s isn't a game file the retro console can play.", safe)
         val out = File(dir(c), safe)
         return try {
             c.contentResolver.openInputStream(uri)!!.use { inp -> out.outputStream().use { o ->
                 val buf = ByteArray(64 * 1024); var total = 0L
                 while (true) { val n = inp.read(buf); if (n < 0) break; total += n; if (total > MAX_BYTES) throw IllegalStateException("big"); o.write(buf, 0, n) }
             } }
-            if (systemOf(out) == null) { out.delete(); null to tr("%1\$s isn't a NES, Game Boy or Game Boy Advance game file.", safe) } else safe to null
+            if (systemOf(out) == null) { out.delete(); null to tr("%1\$s isn't a game file the retro console can play.", safe) } else safe to null
         } catch (e: Exception) { out.delete(); null to tr("Couldn't add %1\$s.", safe) }
     }
 

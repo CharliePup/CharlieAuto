@@ -51,7 +51,7 @@ class RetroLibraryActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = PhoneUi(this)
         val page = ui.page()
-        page.addView(ui.note(tr("Add game files you own: NES (.nes), Game Boy (.gb), Game Boy Color (.gbc) and Game Boy Advance (.gba), or a .zip with one of them inside. ") +
+        page.addView(ui.note(tr("Add game files you own: NES (.nes), Game Boy (.gb, .gbc), Game Boy Advance (.gba), PC Engine (.pce), Atari 2600 (.a26), Atari 7800 (.a78), Neo Geo Pocket (.ngp, .ngc) and WonderSwan (.ws, .wsc), or a .zip with one of them inside. ") +
             tr("Layby includes no games. Your games and saves stay on this phone.")))
         if (!Premium.unlocked(this)) page.addView(ui.bigButton(tr("The retro console is part of Layby Premium"), PhoneUi.BLUE, filled = false) {
             startActivity(Intent(this, PremiumActivity::class.java).putExtra("thanks", true))
@@ -68,7 +68,7 @@ class RetroLibraryActivity : AppCompatActivity() {
 
     override fun onSupportNavigateUp(): Boolean { finish(); return true }
 
-    private fun system(s: String) = when (s) { "nes" -> "NES"; "gb" -> "Game Boy"; "gbc" -> "Game Boy Color"; else -> "Game Boy Advance" }
+    private fun system(s: String) = Retro.NAMES[s] ?: s
 
     private fun render() {
         col.removeAllViews()
