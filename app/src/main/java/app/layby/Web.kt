@@ -250,7 +250,8 @@ class WatchBridge(private val appContext: Context, private val web: android.webk
     /** The site part of an address ("netflix.com" for "www.netflix.com"), to compare a report with the open page. */
     private fun site(u: String?): String? {
         if (u == null) return null
-        return try { android.net.Uri.parse(u).host?.lowercase()?.split('.')?.takeLast(2)?.joinToString(".") } catch (_: Exception) { null }
+        // Same rule as the services list, so "bbc.co.uk" and "tntsports.co.uk" stay two sites (not both "co.uk").
+        return try { Site.baseHost(u).ifEmpty { null } } catch (_: Exception) { null }
     }
     private fun httpOk(u: String) = u.length <= 2048 && (u.startsWith("https://") || u.startsWith("http://"))
 

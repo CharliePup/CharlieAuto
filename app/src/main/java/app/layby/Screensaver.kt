@@ -129,6 +129,8 @@ class ScreensaverView(ctx: Context, private val onExit: () -> Unit) : FrameLayou
     }
 
     override fun onDetachedFromWindow() {
+        // A fade still running would stop its player after release() below.
+        slots.forEach { it.view.animate().cancel() }
         stop()
         slots.forEach { it.player.release() }
         super.onDetachedFromWindow()
@@ -170,7 +172,7 @@ class ScreensaverView(ctx: Context, private val onExit: () -> Unit) : FrameLayou
         front = i
         caption.text = names[i].orEmpty()
         slots[i].view.animate().alpha(1f).setDuration(1800).start()
-        slots[old].view.animate().alpha(0f).setDuration(1800).withEndAction { slots[old].player.stop() }.start()
+        slots[old].view.animate().alpha(0f).setDuration(1800).withEndAction { if (front != old) slots[old].player.stop() } // not if it became the one showing again.start()
         removeCallbacks(next)
         postDelayed(next, 40_000) // clips are short; move on after ~40 s at most
     }

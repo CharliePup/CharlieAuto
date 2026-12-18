@@ -573,7 +573,10 @@ object Backup {
                     if (d == "storage" && n.endsWith(".json") && safeName(n) && n.removeSuffix(".json") in STORES) {
                         val b = java.io.ByteArrayOutputStream(); readLimited(zip, MAX_SETTING_BYTES, total, b)
                         val txt = b.toString("UTF-8")
-                        if (txt.trimStart().startsWith("{")) stores[n.removeSuffix(".json")] = txt
+                        // Read as data and written out again: the text goes into a page as script, so a changed
+                        // backup must not be able to slip code in after the opening "{".
+                        val obj = try { org.json.JSONObject(txt) } catch (_: Exception) { null }
+                        if (obj != null) stores[n.removeSuffix(".json")] = obj.toString()
                         continue
                     }
                     val name = e.name.removePrefix("prefs/")
@@ -586,8 +589,11 @@ object Backup {
             }
         }
         if (!marked || (files.isEmpty() && stores.isEmpty() && staged.isEmpty())) return false
-        // Enough room for the games? (they are moved within the same storage, but keep a margin)
-        if (staged.isNotEmpty() && c.filesDir.usableSpace < staged.sumOf { it.first.length() } + 50L * 1024 * 1024) return false
+        // Enough room for the games? They are already unpacked on the same storage and only moved, so they need no
+        // second copy's room (counting it refused restores on nearly full phones); a margin is still kept.
+        val sameStorage = try { android.system.Os.stat(c.cacheDir.path).st_dev == android.system.Os.stat(c.filesDir.path).st_dev } catch (_: Exception) { false }
+        val needed = (if (sameStorage) 0L else staged.sumOf { it.first.length() }) + 50L * 1024 * 1024
+        if (staged.isNotEmpty() && c.filesDir.usableSpace < needed) return false
         staged.forEach { (from, to) ->
             to.parentFile?.mkdirs()
             if (!from.renameTo(to)) { from.copyTo(to, overwrite = true); from.delete() }
@@ -601,7 +607,13 @@ object Backup {
                 var bytes = b
                 if (n == PREFS_FILE) {
                     val xml = String(b, Charsets.UTF_8)
-                    var cleaned = xml.replace(Regex("""<string name="online_id">[^<]*</string>"""), if (myId != null) "<string name=\"online_id\">$myId</string>" else "")
+                    // Removed whatever the backup holds, then this phone's own added back (a backup without one
+                    // used to leave the phone with no friend code at all).
+                    var cleaned = xml.replace(Regex("""<string name="online_id">[^<]*</string>"""), "")
+                    if (myId != null) {
+                        cleaned = cleaned.replace(Regex("<map\\s*/>"), "<map></map>")
+                        cleaned = cleaned.replace("</map>", "    <string name=\"online_id\">${esc(myId)}</string>\n</map>")
+                    }
                     // Keep the servers already added on this phone.
                     cleaned = cleaned.replace(SERVERS, "")
                     if (myServers != null) {

@@ -238,6 +238,10 @@ object CarController {
         pendingUi = null; simpleKind = "web"
         carryDriving = driving; releasedAt = SystemClock.elapsedRealtime()
         driving = false; speedUnknown = true // a car that doesn't share its speed must not start behind the "driving" cover
+        // The next car says for itself whether it shares its speed (left over, a car that never sends it was taken
+        // for one that does: GPS couldn't unlock the picture once stopped and "Speed not available" never showed).
+        carSharesSpeed = false
+        handler.removeCallbacks(leaveSoon) // a music app picked just before unplugging must not close the next session
         stopDrivingWatch()
         // Ending the session must not depend on the car screen's view still being there.
         val ctx = ui?.context ?: appContext
@@ -274,6 +278,7 @@ object CarController {
 
     /** Set by the car screen: closes CarHub so Android Auto shows the app that's now playing. */
     var leaveApp: (() -> Unit)? = null
+    private val leaveSoon = Runnable { leaveApp?.invoke() }
 
     /** "Switch to Spotify": pause the page, start Spotify, then step out of the way. */
     fun switchToSpotify() = switchToMusic(NowPlaying.SPOTIFY)
@@ -284,7 +289,7 @@ object CarController {
         u.pauseAll()
         MusicApps.play(u.context.applicationContext, pkg)
         // Give the app a moment to start, then close Layby on the car screen: Android Auto shows that app's player.
-        handler.postDelayed({ leaveApp?.invoke() }, 900)
+        handler.removeCallbacks(leaveSoon); handler.postDelayed(leaveSoon, 900)
     }
 
     /** On the driving screen: start [pkg] and stay, so its player here (progress, buttons, playlists) takes over. */

@@ -173,6 +173,6 @@ function pkey(k) { return k.fin ? 1e12 - k.finT * 1000 : k.gone ? -1e12 + k.dist
 
 // Final order: finishers by time, the rest by how far they got (with a fair guess of their time)
 function classify(race) {
-  const tr = race.track; stepRace(race, 0);
+  const tr = race.track; stepRace(race, 0, 0, false); // no controls: a missing steer would turn the player's kart into NaN
   return race.order.map(i => { const k = race.karts[i]; return { slot: k.slot, t: k.fin ? k.finT : race.t + Math.max(0, race.laps * tr.len - k.dist) / (MAXV * 0.82), fin: k.fin, best: k.best }; });
 }

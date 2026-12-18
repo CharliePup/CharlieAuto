@@ -37,6 +37,11 @@ class MiniWs(
             val port = if (u.port > 0) u.port else if (tls) 443 else 80
             val raw = Socket().apply { connect(InetSocketAddress(u.host, port), 12000); soTimeout = 70000 }
             val s = if (tls) (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, u.host, port, true) else raw
+            // A raw TLS socket checks the certificate's chain but not whose it is: check it names this server.
+            if (s is javax.net.ssl.SSLSocket) {
+                s.startHandshake()
+                if (!javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier().verify(u.host, s.session)) throw javax.net.ssl.SSLPeerUnverifiedException("certificate not for ${u.host}")
+            }
             socket = s
             val o = s.getOutputStream(); val i = BufferedInputStream(s.getInputStream())
             val key = Base64.getEncoder().encodeToString(ByteArray(16).also { rnd.nextBytes(it) })
@@ -57,12 +62,12 @@ class MiniWs(
                 var len = (b1 and 0x7F).toLong()
                 if (len == 126L) len = ((i.read() shl 8) or i.read()).toLong()
                 else if (len == 127L) { len = 0; repeat(8) { len = (len shl 8) or i.read().toLong() } }
-                if (len > 1_000_000) break
+                if (len < 0 || len > 1_000_000) break // cut off mid-frame, or too big
                 val mask = if (b1 and 0x80 != 0) ByteArray(4).also { readFully(i, it) } else null
                 val data = ByteArray(len.toInt()).also { readFully(i, it) }
                 if (mask != null) for (k in data.indices) data[k] = (data[k].toInt() xor mask[k % 4].toInt()).toByte()
                 when (b0 and 0x0F) {
-                    0x1, 0x0 -> { msg.write(data); if (b0 and 0x80 != 0) { val t = msg.toString("UTF-8"); msg.reset(); onText(t) } }
+                    0x1, 0x0 -> { msg.write(data); if (msg.size() > 2_000_000) break; if (b0 and 0x80 != 0) { val t = msg.toString("UTF-8"); msg.reset(); onText(t) } }
                     0x8 -> break
                     0x9 -> frame(0xA, data)
                 }

@@ -194,7 +194,7 @@ object Vpn {
         var lp: LocalProxy? = null
         return try {
             val up = if (cfg.kind == Kind.WG_PIA || cfg.kind == Kind.WG_FILE) {
-                tunnel = WgTunnel.start(appContext!!, cfg)
+                tunnel = WgTunnel.start(appContext ?: throw IllegalStateException("VPN not ready"), cfg)
                 Config(true, "socks5", "127.0.0.1", tunnel.port, "", "")
             } else cfg
             lp = LocalProxy(up).also { it.start() }

@@ -356,6 +356,16 @@ class TvRecordService : Service() {
         return START_NOT_STICKY
     }
 
+    /**
+     * Android 15+: a background download may run about 6 hours a day. When that's used up Android calls this and
+     * closes Layby unless the service stops within seconds: the recordings stop and keep what they got so far.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        active.toList().forEach { TvRecorder.cancel(applicationContext, it) }
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     private fun goForeground() {
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("tv_rec", "Recordings", NotificationManager.IMPORTANCE_LOW))

@@ -186,7 +186,11 @@ class PhoneLiveTvActivity : AppCompatActivity() {
     }
 
     private fun openRecording(r: Recording) {
-        val i = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(r.uri), "video/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Android 8–9 recordings are plain files: Android closes Layby if a file:// address is handed to another
+        // app, so it goes through Layby's file provider instead.
+        val raw = Uri.parse(r.uri)
+        val uri = if (raw.scheme == "file") raw.path?.let { app.layby.AaInstall.fileUri(this, java.io.File(it)) } ?: run { toast(tr("Not found")); return } else raw
+        val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try { startActivity(Intent.createChooser(i, tr("Play recording with"))) }
         catch (e: ActivityNotFoundException) { toast(tr("No video player app found. VLC works well.")) }
         catch (e: SecurityException) {

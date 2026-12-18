@@ -187,7 +187,9 @@ class TvPlayer(
         val failed = streams.getOrNull(index)?.first ?: return
         reasons[failed] = "$reason (${host(index)})"
         index++
-        if (streams.getOrNull(index)?.first != failed) TvSources.reportFailure(ctx, failed) // all of its servers failed
+        // All of its servers failed: only when none of this source's other streams is left to try. The list is
+        // ordered by quality first, so the next one can be another source while this one's HD is still to come.
+        if (streams.drop(index).none { it.first == failed }) TvSources.reportFailure(ctx, failed)
         if (index < streams.size) {
             onStatus(tr("%1\$s: %2\$s · trying %3\$s…", label(index - 1), reason, label(index)))
         }

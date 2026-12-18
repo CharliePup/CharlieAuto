@@ -18,7 +18,13 @@ class LaybyApp : Application() {
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: Activity) { note(a, "started"); if (started++ == 0) Hub.acquire(this@LaybyApp, "phone") }
             override fun onActivityStopped(a: Activity) { note(a, "stopped"); if (--started == 0) Hub.release("phone") }
-            override fun onActivityCreated(a: Activity, b: Bundle?) { note(a, "created") }
+            override fun onActivityCreated(a: Activity, b: Bundle?) {
+                note(a, "created")
+                // Any phone screen can be the first one (Live TV's own icon, sharing a link, a screen Android brings
+                // back after closing Layby in the background): ad blocking and the VPN start there too, not only
+                // from the main screen. Both start once; later calls do nothing.
+                try { AdBlock.init(a); Vpn.init(a) } catch (_: Exception) {}
+            }
             override fun onActivityResumed(a: Activity) { note(a, "resumed") }
             override fun onActivityPaused(a: Activity) { note(a, "paused") }
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}

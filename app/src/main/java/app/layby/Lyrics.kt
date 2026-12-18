@@ -27,6 +27,7 @@ object Lyrics {
     fun find(artist: String, title: String, album: String, durationSec: Int): Result {
         val key = "$artist|$title|$durationSec".lowercase()
         synchronized(cache) { cache[key]?.let { return it } }
+        netFailed.set(false)
         val main = mainArtist(artist)
         val clean = cleanTitle(title)
         val r = exact(artist, title, album, durationSec)
@@ -35,18 +36,26 @@ object Lyrics {
             ?: search("q=${enc("$main $clean")}", durationSec)
             ?: search("track_name=${enc(clean)}", durationSec, artist = main)
             ?: Result(emptyList(), "", false)
-        synchronized(cache) { cache[key] = r }
+        // Not found because the network failed (tunnel, no signal): not remembered, so the song is tried again.
+        if (r.found || !netFailed.get()) synchronized(cache) { cache[key] = r }
         return r
     }
 
     /** "Artist A, Artist B" or "A & B" or "A feat. B" → "Artist A". */
     private fun mainArtist(a0: String) = a0.removeSuffix(" - Topic").let { a -> a.split(Regex(",|&| feat\\.? | ft\\.? | x ", RegexOption.IGNORE_CASE)).first().trim().ifEmpty { a } }
 
+    /** This thread's lookup hit a network error or a server fault (not a plain "not found"). */
+    private val netFailed = ThreadLocal.withInitial { false }
+
     private fun get(url: String): String? = try {
         val conn = Net.open(url)
         conn.setRequestProperty("User-Agent", "Layby (personal Android Auto app)")
-        try { if (conn.responseCode == 200) conn.inputStream.bufferedReader().readText() else null } finally { conn.disconnect() }
-    } catch (e: Exception) { null }
+        try {
+            val code = conn.responseCode
+            if (code >= 500 || code == 429) netFailed.set(true)
+            if (code == 200) conn.inputStream.bufferedReader().readText() else null
+        } finally { conn.disconnect() }
+    } catch (e: Exception) { netFailed.set(true); null }
 
     private fun exact(artist: String, title: String, album: String, dur: Int): Result? {
         if (dur <= 0) return null
@@ -67,7 +76,7 @@ object Lyrics {
             { if (it.isNull("syncedLyrics") || it.optString("syncedLyrics").isBlank()) 1 else 0 },
             { if (dur > 0) abs(it.optDouble("duration", 0.0) - dur) else 0.0 },
         )).firstOrNull { dur <= 0 || it.optDouble("duration", 0.0) <= 0.0 || abs(it.optDouble("duration", 0.0) - dur) < 15 } ?: return null
-        return parse(best).takeIf { it.found }
+        return runCatching { parse(best) }.getOrNull()?.takeIf { it.found } // a malformed timing must not end the lookup
     }
 
     private fun norm(s: String) = s.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
