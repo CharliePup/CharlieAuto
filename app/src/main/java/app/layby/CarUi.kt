@@ -192,6 +192,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     // ---------- knob navigation (see CarFocus) ----------
 
     val sidebarView: View get() = sidebar
+    /** Layby's home screen (the emulator's screen-size test checks its tiles). */
+    val homeView: View get() = home
     /** The sidebar is hidden under the "driving" cover. */
     val sidebarUsable: Boolean get() = cover.visibility != VISIBLE && sidebar.visibility == VISIBLE
     /** The panel on top of everything, or null when the web page is what's showing. */

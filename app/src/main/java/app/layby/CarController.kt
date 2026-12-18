@@ -62,15 +62,21 @@ object CarController {
 
     private fun applyVisibleArea() {
         val v = presentation?.uiOrNull ?: return
-        // The user's own margins (Settings › Car screen margins), added to what Android Auto reports: a safety net for
-        // Android Auto versions that cover part of the screen without saying so (the new beta's side bar).
-        val m = Prefs.carMargins(v.context); val d = v.resources.displayMetrics.density
-        val ml = (m[0] * d).toInt(); val mt = (m[1] * d).toInt(); val mr = (m[2] * d).toInt(); val mb = (m[3] * d).toInt()
-        val r = visibleArea
-        if (r == null || w <= 0 || h <= 0 || r.isEmpty) {
-            if (v.paddingLeft != ml || v.paddingTop != mt || v.paddingRight != mr || v.paddingBottom != mb) v.setPadding(ml, mt, mr, mb)
-            return
+        val p = paddingFor(w, h, v.resources.displayMetrics.density, Prefs.carMargins(v.context), visibleArea)
+        if (v.paddingLeft != p.left || v.paddingTop != p.top || v.paddingRight != p.right || v.paddingBottom != p.bottom) {
+            v.setPadding(p.left, p.top, p.right, p.bottom)
         }
+    }
+
+    /**
+     * How far Layby's content stays in from each edge of a [w]×[h] car screen: the user's own margins (Settings ›
+     * Car screen margins, in dp), added to what Android Auto reports as free ([r], null = all of it). The margins are a
+     * safety net for Android Auto versions that cover part of the screen without saying so (the new beta's side bar).
+     * Kept apart from the car screen so the emulator's screen-size test checks the very same sums.
+     */
+    fun paddingFor(w: Int, h: Int, density: Float, m: IntArray, r: android.graphics.Rect?): android.graphics.Rect {
+        val ml = (m[0] * density).toInt(); val mt = (m[1] * density).toInt(); val mr = (m[2] * density).toInt(); val mb = (m[3] * density).toInt()
+        if (r == null || w <= 0 || h <= 0 || r.isEmpty) return android.graphics.Rect(ml, mt, mr, mb)
         val panel = w / 5 // a side panel, not a column of buttons
         val left = r.left.takeIf { it >= panel } ?: 0
         val right = (w - r.right).takeIf { it >= panel } ?: 0
@@ -79,10 +85,7 @@ object CarController {
         // clear, whatever its height. The top is left alone: some cars (Dacia, 3.2.1-beta13) report a strip there
         // that nothing covers, and keeping it clear left an empty black band above Layby.
         val bottom = (h - r.bottom).coerceIn(0, h / 2)
-        val pl = left + ml; val pt = mt; val pr = right + mr; val pb = bottom + mb
-        if (v.paddingLeft != pl || v.paddingRight != pr || v.paddingBottom != pb || v.paddingTop != pt) {
-            v.setPadding(pl, pt, pr, pb)
-        }
+        return android.graphics.Rect(left + ml, mt, right + mr, bottom + mb)
     }
 
     /** What the speed says (the developer menu's "pretend" is kept apart, so turning it off restores this). */
