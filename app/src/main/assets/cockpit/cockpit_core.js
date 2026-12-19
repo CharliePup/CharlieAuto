@@ -429,22 +429,28 @@
     }
     return a.ok ? a.img : null;
   }
-  /** How a picture sits on a W×H screen: full height, sides cropped (its middle 62% always shows); on narrow
-   *  screens it is scaled to that middle part instead. Returns a mapper from picture fractions to pixels. */
-  function artFit(img, W, H) {
+  /** How a picture sits on a W×H screen: full height, sides cropped, but its middle [keep] part of the width
+   *  (where the gauges are) always shows; on narrow screens it is scaled down to that part.
+   *  Returns a mapper from picture fractions to pixels. */
+  function artFit(img, W, H, keep = 0.62) {
     const iw = img.naturalWidth, ih = img.naturalHeight;
     let s = H / ih;
-    if (iw * s * 0.62 > W) s = W / (iw * 0.62);
+    if (iw * s * keep > W) s = W / (iw * keep);
     const dw = iw * s, dh = ih * s, ox = (W - dw) / 2, oy = (H - dh) / 2;
     return { s, ox, oy, dw, dh, x: f => ox + f * dw, y: f => oy + f * dh, h: f => f * dh };
   }
-  /** Draws the picture; where the screen is wider than the picture, its edge columns are stretched out. */
-  function drawArt(c, img, W, H) {
-    const m = artFit(img, W, H), iw = img.naturalWidth, ih = img.naturalHeight;
+  /** Draws the picture; any screen area it doesn't cover gets a dark, blurred copy of it (drawn once, cached). */
+  function drawArt(c, img, W, H, keep) {
+    const m = artFit(img, W, H, keep), iw = img.naturalWidth, ih = img.naturalHeight;
     c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
-    if (m.ox > 0) {
-      c.drawImage(img, 0, 0, 2, ih, 0, m.oy, m.ox + 1, m.dh);
-      c.drawImage(img, iw - 2, 0, 2, ih, m.ox + m.dw - 1, m.oy, W - m.ox - m.dw + 1, m.dh);
+    if (m.ox > 0 || m.oy > 0) {
+      const cs = Math.max(W / iw, H / ih);
+      c.save(); c.filter = `blur(${Math.round(H * 0.03)}px) brightness(.45)`;
+      c.drawImage(img, (W - iw * cs) / 2, (H - ih * cs) / 2, iw * cs, ih * cs);
+      c.restore();
+      // soft edge where the sharp picture meets its blurred copy
+      c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = H * 0.04; c.fillStyle = '#000';
+      c.fillRect(m.ox, m.oy, m.dw, m.dh); c.restore();
     }
     c.drawImage(img, m.ox, m.oy, m.dw, m.dh);
     return m;

@@ -200,20 +200,27 @@
     accent: '#ffd000', swatch: ['#6e0d14', '#1f0407'],
     // Painted dashboard (empty gauges); positions are fractions of the picture: x of its width, y and sizes of
     // its height. Without the picture the same positions are used on a virtual 2560×960 canvas.
-    art: 'rosso_gt.webp',
-    L: { dial: [0.5, 0.50, 0.37], left: [0.205, 0.30, 0.335, 0.76], right: [0.665, 0.30, 0.795, 0.76] },
+    // Two paintings to choose from (?art=a|b in the preview); each with where its dial and screens are.
+    ARTS: {
+      a: { file: 'rosso_gt_a.webp', keep: 0.68, dial: [0.4954, 0.514, 0.334], left: [0.212, 0.41, 0.334, 0.725], right: [0.666, 0.41, 0.788, 0.725] },
+      b: { file: 'rosso_gt_b.webp', keep: 0.82, dial: [0.4974, 0.478, 0.390], left: [0.14, 0.37, 0.325, 0.72], right: [0.675, 0.37, 0.86, 0.72] },
+    },
+    variant: (new URLSearchParams(location.search).get('art') || 'b'),
+    // Coded housing (no picture yet): positions on a virtual 2560×960 canvas.
+    L: { keep: 0.62, dial: [0.5, 0.50, 0.37], left: [0.205, 0.30, 0.335, 0.76], right: [0.665, 0.30, 0.795, 0.76] },
 
     /** Where everything sits on this screen (picture or coded housing). */
     place(W, H) {
-      const img = artImage(this.art);
-      const m = artFit(img || { naturalWidth: 2560, naturalHeight: 960 }, W, H), L = this.L;
+      const V = this.ARTS[this.variant] || this.ARTS.b;
+      const img = artImage(V.file), L = img ? V : this.L;
+      const m = artFit(img || { naturalWidth: 2560, naturalHeight: 960 }, W, H, L.keep);
       const rect = a => ({ x: m.x(a[0]), y: m.y(a[1]), w: m.x(a[2]) - m.x(a[0]), h: m.y(a[3]) - m.y(a[1]) });
-      return { img, m, cx: m.x(L.dial[0]), cy: m.y(L.dial[1]), r: m.h(L.dial[2]), left: rect(L.left), right: rect(L.right) };
+      return { img, keep: L.keep, m, cx: m.x(L.dial[0]), cy: m.y(L.dial[1]), r: m.h(L.dial[2]), left: rect(L.left), right: rect(L.right) };
     },
 
     buildBg(c, W, H) {
       const P = this.place(W, H);
-      if (P.img) { drawArt(c, P.img, W, H); return; }
+      if (P.img) { drawArt(c, P.img, W, H, P.keep); return; }
       // Coded housing until the painted one is there: leather hood, carbon bridge, three empty recesses.
       fillLeather(c, 0, 0, W, H, '#2a080c', '#0b0204', 23);
       c.save();
@@ -233,7 +240,7 @@
     },
 
     draw(c, W, H, D, S, CK, { px }) {
-      const P = this.place(W, H), { cx, cy } = P, r = P.r * 0.96;
+      const P = this.place(W, H), { cx, cy } = P, r = P.r * (P.img ? 1.0 : 0.96);
       const mph = D.units === 'mph', top = mph ? 200 : 320, step = mph ? 20 : 40;
       const speedOk = D.src !== 'none';
       const v = speedOk ? Math.max(0, S.speed || 0) * (mph ? 0.621371 : 1) : 0;
