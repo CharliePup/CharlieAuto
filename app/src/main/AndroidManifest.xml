@@ -176,6 +176,15 @@
         <activity android:name=".SectionsActivity" android:exported="false" />
         <activity android:name=".HelpActivity" android:exported="false" />
         <activity android:name=".CockpitPickerActivity" android:exported="false" android:screenOrientation="portrait" />
+        <!-- Home-screen widget: the song and four shortcuts (LaybyWidget.kt) -->
+        <receiver android:name=".LaybyWidget" android:exported="true" android:label="Layby">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+        </receiver>
+        <activity android:name=".WidgetActionActivity" android:exported="false" android:noHistory="true"
+            android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".SpaceshipActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ControllerActivity" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" android:launchMode="singleTop" />
         <activity android:name=".VpnActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

@@ -1190,5 +1190,10 @@
  "Clear search": "Aramayı temizle",
  "Search by name with the keyboard button on the left.": "Soldaki klavye düğmesiyle ada göre arayın.",
  "No videos match “%1$s”.": "“%1$s” ile eşleşen video yok.",
- "Zoom to fill the screen": "Ekranı doldurmak için yakınlaştır"
+ "Zoom to fill the screen": "Ekranı doldurmak için yakınlaştır",
+ "In the car": "Araçta",
+ "Not in the car": "Araçta değil",
+ "Tap to show what's playing": "Çalanı görmek için dokunun",
+ "Needs notification access": "Bildirim erişimi gerekiyor",
+ "Games open on the car screen: connect the phone to the car": "Oyunlar araç ekranında açılır: telefonu araca bağlayın"
 }

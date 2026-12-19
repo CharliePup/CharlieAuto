@@ -177,6 +177,7 @@ object CarController {
             Hub.acquire(context, "car")
             startDrivingWatch(context)
             AaInstall.reportResult(context) // also when Layby is first opened in the car, not on the phone
+            Net.main.postDelayed({ LaybyWidget.update(context) }, 1500) // home-screen widget: "In the car"
             // First the usual way; if Android refuses, once more with a context made for the car display
             // (newer Android versions are stricter about which context may show a window on a virtual display).
             var shown: CarPresentation? = null
@@ -250,6 +251,7 @@ object CarController {
         stopDrivingWatch()
         // Ending the session must not depend on the car screen's view still being there.
         val ctx = ui?.context ?: appContext
+        ctx?.let { c -> Net.main.postDelayed({ LaybyWidget.update(c) }, 1000) } // home-screen widget: "Not in the car"
         if (sessionStart > 0) {
             ctx?.let { Perf.save(it) }
             ctx?.let { Stats.track(it, "car_session_end", mapOf("minutes" to (System.currentTimeMillis() - sessionStart) / 60000)) }

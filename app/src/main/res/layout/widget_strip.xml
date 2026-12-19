@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3×1, 4×1 and wider: what's playing only -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:padding="6dp">
+    <include layout="@layout/widget_music_row" android:layout_width="match_parent" android:layout_height="match_parent" />
+</FrameLayout>

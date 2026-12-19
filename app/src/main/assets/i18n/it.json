@@ -1190,5 +1190,10 @@
  "Clear search": "Cancella ricerca",
  "Search by name with the keyboard button on the left.": "Cerca per nome con il pulsante tastiera a sinistra.",
  "No videos match “%1$s”.": "Nessun video corrisponde a “%1$s”.",
- "Zoom to fill the screen": "Ingrandisci per riempire lo schermo"
+ "Zoom to fill the screen": "Ingrandisci per riempire lo schermo",
+ "In the car": "In auto",
+ "Not in the car": "Non in auto",
+ "Tap to show what's playing": "Tocca per vedere cosa suona",
+ "Needs notification access": "Serve l'accesso alle notifiche",
+ "Games open on the car screen: connect the phone to the car": "I giochi si aprono sullo schermo dell'auto: collega il telefono all'auto"
 }

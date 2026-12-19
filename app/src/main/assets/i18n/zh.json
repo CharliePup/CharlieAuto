@@ -1190,5 +1190,10 @@
  "Clear search": "清除搜索",
  "Search by name with the keyboard button on the left.": "用左侧的键盘按钮按名称搜索。",
  "No videos match “%1$s”.": "没有与“%1$s”匹配的视频。",
- "Zoom to fill the screen": "放大以填满屏幕"
+ "Zoom to fill the screen": "放大以填满屏幕",
+ "In the car": "在车上",
+ "Not in the car": "不在车上",
+ "Tap to show what's playing": "点按以显示正在播放的内容",
+ "Needs notification access": "需要通知访问权限",
+ "Games open on the car screen: connect the phone to the car": "游戏在车载屏幕上打开：请将手机连接到汽车"
 }

@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity() {
             if (connected && !driving && !userPicked) showTab(true)
             styleNav(); refreshInstallerBanner()
         }
-        showTab(CarController.ui != null)
+        showTab(CarController.ui != null || intent.getBooleanExtra("launchpad", false))
     }
 
     private var userPicked = false
