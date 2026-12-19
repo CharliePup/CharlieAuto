@@ -200,12 +200,9 @@
     accent: '#ffd000', swatch: ['#6e0d14', '#1f0407'],
     // Painted dashboard (empty gauges); positions are fractions of the picture: x of its width, y and sizes of
     // its height. Without the picture the same positions are used on a virtual 2560×960 canvas.
-    // Two paintings to choose from (?art=a|b in the preview); each with where its dial and screens are.
-    ARTS: {
-      a: { file: 'rosso_gt_a.webp', keep: 0.68, dial: [0.4954, 0.514, 0.334], left: [0.212, 0.41, 0.334, 0.725], right: [0.666, 0.41, 0.788, 0.725] },
-      b: { file: 'rosso_gt_b.webp', keep: 0.82, dial: [0.4974, 0.478, 0.390], left: [0.14, 0.37, 0.325, 0.72], right: [0.675, 0.37, 0.86, 0.72] },
-    },
-    variant: (new URLSearchParams(location.search).get('art') || 'b'),
+    // Painted dashboard (model 2, scenery replaced by leather): where its dial and screens are.
+    ARTS: { b: { file: 'rosso_gt.webp', keep: 0.82, dial: [0.4974, 0.478, 0.390], left: [0.14, 0.37, 0.325, 0.72], right: [0.675, 0.37, 0.86, 0.72] } },
+    variant: 'b',
     // Coded housing (no picture yet): positions on a virtual 2560×960 canvas.
     L: { keep: 0.62, dial: [0.5, 0.50, 0.37], left: [0.205, 0.30, 0.335, 0.76], right: [0.665, 0.30, 0.795, 0.76] },
 
