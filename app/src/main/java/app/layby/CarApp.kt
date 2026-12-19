@@ -48,7 +48,18 @@ class CarHubService : CarAppService() {
 class CarHubSession : Session() {
     // Simple controls (cars with a knob) now open Layby's normal car screen, with a highlight the knob moves;
     // Android Auto's own lists stay one button away (the menu button).
-    override fun onCreateScreen(intent: Intent): Screen = BrowserScreen(carContext, simple = Prefs.simpleControls(carContext))
+    override fun onCreateScreen(intent: Intent): Screen {
+        // Day or night as the car says (its light sensor or headlights); forgotten when the session ends.
+        try { Night.setCarDark(carContext.isDarkMode) } catch (_: Exception) {}
+        lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) { Night.setCarDark(null) }
+        })
+        return BrowserScreen(carContext, simple = Prefs.simpleControls(carContext))
+    }
+
+    override fun onCarConfigurationChanged(newConfiguration: android.content.res.Configuration) {
+        try { Night.setCarDark(carContext.isDarkMode) } catch (_: Exception) {}
+    }
 }
 
 class BrowserScreen(carContext: CarContext, private val simple: Boolean = false) : Screen(carContext), SurfaceCallback {

@@ -193,7 +193,7 @@ class HelpActivity : AppCompatActivity() {
         val nm = Night.mode(this)
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF1A237E.toInt()), tr("Night mode on the car"),
             when (nm) { Night.NIGHT -> tr("Always night colours"); Night.DAY -> tr("Always day colours")
-                else -> tr("Automatic · darker colours after sunset where you are") },
+                else -> tr("Automatic · follows the car (its lights), else sunset where you are") },
             { Night.setMode(this, (nm + 1) % 3); render() },
             u.pill(when (nm) { Night.NIGHT -> tr("Night"); Night.DAY -> tr("Day"); else -> tr("Auto") }, PhoneUi.BLUE, filled = true) { Night.setMode(this, (nm + 1) % 3); render() }))
         val miles = Prefs.miles(this)

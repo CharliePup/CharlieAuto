@@ -910,10 +910,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // See-through home screen when the moving background is on.
         val moving = AmbientView.isOn(c)
         syncAmbient()
-        // Light and friendly by day, soft dark at night; dark too over the moving background and the search results.
-        val hp = if (moving || find != null) Look.DARK else Look.of(c)
+        // White frosted glass by day, smoked glass at night (the car's own day/night when it tells it); plain dark
+        // over the moving background and the search results.
+        val hp = if (moving || find != null) Look.DARK else Look.car(c)
         homeP = hp
-        home.setBackgroundColor(if (moving) Color.TRANSPARENT else hp.bg)
+        if (moving) home.setBackgroundColor(Color.TRANSPARENT)
+        else if (hp.glass) { if ((home.background as? GlassBackground)?.isNight != hp.dark) home.background = GlassBackground(hp.dark) }
+        else home.setBackgroundColor(hp.bg)
         homeContent.removeAllViews()
         homeContent.setPadding(dp(20), dp(14), dp(20), dp(20))
 
@@ -1010,7 +1013,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private var homeP: Look.Palette = Look.DARK
 
     private fun homeCardBg(p: Look.Palette) = GradientDrawable().apply {
-        setColor(p.card); cornerRadius = dp(18).toFloat(); if (!p.dark) setStroke(dp(1), p.line)
+        setColor(p.card); cornerRadius = dp(18).toFloat(); if (!p.dark || p.glass) setStroke(dp(1), p.line) // glass: its light edge
     }
 
     /** One tile of the home screen: icon in a soft circle and the name; opens like the phone's launchpad does. */

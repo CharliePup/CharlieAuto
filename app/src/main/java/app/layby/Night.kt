@@ -11,8 +11,8 @@ import kotlin.math.sin
 
 /**
  * Night mode for the car screen and the cockpit: darker, softer colours after dark where you're driving.
- * "Automatic" follows the sun at the phone's last known position (no internet needed); without a position it
- * uses the clock (20:00–07:00). It can also be fixed to day or night in Help & settings.
+ * "Automatic" follows the car's own day/night signal while connected (from 4.1.0-beta6), else the sun at the phone's
+ * last known position (no internet needed); without a position it uses the clock (20:00–07:00). It can also be fixed to day or night in Help & settings.
  */
 object Night {
     const val AUTO = 0; const val DAY = 1; const val NIGHT = 2
@@ -23,10 +23,23 @@ object Night {
     /** Told when the setting changes (the car screen re-checks every minute anyway). */
     val listeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
+    /**
+     * The car's own day or night (Android Auto tells it from the car's light sensor or headlights), while a car
+     * session is open; null without a car. In "Automatic" it comes first: a tunnel or a dark garage switch too.
+     */
+    @Volatile var carDark: Boolean? = null
+        private set
+
+    fun setCarDark(dark: Boolean?) {
+        if (carDark == dark) return
+        carDark = dark
+        listeners.forEach { try { it() } catch (_: Exception) {} }
+    }
+
     fun isNight(c: Context): Boolean = when (mode(c)) {
         DAY -> false
         NIGHT -> true
-        else -> where(c)?.let { (lat, lon) -> sunElevation(lat, lon, System.currentTimeMillis()) < -3.0 }
+        else -> carDark ?: where(c)?.let { (lat, lon) -> sunElevation(lat, lon, System.currentTimeMillis()) < -3.0 }
             ?: Calendar.getInstance().get(Calendar.HOUR_OF_DAY).let { it >= 20 || it < 7 }
     }
 

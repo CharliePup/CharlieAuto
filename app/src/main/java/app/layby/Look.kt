@@ -17,6 +17,8 @@ object Look {
         val drivingBg: Int, val drivingFg: Int,
         val lockedBg: Int, val lockedFg: Int,
         val noteBg: Int, val noteFg: Int,
+        /** Frosted-glass look (car home): see-through cards with a light edge over [GlassBackground]. */
+        val glass: Boolean = false,
     )
 
     val LIGHT = Palette(
@@ -42,6 +44,35 @@ object Look {
     )
 
     fun of(c: Context): Palette = if (Night.isNight(c)) DARK else LIGHT
+
+    /**
+     * The car home's glass looks (4.1.0-beta6): white frosted glass by day, smoked glass at night. The same text and
+     * status colours as LIGHT and DARK; cards are see-through over the soft background, with a fine light edge.
+     */
+    val GLASS_DAY = Palette(
+        dark = false,
+        bg = 0xFFE4ECF6.toInt(), sidebar = LIGHT.sidebar, card = 0x9EFFFFFF.toInt(), card2 = 0x7AFFFFFF.toInt(), line = 0xE6FFFFFF.toInt(),
+        text = 0xFF1C2233.toInt(), muted = 0xFF4D566E.toInt(),
+        accent = LIGHT.accent, accentStrong = LIGHT.accentStrong,
+        parkedBg = 0xCCDCFCE7.toInt(), parkedFg = LIGHT.parkedFg,
+        drivingBg = 0xCCFEF3C7.toInt(), drivingFg = LIGHT.drivingFg,
+        lockedBg = 0x99E8E7EC.toInt(), lockedFg = LIGHT.lockedFg,
+        noteBg = 0xCCFFF4E0.toInt(), noteFg = LIGHT.noteFg,
+        glass = true,
+    )
+    val GLASS_NIGHT = Palette(
+        dark = true,
+        bg = 0xFF10131F.toInt(), sidebar = DARK.sidebar, card = 0x1FFFFFFF.toInt(), card2 = 0x2EFFFFFF.toInt(), line = 0x29FFFFFF.toInt(),
+        text = DARK.text, muted = DARK.muted,
+        accent = DARK.accent, accentStrong = DARK.accentStrong,
+        parkedBg = DARK.parkedBg, parkedFg = DARK.parkedFg,
+        drivingBg = DARK.drivingBg, drivingFg = DARK.drivingFg,
+        lockedBg = 0x1AFFFFFF.toInt(), lockedFg = DARK.lockedFg,
+        noteBg = 0x332A2214.toInt(), noteFg = DARK.noteFg,
+        glass = true,
+    )
+
+    fun car(c: Context): Palette = if (Night.isNight(c)) GLASS_NIGHT else GLASS_DAY
 
     /** A category's soft circle behind its icon, and the icon's colour (dark on pastel by day, light on deep at night). */
     class Hue(val bgDay: Int, val fgDay: Int, val bgNight: Int, val fgNight: Int) {
