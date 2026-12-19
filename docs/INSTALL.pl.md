@@ -121,6 +121,39 @@ Gotowe! W samochodzie, na postoju, otwórz **Layby** z menu aplikacji Android Au
 3. Na telefonie otwórz [ten link](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (albo dodaj `https://github.com/macchinina/layby` w Obtainium) i zainstaluj.
 
 Gdy Layby zainstalowało Obtainium, Layby zostawia mu powiadomienia o aktualizacjach.
+## Telefony Xiaomi, Redmi i POCO
+
+Xiaomi ukrywa kilka ustawień potrzebnych instalatorom. Najpierw spróbuj **Napraw teraz** w Layby (działa na większości telefonów Xiaomi); jeśli Layby nadal nie pojawia się w samochodzie, użyj jednej z tych metod.
+
+**Z instalatorem używającym Shizuku (UnknownAuto, KingInstaller, Obtainium)**
+
+1. Włącz opcje programisty: Ustawienia › O telefonie › dotknij 7 razy **Wersja systemu** (lub **Wersja MIUI**).
+2. W Ustawienia › Ustawienia dodatkowe › **Opcje programisty** włącz **Debugowanie USB**, **Debugowanie bezprzewodowe** i **Debugowanie USB (ustawienia zabezpieczeń)**. To ostatnie to krok typowy dla Xiaomi: bez niego Shizuku nie może instalować. Xiaomi wymaga do tego zalogowania na **konto Xiaomi**, a czasem karty SIM w telefonie.
+3. W starszym MIUI, jeśli na dole opcji programisty jest **Włącz optymalizację MIUI**, wyłącz ją.
+4. Potem wykonaj krok 4 z instalatorem, wybierając instalację jako Google Play.
+
+**Z komputera (ADB), bez aplikacji instalatora**
+
+1. Na telefonie w **Opcjach programisty** włącz **Debugowanie USB**, **Instaluj przez USB** i **Debugowanie USB (ustawienia zabezpieczeń)** (bez dwóch ostatnich Xiaomi odmawia z błędem `INSTALL_FAILED_USER_RESTRICTED`).
+2. Na komputerze pobierz [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) Google i rozpakuj je, a także pobierz **Layby.apk** (krok 3).
+3. Podłącz telefon kablem USB i dotknij **Zezwól** przy „Zezwolić na debugowanie USB?”. W terminalu w folderze platform-tools `./adb devices` musi pokazać telefon jako `device` (w Windows wpisz `adb` zamiast `./adb`).
+4. Zainstaluj Layby tak, jakby pochodziło z Google Play (podaj ścieżkę, pod którą zapisano APK), i potwierdź na telefonie, jeśli Xiaomi o to poprosi:
+
+   ```
+   ./adb install -r -i com.android.vending ~/Downloads/Layby.apk
+   ```
+
+5. Odpowiedź musi brzmieć `Success`. Uruchom ponownie Android Auto (lub podłącz ponownie samochód) i Layby się pojawi. Jeśli polecenie zostanie odrzucone, skopiuj APK na telefon i zainstaluj stamtąd:
+
+   ```
+   ./adb push ~/Downloads/Layby.apk /data/local/tmp/Layby.apk
+   ./adb shell pm install -r -i com.android.vending /data/local/tmp/Layby.apk
+   ```
+
+Jeśli po późniejszej aktualizacji Layby zniknie z Android Auto, uruchom polecenie instalacji ponownie. Potem możesz wyłączyć debugowanie USB.
+
+**Potem:** Xiaomi agresywnie zamyka aplikacje w tle. W Ustawienia › Aplikacje › Layby włącz **Autostart** i ustaw **Oszczędzanie baterii** na **Bez ograniczeń**, żeby Layby nie zamykało się w samochodzie, a zaplanowane nagrania TV się uruchamiały.
+
 ## Telefony z rootem: LSPosed lub Vector (od 4.1.0-beta1)
 
 Jeśli telefon ma root z LSPosed lub Vector, możesz obejść się bez instalatora:

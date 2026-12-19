@@ -121,6 +121,39 @@ Abre **Layby en el móvil**. Está en español si el móvil está en español; p
 3. En el móvil, abre [este enlace](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (o añade `https://github.com/macchinina/layby` en Obtainium) e instala.
 
 Cuando Obtainium ha instalado Layby, Layby le deja los avisos de actualización.
+## Móviles Xiaomi, Redmi y POCO
+
+Xiaomi esconde algunos ajustes que necesitan los instaladores. Prueba primero **Corregir ahora** en Layby (funciona en la mayoría de los Xiaomi); si Layby sigue sin aparecer en el coche, usa uno de estos métodos.
+
+**Con un instalador que usa Shizuku (UnknownAuto, KingInstaller, Obtainium)**
+
+1. Activa las opciones de desarrollador: Ajustes › Sobre el teléfono › toca 7 veces **Versión del SO** (o **Versión de MIUI**).
+2. En Ajustes › Ajustes adicionales › **Opciones de desarrollador** activa **Depuración USB**, **Depuración inalámbrica** y **Depuración USB (ajustes de seguridad)**. La última es el paso propio de Xiaomi: sin ella Shizuku no puede instalar. Xiaomi pide iniciar sesión con una **cuenta Xiaomi** y, a veces, una SIM en el móvil.
+3. En MIUI antiguas, si al final de las opciones de desarrollador aparece **Activar optimización de MIUI**, desactívala.
+4. Después sigue el paso 4 con el instalador, eligiendo instalar como Google Play.
+
+**Desde un ordenador (ADB), sin app instaladora**
+
+1. En el móvil, en **Opciones de desarrollador**, activa **Depuración USB**, **Instalar vía USB** y **Depuración USB (ajustes de seguridad)** (sin las dos últimas, Xiaomi lo rechaza con `INSTALL_FAILED_USER_RESTRICTED`).
+2. En el ordenador, descarga las [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) de Google y descomprímelas, y descarga **Layby.apk** (paso 3).
+3. Conecta el móvil con el cable USB y toca **Permitir** en "¿Permitir depuración USB?". En un terminal en la carpeta platform-tools, `./adb devices` debe mostrar el móvil como `device` (en Windows escribe `adb` en vez de `./adb`).
+4. Instala Layby como si viniera de Google Play (usa la ruta donde guardaste el APK) y confirma en el móvil si Xiaomi lo pide:
+
+   ```
+   ./adb install -r -i com.android.vending ~/Downloads/Layby.apk
+   ```
+
+5. Debe responder `Success`. Reinicia Android Auto (o vuelve a conectar el coche) y Layby aparece. Si el comando se rechaza, copia el APK al móvil e instálalo desde ahí:
+
+   ```
+   ./adb push ~/Downloads/Layby.apk /data/local/tmp/Layby.apk
+   ./adb shell pm install -r -i com.android.vending /data/local/tmp/Layby.apk
+   ```
+
+Si Layby desaparece de Android Auto tras una actualización, repite el comando de instalación. Después puedes desactivar la depuración USB.
+
+**Después:** Xiaomi cierra las apps en segundo plano de forma agresiva. En Ajustes › Aplicaciones › Layby activa **Inicio automático** y pon **Ahorro de batería** en **Sin restricciones**, para que Layby no se cierre en el coche y las grabaciones de TV programadas empiecen.
+
 ## Móviles con root: LSPosed o Vector (desde la 4.1.0-beta1)
 
 Si tu móvil tiene root con LSPosed o Vector, puedes prescindir de la app instaladora:

@@ -121,6 +121,39 @@ Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **Layb
 3. Telefonda [bu bağlantıyı](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) aç (ya da Obtainium'a `https://github.com/macchinina/layby` ekle), sonra yükle.
 
 Layby'yi Obtainium yüklediyse, Layby güncelleme bildirimlerini Obtainium'a bırakır.
+## Xiaomi, Redmi ve POCO telefonlar
+
+Xiaomi, yükleyicilerin ihtiyaç duyduğu bazı ayarları gizler. Önce Layby'de **Şimdi düzelt**'i deneyin (çoğu Xiaomi'de çalışır); Layby hâlâ araçta görünmüyorsa bu yöntemlerden birini kullanın.
+
+**Shizuku kullanan bir yükleyiciyle (UnknownAuto, KingInstaller, Obtainium)**
+
+1. Geliştirici seçeneklerini açın: Ayarlar › Telefon hakkında › **OS sürümü**'ne (veya **MIUI sürümü**'ne) 7 kez dokunun.
+2. Ayarlar › Ek ayarlar › **Geliştirici seçenekleri**'nde **USB hata ayıklama**, **Kablosuz hata ayıklama** ve **USB hata ayıklama (Güvenlik ayarları)**'nı açın. Sonuncusu Xiaomi'ye özgü adımdır: o olmadan Shizuku yükleme yapamaz. Xiaomi bunun için bir **Xiaomi hesabıyla** oturum açmanızı, bazen de telefonda SIM kart olmasını ister.
+3. Eski MIUI'de geliştirici seçeneklerinin altında **MIUI optimizasyonunu aç** varsa kapatın.
+4. Ardından yükleyiciyle 4. adımı izleyin ve Google Play olarak yüklemeyi seçin.
+
+**Bilgisayardan (ADB), yükleyici uygulama olmadan**
+
+1. Telefonda **Geliştirici seçenekleri**'nde **USB hata ayıklama**, **USB ile yükle** ve **USB hata ayıklama (Güvenlik ayarları)**'nı açın (son ikisi olmadan Xiaomi `INSTALL_FAILED_USER_RESTRICTED` hatasıyla reddeder).
+2. Bilgisayarda Google'ın [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) paketini indirip açın ve **Layby.apk**'yı indirin (3. adım).
+3. Telefonu USB kablosuyla bağlayın ve "USB hata ayıklamaya izin verilsin mi?" sorusunda **İzin ver**'e dokunun. platform-tools klasöründe açılan bir terminalde `./adb devices` telefonu `device` olarak göstermelidir (Windows'ta `./adb` yerine `adb` yazın).
+4. Layby'yi Google Play'den gelmiş gibi yükleyin (APK'yı kaydettiğiniz yolu kullanın) ve Xiaomi sorarsa telefonda onaylayın:
+
+   ```
+   ./adb install -r -i com.android.vending ~/Downloads/Layby.apk
+   ```
+
+5. Yanıt `Success` olmalıdır. Android Auto'yu yeniden başlatın (veya aracı yeniden bağlayın), Layby görünür. Komut reddedilirse APK'yı telefona kopyalayıp oradan yükleyin:
+
+   ```
+   ./adb push ~/Downloads/Layby.apk /data/local/tmp/Layby.apk
+   ./adb shell pm install -r -i com.android.vending /data/local/tmp/Layby.apk
+   ```
+
+Sonraki bir güncellemeden sonra Layby Android Auto'dan kaybolursa yükleme komutunu yeniden çalıştırın. Sonra USB hata ayıklamayı kapatabilirsiniz.
+
+**Sonra:** Xiaomi arka plandaki uygulamaları sert biçimde kapatır. Ayarlar › Uygulamalar › Layby'de **Otomatik başlatma**'yı açın ve **Pil tasarrufu**'nu **Kısıtlama yok** yapın; böylece Layby araçta kapanmaz ve planlı TV kayıtları başlar.
+
 ## Root'lu telefonlar: LSPosed veya Vector (4.1.0-beta1'den itibaren)
 
 Telefonunda LSPosed veya Vector ile root varsa yükleyici uygulamaya gerek yok:
