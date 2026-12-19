@@ -222,9 +222,10 @@ object AaInstall {
     fun brandRisk(): Int {
         val b = setOf(Build.MANUFACTURER.lowercase(), Build.BRAND.lowercase())
         return when {
-            // from the fix results (Dec 2026): OPPO 0/11, Nothing 0/9, Motorola 0/5; Xiaomi 3/4 works
-            b.any { it in setOf("oppo", "nothing", "motorola") } -> 2
-            b.any { it in setOf("xiaomi", "redmi", "poco", "realme", "oneplus", "honor", "google") } -> 1
+            // From the fix results over 30 days (19 Dec 2026): Samsung 93/106 works; Pixel 2/35, Xiaomi 9/36,
+            // Motorola 4/19, OPPO 2/11, OnePlus 1/8, Nothing 0/8, Nubia 0/7, realme 2/6: Shizuku first there.
+            b.any { it in setOf("google", "xiaomi", "redmi", "poco", "motorola", "oppo", "oneplus", "nothing", "nubia", "realme", "doogee") } -> 2
+            b.any { it in setOf("honor", "vivo") } -> 1
             else -> 0
         }
     }

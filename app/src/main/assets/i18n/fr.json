@@ -1196,5 +1196,21 @@
  "Tap to show what's playing": "Touchez pour voir ce qui joue",
  "Needs notification access": "Nécessite l’accès aux notifications",
  "Games open on the car screen: connect the phone to the car": "Les jeux s’ouvrent sur l’écran de la voiture : connectez le téléphone à la voiture",
- "Automatic · follows the car (its lights), else sunset where you are": "Automatique · suit la voiture (ses feux), sinon le coucher du soleil là où vous êtes"
+ "Automatic · follows the car (its lights), else sunset where you are": "Automatique · suit la voiture (ses feux), sinon le coucher du soleil là où vous êtes",
+ "Android answered: %1$s": "Android a répondu : %1$s",
+ "Android blocked the install. In Developer options, turn on Install via USB (and on some phones USB debugging (Security settings)), then try again.": "Android a bloqué l'installation. Dans les Options pour les développeurs, activez Installer via USB (et sur certains téléphones Débogage USB (paramètres de sécurité)), puis réessayez.",
+ "Fix with Shizuku": "Réparer avec Shizuku",
+ "Get Shizuku": "Obtenir Shizuku",
+ "Install Shizuku first": "Installez d'abord Shizuku",
+ "Layby reinstalls itself now, the way Android Auto expects. Your settings, games and logins stay. Layby closes for a moment: open it again afterwards.": "Layby se réinstalle maintenant comme l'attend Android Auto. Vos réglages, jeux et connexions sont conservés. Layby se ferme un instant : rouvrez-le ensuite.",
+ "Layby wasn't allowed in Shizuku: nothing changed.": "Layby n'a pas été autorisé dans Shizuku : rien n'a changé.",
+ "On %1$s phones, Android usually ignores Layby's automatic fix. Fix it with the free Shizuku app instead: Layby reinstalls itself the way Android Auto expects, and nothing is lost. The installer apps below work too.": "Sur les téléphones %1$s, Android ignore souvent la réparation automatique de Layby. Utilisez plutôt l'app gratuite Shizuku : Layby se réinstalle comme l'attend Android Auto, sans rien perdre. Les apps d'installation ci-dessous fonctionnent aussi.",
+ "On Xiaomi, Redmi and POCO: in Settings › Additional settings › Developer options, also turn on Install via USB and USB debugging (Security settings). Xiaomi asks you to sign in with a Xiaomi account for it, sometimes with a SIM card in the phone.": "Sur Xiaomi, Redmi et POCO : dans Paramètres › Paramètres supplémentaires › Options pour les développeurs, activez aussi Installer via USB et Débogage USB (paramètres de sécurité). Xiaomi demande de se connecter avec un compte Xiaomi, parfois avec une carte SIM dans le téléphone.",
+ "Open Shizuku": "Ouvrir Shizuku",
+ "Reinstall": "Réinstaller",
+ "Reinstalling Layby…": "Réinstallation de Layby…",
+ "Shizuku is a free app that lets Layby reinstall itself the way Android Auto expects, like a computer connected by cable would. Install it, start it with Wireless debugging (Shizuku shows how), then come back and tap this button again.": "Shizuku est une app gratuite qui permet à Layby de se réinstaller comme l'attend Android Auto, comme le ferait un ordinateur branché par câble. Installez-la, démarrez-la avec le Débogage sans fil (Shizuku explique comment), puis revenez toucher ce bouton.",
+ "Shizuku is installed but not running. Open it and tap Start (with Wireless debugging; Shizuku shows the steps), then come back and tap this button again.": "Shizuku est installée mais pas démarrée. Ouvrez-la et touchez Démarrer (avec le Débogage sans fil ; Shizuku montre les étapes), puis revenez toucher ce bouton.",
+ "Start Shizuku": "Démarrer Shizuku",
+ "The reinstall didn't go through": "La réinstallation n'a pas abouti"
 }

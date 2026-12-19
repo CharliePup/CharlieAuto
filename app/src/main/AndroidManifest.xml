@@ -176,6 +176,10 @@
         <activity android:name=".SectionsActivity" android:exported="false" />
         <activity android:name=".HelpActivity" android:exported="false" />
         <activity android:name=".CockpitPickerActivity" android:exported="false" android:screenOrientation="portrait" />
+        <!-- Shizuku tells Layby it's running through this (ShizukuInstall.kt); only Shizuku can call it. -->
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false" android:enabled="true" android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <!-- Home-screen widget: the song and four shortcuts (LaybyWidget.kt) -->
         <receiver android:name=".LaybyWidget" android:exported="true" android:label="Layby">
             <intent-filter>

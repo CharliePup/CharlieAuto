@@ -62,6 +62,9 @@ dependencies {
     implementation("androidx.mediarouter:mediarouter:1.7.0")
     // LSPosed / Vector module API: provided by the framework on rooted phones, so compile-only.
     compileOnly("de.robv.android.xposed:api:82")
+    // "Fix with Shizuku": Layby reinstalls itself as Google Play through Shizuku (Apache 2.0)
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     // Unit tests on pure logic only (no screen, network or disk): run by CI on every build.
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

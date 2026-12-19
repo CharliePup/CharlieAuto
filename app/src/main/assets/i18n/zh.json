@@ -1196,5 +1196,21 @@
  "Tap to show what's playing": "点按以显示正在播放的内容",
  "Needs notification access": "需要通知访问权限",
  "Games open on the car screen: connect the phone to the car": "游戏在车载屏幕上打开：请将手机连接到汽车",
- "Automatic · follows the car (its lights), else sunset where you are": "自动 · 跟随汽车（车灯），否则按你所在地的日落"
+ "Automatic · follows the car (its lights), else sunset where you are": "自动 · 跟随汽车（车灯），否则按你所在地的日落",
+ "Android answered: %1$s": "Android 返回：%1$s",
+ "Android blocked the install. In Developer options, turn on Install via USB (and on some phones USB debugging (Security settings)), then try again.": "Android 阻止了安装。请在开发者选项中开启“通过 USB 安装”（部分手机还需开启“USB 调试（安全设置）”），然后重试。",
+ "Fix with Shizuku": "用 Shizuku 修复",
+ "Get Shizuku": "获取 Shizuku",
+ "Install Shizuku first": "请先安装 Shizuku",
+ "Layby reinstalls itself now, the way Android Auto expects. Your settings, games and logins stay. Layby closes for a moment: open it again afterwards.": "Layby 现在会按 Android Auto 要求的方式重新安装自己。设置、游戏和登录都会保留。Layby 会短暂关闭：之后请重新打开。",
+ "Layby wasn't allowed in Shizuku: nothing changed.": "Layby 未在 Shizuku 中获得授权：没有任何更改。",
+ "On %1$s phones, Android usually ignores Layby's automatic fix. Fix it with the free Shizuku app instead: Layby reinstalls itself the way Android Auto expects, and nothing is lost. The installer apps below work too.": "在 %1$s 手机上，Android 通常会忽略 Layby 的自动修复。请改用免费的 Shizuku 应用：Layby 会按 Android Auto 要求的方式重新安装，不会丢失任何内容。下方的安装器应用也可以。",
+ "On Xiaomi, Redmi and POCO: in Settings › Additional settings › Developer options, also turn on Install via USB and USB debugging (Security settings). Xiaomi asks you to sign in with a Xiaomi account for it, sometimes with a SIM card in the phone.": "小米、红米和 POCO：在 设置 › 更多设置 › 开发者选项 中，还需开启“USB 安装”和“USB 调试（安全设置）”。小米会要求登录小米账号，有时还需要手机中插有 SIM 卡。",
+ "Open Shizuku": "打开 Shizuku",
+ "Reinstall": "重新安装",
+ "Reinstalling Layby…": "正在重新安装 Layby…",
+ "Shizuku is a free app that lets Layby reinstall itself the way Android Auto expects, like a computer connected by cable would. Install it, start it with Wireless debugging (Shizuku shows how), then come back and tap this button again.": "Shizuku 是一款免费应用，能让 Layby 像通过数据线连接电脑那样，按 Android Auto 要求的方式重新安装自己。安装后用“无线调试”启动它（Shizuku 会说明步骤），然后回来再点一次这个按钮。",
+ "Shizuku is installed but not running. Open it and tap Start (with Wireless debugging; Shizuku shows the steps), then come back and tap this button again.": "Shizuku 已安装但未运行。打开它并点“启动”（使用无线调试；Shizuku 会显示步骤），然后回来再点一次这个按钮。",
+ "Start Shizuku": "启动 Shizuku",
+ "The reinstall didn't go through": "重新安装未完成"
 }
