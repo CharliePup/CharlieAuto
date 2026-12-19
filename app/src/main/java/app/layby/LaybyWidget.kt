@@ -24,7 +24,8 @@ import android.widget.Toast
  *  - 3×1 / 4×1: the song strip;      - 4×2 and up: car status, the song strip and four shortcuts
  *    (Games, Live TV, Cockpit, Launchpad).
  * What's playing comes from the same media sessions as the car's "now playing" (notification access); nothing is
- * sent anywhere. It's redrawn only when the music or the car connection changes, never on a timer.
+ * sent anywhere. It's redrawn only when the music or the car connection changes, never on a timer. Its colours follow
+ * the phone's light or dark theme (res/values and values-night widget_colors.xml).
  */
 class LaybyWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = update(c)
@@ -104,7 +105,9 @@ class LaybyWidget : AppWidgetProvider() {
             setTextViewText(R.id.w_title, s.title)
             if (layout != R.layout.widget_mini) setTextViewText(R.id.w_sub, s.sub)
             if (layout == R.layout.widget_square || layout == R.layout.widget_strip || layout == R.layout.widget_full) {
-                if (s.cover != null) setImageViewBitmap(R.id.w_cover, s.cover) else setImageViewResource(R.id.w_cover, R.drawable.ms_music)
+                // The album cover as it is; without one, a music note in the theme's grey (light or dark phone theme).
+                if (s.cover != null) { setImageViewBitmap(R.id.w_cover, s.cover); setInt(R.id.w_cover, "setColorFilter", 0) }
+                else { setImageViewResource(R.id.w_cover, R.drawable.ms_music); setInt(R.id.w_cover, "setColorFilter", c.getColor(R.color.w_sub)) }
             }
             setImageViewResource(R.id.w_play, if (s.playing) R.drawable.ms_pause else R.drawable.ms_play)
             setOnClickPendingIntent(R.id.w_play, broadcast(c, PLAY))
@@ -114,14 +117,15 @@ class LaybyWidget : AppWidgetProvider() {
             setOnClickPendingIntent(R.id.w_music, action(c, if (s.needsAccess) "access" else "launchpad", 0))
             if (layout == R.layout.widget_full) {
                 val inCar = CarController.ui != null
-                setTextViewText(R.id.w_car, if (inCar) "● " + tr("In the car") else tr("Not in the car"))
-                setTextColor(R.id.w_car, if (inCar) 0xFF7FD8A6.toInt() else 0xFF7E8090.toInt())
+                // Two labels with their colours in the layout, so they follow the phone's light or dark theme.
+                setTextViewText(R.id.w_car_on, "● " + tr("In the car")); setTextViewText(R.id.w_car_off, tr("Not in the car"))
+                setViewVisibility(R.id.w_car_on, if (inCar) android.view.View.VISIBLE else android.view.View.GONE)
+                setViewVisibility(R.id.w_car_off, if (inCar) android.view.View.GONE else android.view.View.VISIBLE)
                 val slots = listOf(R.id.w_sc1 to (R.id.w_sc1_icon to R.id.w_sc1_label), R.id.w_sc2 to (R.id.w_sc2_icon to R.id.w_sc2_label),
                     R.id.w_sc3 to (R.id.w_sc3_icon to R.id.w_sc3_label), R.id.w_sc4 to (R.id.w_sc4_icon to R.id.w_sc4_label))
                 SHORTCUTS.forEachIndexed { i, (key, label, icon) ->
                     val (box, parts) = slots[i]
                     setImageViewResource(parts.first, icon)
-                    setInt(parts.first, "setColorFilter", 0xFF4EA3FF.toInt())
                     setTextViewText(parts.second, tr(label))
                     setOnClickPendingIntent(box, action(c, key, i + 1))
                 }

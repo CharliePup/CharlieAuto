@@ -6,10 +6,10 @@
     <ImageView android:id="@+id/w_cover" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:background="@drawable/widget_cover" android:scaleType="centerCrop" android:src="@drawable/ms_music" />
     <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="6dp"
-        android:textColor="#FFFFFFFF" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+        android:textColor="@color/w_text" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
     <LinearLayout android:id="@+id/w_music" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
-        <ImageView android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ms_prev" />
-        <ImageView android:id="@+id/w_play" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:padding="6dp" android:src="@drawable/ms_play" />
-        <ImageView android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ms_next" />
+        <ImageView android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ms_prev" android:tint="@color/w_icon" />
+        <ImageView android:id="@+id/w_play" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:padding="6dp" android:src="@drawable/ms_play" android:tint="@color/w_icon" />
+        <ImageView android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ms_next" android:tint="@color/w_icon" />
     </LinearLayout>
 </LinearLayout>
