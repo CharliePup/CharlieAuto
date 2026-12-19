@@ -439,6 +439,30 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }.also { addView(it, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { leftMargin = dp(10); topMargin = dp(10) }) }
     }
 
+    /**
+     * Next to the ✕ while a video fills the screen: zoom in until the picture covers the whole car screen (the edges
+     * are cut), or back to the whole picture with bars. For videos shaped unlike the car screen (#44); the choice
+     * is kept for the next videos, and the car's own back button still ends full screen as before.
+     */
+    private val fillZoom by lazy {
+        android.widget.ImageView(context).apply {
+            setImageResource(R.drawable.ic_fill); setPadding(dp(10), dp(10), dp(10), dp(10)); alpha = 0.45f; visibility = GONE
+            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
+            contentDescription = tr("Zoom to fill the screen")
+            setOnClickListener {
+                val z = !Prefs.sp(context).getBoolean("fill_zoom", false)
+                Prefs.sp(context).edit().putBoolean("fill_zoom", z).apply()
+                applyZoom(z)
+            }
+        }.also { addView(it, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { leftMargin = dp(62); topMargin = dp(10) }) }
+    }
+
+    /** Zoomed: the button turns blue, so it's clear which way a press goes. */
+    private fun applyZoom(z: Boolean) {
+        fillZoom.setColorFilter(if (z) 0xFF4EA3FF.toInt() else Color.WHITE)
+        web.evaluateJavascript("(function(){var s=document.getElementById('__chFill');if(!s)return 'none';s.textContent=s.textContent.replace(/object-fit:(contain|cover)/,'object-fit:${if (z) "cover" else "contain"}');return 'ok'})()", null)
+    }
+
     private fun webFill(on: Boolean) {
         if (on == webFull) return
         webFull = on
@@ -447,7 +471,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         sidebar.visibility = if (on) GONE else VISIBLE
         webBar.visibility = if (on) GONE else VISIBLE
         fillExit.visibility = if (on) VISIBLE else GONE
-        if (on) fillExit.bringToFront()
+        fillZoom.visibility = if (on) VISIBLE else GONE
+        if (on) { fillExit.bringToFront(); fillZoom.bringToFront(); applyZoom(Prefs.sp(context).getBoolean("fill_zoom", false)) }
     }
 
     /** Hold the fill button: the filled video moves centre → left → right (for a passenger in the back). */
@@ -483,6 +508,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (books.visibility == VISIBLE) { books.search(text); return }
         if (lyrics.visibility == VISIBLE) { if (!lyrics.typeIntoVideo(text)) lyrics.search(text); return }
         if (tv.visibility == VISIBLE) { tv.search(text.trim()); return }
+        if (videos.visibility == VISIBLE) { videos.search(text); return }
         if (home.visibility == VISIBLE || web.url == null) { openTyped(text); return }
         web.evaluateJavascript(Js.typeInto(text)) { r -> if (r != "true") openTyped(text) }
     }

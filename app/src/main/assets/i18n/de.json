@@ -1182,5 +1182,13 @@
  "1 player · 8-bit": "1 Spieler · 8-bit",
  "Updates come from the app you installed Layby with": "Updates kommen über die App, mit der du Layby installiert hast",
  "The LSPosed/Vector module is on: Android Auto lists Layby whatever installed it.": "Das LSPosed/Vector-Modul ist aktiv: Android Auto zeigt Layby, egal womit es installiert wurde.",
- "You're on Layby's home: there's nothing to go back to.": "Du bist auf der Startseite von Layby: Es gibt nichts, wohin du zurückkannst."
+ "You're on Layby's home: there's nothing to go back to.": "Du bist auf der Startseite von Layby: Es gibt nichts, wohin du zurückkannst.",
+ "%1$s videos · oldest first": "%1$s Videos · älteste zuerst",
+ "%1$s videos · by name": "%1$s Videos · nach Name",
+ "%1$s videos · largest first": "%1$s Videos · größte zuerst",
+ "Change order": "Reihenfolge ändern",
+ "Clear search": "Suche löschen",
+ "Search by name with the keyboard button on the left.": "Mit der Tastatur-Taste links nach Namen suchen.",
+ "No videos match “%1$s”.": "Keine Videos passen zu „%1$s“.",
+ "Zoom to fill the screen": "Zoomen, um den Bildschirm zu füllen"
 }

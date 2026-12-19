@@ -1182,5 +1182,13 @@
  "1 player · 8-bit": "1 名玩家 · 8-bit",
  "Updates come from the app you installed Layby with": "更新由你安装 Layby 时使用的应用提供",
  "The LSPosed/Vector module is on: Android Auto lists Layby whatever installed it.": "LSPosed/Vector 模块已开启：无论用什么安装，Android Auto 都会显示 Layby。",
- "You're on Layby's home: there's nothing to go back to.": "你已在 Layby 主页：没有可以返回的页面。"
+ "You're on Layby's home: there's nothing to go back to.": "你已在 Layby 主页：没有可以返回的页面。",
+ "%1$s videos · oldest first": "%1$s 个视频 · 最早的在前",
+ "%1$s videos · by name": "%1$s 个视频 · 按名称",
+ "%1$s videos · largest first": "%1$s 个视频 · 最大的在前",
+ "Change order": "更改排序",
+ "Clear search": "清除搜索",
+ "Search by name with the keyboard button on the left.": "用左侧的键盘按钮按名称搜索。",
+ "No videos match “%1$s”.": "没有与“%1$s”匹配的视频。",
+ "Zoom to fill the screen": "放大以填满屏幕"
 }

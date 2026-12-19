@@ -1182,5 +1182,13 @@
  "1 player · 8-bit": "1 oyuncu · 8-bit",
  "Updates come from the app you installed Layby with": "Güncellemeler Layby'yi yüklediğin uygulamadan gelir",
  "The LSPosed/Vector module is on: Android Auto lists Layby whatever installed it.": "LSPosed/Vector modülü açık: Android Auto, Layby'yi hangi uygulamayla yüklendiğine bakmadan gösterir.",
- "You're on Layby's home: there's nothing to go back to.": "Layby ana ekranındasın: geri dönülecek bir yer yok."
+ "You're on Layby's home: there's nothing to go back to.": "Layby ana ekranındasın: geri dönülecek bir yer yok.",
+ "%1$s videos · oldest first": "%1$s video · önce en eskiler",
+ "%1$s videos · by name": "%1$s video · ada göre",
+ "%1$s videos · largest first": "%1$s video · önce en büyükler",
+ "Change order": "Sıralamayı değiştir",
+ "Clear search": "Aramayı temizle",
+ "Search by name with the keyboard button on the left.": "Soldaki klavye düğmesiyle ada göre arayın.",
+ "No videos match “%1$s”.": "“%1$s” ile eşleşen video yok.",
+ "Zoom to fill the screen": "Ekranı doldurmak için yakınlaştır"
 }

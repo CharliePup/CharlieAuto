@@ -132,6 +132,22 @@ class VideosView(ctx: Context) : FrameLayout(ctx) {
 
     private var renderGen = 0
 
+    /** The list's order (kept for next time) and the name filter typed with the keyboard button (#43). */
+    private var sort: String
+        get() = Prefs.sp(context).getString("videos_sort", "new") ?: "new"
+        set(v) { Prefs.sp(context).edit().putString("videos_sort", v).apply() }
+    private var query = ""
+
+    /** The keyboard button's text: shows only the videos whose name contains it. */
+    fun search(q: String) { query = q.trim(); if (playerView.visibility != VISIBLE) render() }
+
+    private fun chip(label: String, onTap: () -> Unit) = text(label, 14f, bold = true).apply {
+        setPadding(dp(14), dp(8), dp(14), dp(8))
+        background = GradientDrawable().apply { setColor(0xFF2E3242.toInt()); cornerRadius = dp(18).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(8) }
+        setOnClickListener { onTap() }
+    }
+
     private fun render() {
         val g = ++renderGen // two quick opens must not both add their list (every video twice)
         listBox.removeAllViews()
@@ -140,15 +156,32 @@ class VideosView(ctx: Context) : FrameLayout(ctx) {
             listBox.addView(text(tr("On the phone, open Layby › Phone videos on the car and tap Allow, so Layby can show the videos saved on your phone."), 15f, 0xFFB8B8C8.toInt()).apply { setPadding(0, dp(10), 0, 0) })
             return
         }
+        val order = sort; val q = query
         Net.io.execute {
-            val vids = load(context)
+            val vids = load(context, order, q)
             post {
                 if (g != renderGen) return@post
-                if (vids.isEmpty()) {
+                if (vids.isEmpty() && q.isEmpty()) {
                     listBox.addView(text(tr("No videos saved on this phone yet."), 15f, 0xFFB8B8C8.toInt()).apply { setPadding(0, dp(10), 0, 0) })
                     return@post
                 }
-                listBox.addView(text(tr("%1\$s videos · newest first", vids.size), 13f, 0xFF9C9EAD.toInt()).apply { setPadding(0, dp(2), 0, dp(8)) })
+                // Order and search: one chip changes the order (newest, oldest, name, size), the other clears a search.
+                listBox.addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, dp(4))
+                    addView(chip("⇅  " + tr("Change order")) {
+                        sort = when (sort) { "new" -> "old"; "old" -> "name"; "name" -> "size"; else -> "new" }; render()
+                    })
+                    if (q.isNotEmpty()) addView(chip("✕  " + tr("Clear search")) { query = ""; render() })
+                })
+                val count = when (order) {
+                    "old" -> tr("%1\$s videos · oldest first", vids.size)
+                    "name" -> tr("%1\$s videos · by name", vids.size)
+                    "size" -> tr("%1\$s videos · largest first", vids.size)
+                    else -> tr("%1\$s videos · newest first", vids.size)
+                }
+                listBox.addView(text(if (q.isEmpty()) count else tr("Results for “%1\$s” · %2\$s", q, vids.size), 13f, 0xFF9C9EAD.toInt()).apply { setPadding(0, dp(4), 0, dp(2)) })
+                if (q.isEmpty()) listBox.addView(text(tr("Search by name with the keyboard button on the left."), 12f, 0xFF7E8090.toInt()).apply { setPadding(0, 0, 0, dp(8)) })
+                if (vids.isEmpty()) { listBox.addView(text(tr("No videos match “%1\$s”.", q), 15f, 0xFFB8B8C8.toInt()).apply { setPadding(0, dp(10), 0, 0) }); return@post }
                 addRows(vids, 0)
             }
         }
@@ -220,12 +253,22 @@ class VideosView(ctx: Context) : FrameLayout(ctx) {
         fun hasAccess(c: Context) = c.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED ||
             (Build.VERSION.SDK_INT >= 34 && c.checkSelfPermission("android.permission.READ_MEDIA_VISUAL_USER_SELECTED") == PackageManager.PERMISSION_GRANTED)
 
-        fun load(c: Context): List<Video> {
+        fun load(c: Context, sort: String = "new", query: String = ""): List<Video> {
             val out = ArrayList<Video>()
             val coll = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
             val cols = arrayOf(MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME, MediaStore.Video.Media.DURATION)
+            val order = when (sort) {
+                "old" -> MediaStore.Video.Media.DATE_ADDED + " ASC"
+                "name" -> MediaStore.Video.Media.DISPLAY_NAME + " COLLATE NOCASE ASC"
+                "size" -> MediaStore.Video.Media.SIZE + " DESC"
+                else -> MediaStore.Video.Media.DATE_ADDED + " DESC"
+            }
+            // Part of the name, any case; % and _ typed by the user are taken literally.
+            val esc = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            val where = if (query.isEmpty()) null else MediaStore.Video.Media.DISPLAY_NAME + " LIKE ? ESCAPE '\\'"
+            val args = if (query.isEmpty()) null else arrayOf("%$esc%")
             try {
-                c.contentResolver.query(coll, cols, null, null, MediaStore.Video.Media.DATE_ADDED + " DESC")?.use { cur ->
+                c.contentResolver.query(coll, cols, where, args, order)?.use { cur ->
                     val iId = cur.getColumnIndexOrThrow(cols[0]); val iName = cur.getColumnIndexOrThrow(cols[1]); val iDur = cur.getColumnIndexOrThrow(cols[2])
                     while (cur.moveToNext() && out.size < 500) {
                         val id = cur.getLong(iId)
