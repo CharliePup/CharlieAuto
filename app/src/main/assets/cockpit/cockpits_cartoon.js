@@ -189,10 +189,10 @@
   // =========================================================================
   CK.register({
     id: 'toon', cat: 'cartoon',
-    name: 'CARTOON ROADSTER',
-    title: 'LAYBY · CARTOON ROADSTER',
-    subtitle: 'Cel-Shaded · Rubber Needle · Comic FX',
-    accent: '#ff4081', swatch: ['#29b6f6', '#ffca28'],
+    name: 'JET AGE',
+    title: 'LAYBY · JET AGE',
+    subtitle: 'Atomic-age dome · space-age city',
+    accent: '#ff8a6a', swatch: ['#82c9cf', '#f3e1b7'],
 
     buildBg(c, W, H) {
       // Bright Saturday-morning cartoon sky
