@@ -73,7 +73,7 @@
     eggAt: 0,
     toastAt: 0,
     pickerOpen: showPickerParam,
-    pickerCat: 'all',
+    pickerCat: null, // null: the categories; else the looks in that category
     lastFrame: performance.now(),
   };
 
@@ -925,7 +925,47 @@
     ['cartoon', 'CARTOON & POP'],
     ['f1', 'FORMULA ONE'],
   ];
-  // Tidy sectioned grid: one heading per category, equal-size cards, every name on one or two
+  /** The categories that have looks (known ones first, anything else under OTHER). */
+  function pickerCats() {
+    const known = PICKER_CATS.map(p => p[0]);
+    const out = PICKER_CATS.map(([id, lbl]) => ({ id, lbl, list: REGISTRY.filter(t => t.cat === id) }));
+    const rest = REGISTRY.filter(t => !known.includes(t.cat));
+    if (rest.length) out.push({ id: 'other', lbl: 'OTHER', list: rest });
+    return out.filter(k => k.list.length);
+  }
+  function catOf(id) { const t = REGISTRY.find(x => x.id === id); return t && PICKER_CATS.some(p => p[0] === t.cat) ? t.cat : 'other'; }
+
+  /** Step 1: one big card per category, with the colours of its looks and how many there are. */
+  function drawCategories(c, cats, padX, topY, closeH, closeX) {
+    const sans = F.sans;
+    txt(c, 'SELECT COCKPIT', padX, topY + closeH * 0.53, H * 0.04, '#ffffff', { align: 'left', base: 'middle', font: sans, weight: '800', maxW: closeX - padX - W * 0.03 });
+    const areaY = topY + closeH + H * 0.04, areaH = H - areaY - H * 0.04, gridW = W - padX * 2;
+    const n = cats.length, gap = Math.max(10, W * 0.014);
+    const cols = (W / H > 2.1 || n <= 3) ? n : Math.ceil(n / 2), rows = Math.ceil(n / cols);
+    const cw = (gridW - gap * (cols - 1)) / cols, ch = (areaH - gap * (rows - 1)) / rows;
+    const cur = catOf(D.theme), rad = Math.min(18, ch * 0.08);
+    // One name size for every card, as large as the longest name allows
+    let ns = Math.min(ch * 0.13, H * 0.07);
+    cats.forEach(k => { const w = fitInfo(c, k.lbl, 100, 1e6, { font: sans, weight: '800' }).w; ns = Math.min(ns, (cw * 0.84 / w) * 100); });
+    cats.forEach((k, i) => {
+      const X = padX + (i % cols) * (cw + gap), Y = areaY + ((i / cols) | 0) * (ch + gap);
+      const sel = k.id === cur;
+      c.save(); c.beginPath(); c.roundRect(X, Y, cw, ch, rad); c.clip();
+      c.fillStyle = sel ? '#1b2433' : '#10151e'; c.fillRect(X, Y, cw, ch);
+      // Colour bands: one per look in the category (up to 8)
+      const sw = k.list.slice(0, 8), bandH = ch * 0.5, bw = cw / sw.length;
+      sw.forEach((t, j) => { c.fillStyle = lin(c, X + j * bw, Y, X + (j + 1) * bw, Y + bandH, t.swatch || ['#162030', '#0a0e18']); c.fillRect(X + j * bw, Y, bw + 1, bandH); });
+      const fade = c.createLinearGradient(0, Y + bandH * 0.4, 0, Y + bandH); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, sel ? '#1b2433' : '#10151e');
+      c.fillStyle = fade; c.fillRect(X, Y, cw, bandH);
+      c.restore();
+      txt(c, k.lbl, X + cw / 2, Y + ch * 0.68, ns, '#ffffff', { base: 'middle', font: sans, weight: '800', maxW: cw * 0.86 });
+      txt(c, k.list.length + (k.list.length === 1 ? ' LOOK' : ' LOOKS'), X + cw / 2, Y + ch * 0.68 + ns * 1.15, ns * 0.55, sel ? '#cfd8e3' : 'rgba(255,255,255,.55)', { base: 'middle', font: F.mono, weight: '700', maxW: cw * 0.86 });
+      rrect(c, X, Y, cw, ch, rad, null, sel ? '#ffffff' : 'rgba(255,255,255,.16)', sel ? Math.max(3, H * 0.005) : 1.2);
+      pickerHits.push({ x: X, y: Y, w: cw, h: ch, action: 'cat', id: k.id });
+    });
+  }
+
+  // Tidy grid of the looks in one category, equal-size cards, every name on one or two
   // full lines (same font size on every card), current look highlighted. All text is measured.
   function drawPicker(c) {
     pickerHits = [];
@@ -943,30 +983,32 @@
     rrect(c, closeX, topY, closeW, closeH, closeH * 0.5, 'rgba(255,255,255,.10)', 'rgba(255,255,255,.38)', 1.5);
     txt(c, cf.s, closeX + closeW / 2, topY + closeH * 0.53, cf.px, '#ffffff', { base: 'middle', font: sans, weight: '800' });
     pickerHits.push({ x: closeX, y: topY, w: closeW, h: closeH, action: 'close' });
-    const titleStr = 'LAYBY · SELECT COCKPIT';
-    txt(c, titleStr, padX, topY + closeH * 0.53, H * 0.04, '#ffffff', { align: 'left', base: 'middle', font: sans, weight: '800', maxW: closeX - padX - W * 0.03 });
 
-    // Sections (known categories first, anything else under OTHER)
-    const sections = PICKER_CATS.map(([id, lbl]) => ({ lbl, list: REGISTRY.filter(t => t.cat === id) }));
-    const known = PICKER_CATS.map(p => p[0]);
-    const rest = REGISTRY.filter(t => !known.includes(t.cat));
-    if (rest.length) sections.push({ lbl: 'OTHER', list: rest });
-    const secs = sections.filter(sc => sc.list.length);
-    if (!secs.length) { c.restore(); return; }
+    // Two steps: first the categories, then the looks in the chosen one.
+    const cats = pickerCats();
+    const open = cats.find(k => k.id === S.pickerCat);
+    if (!open) { S.pickerCat = null; drawCategories(c, cats, padX, topY, closeH, closeX); c.restore(); return; }
+    const bf = fitInfo(c, '‹  CATEGORIES', closeH * 0.4, W * 0.25, { font: sans, weight: '800' });
+    const backW = bf.w + closeH * 1.1;
+    rrect(c, padX, topY, backW, closeH, closeH * 0.5, 'rgba(255,255,255,.10)', 'rgba(255,255,255,.38)', 1.5);
+    txt(c, bf.s, padX + backW / 2, topY + closeH * 0.53, bf.px, '#ffffff', { base: 'middle', font: sans, weight: '800' });
+    pickerHits.push({ x: padX, y: topY, w: backW, h: closeH, action: 'back' });
+    txt(c, open.lbl, padX + backW + W * 0.025, topY + closeH * 0.53, H * 0.04, '#8fe9ff', { align: 'left', base: 'middle', font: sans, weight: '800', maxW: closeX - padX - backW - W * 0.05 });
+    const secs = [{ lbl: open.lbl, list: open.list }];
 
-    const areaY = topY + closeH + H * 0.022, areaH = H - areaY - H * 0.028;
+    const areaY = topY + closeH + H * 0.03, areaH = H - areaY - H * 0.028;
     const gridW = W - padX * 2;
-    const headH = Math.max(18, Math.min(H * 0.052, areaH * 0.07));
+    const headH = 0; // one category at a time: its name is in the header
     const gapX = Math.max(8, W * 0.009), gapY = Math.max(6, H * 0.014), secGap = H * 0.012;
     const nameOpts = { font: sans, weight: '800' };
 
     // Reference measurements (at 100px) for every name: best two-line split
     const meta = new Map();
-    REGISTRY.forEach(t => meta.set(t.id, twoLines(c, labelFor(t), 100, nameOpts)));
+    open.list.forEach(t => meta.set(t.id, twoLines(c, labelFor(t), 100, nameOpts)));
 
     // Pick the column count that gives the largest name font with everything on screen
     let best = null;
-    for (let cols = 2; cols <= 9; cols++) {
+    for (let cols = 2; cols <= 6; cols++) {
       let rows = 0; secs.forEach(sc => rows += Math.ceil(sc.list.length / cols));
       const ch = (areaH - secs.length * headH - (secs.length - 1) * secGap - rows * gapY) / rows;
       const cw = (gridW - gapX * (cols - 1)) / cols;
@@ -987,11 +1029,6 @@
 
     let y = areaY;
     secs.forEach((sc, si) => {
-      // Category heading with hairline rule
-      const hf = txt(c, sc.lbl, padX, y + headH * 0.58, headH * 0.46, '#8fe9ff', { align: 'left', base: 'middle', font: sans, weight: '800', maxW: gridW * 0.6 });
-      const cnt = txt(c, String(sc.list.length), padX + gridW, y + headH * 0.58, headH * 0.4, 'rgba(255,255,255,.45)', { align: 'right', base: 'middle', font: F.mono, weight: '700' });
-      line(c, padX + hf.width + W * 0.012, y + headH * 0.58, padX + gridW - cnt.width - W * 0.012, y + headH * 0.58, 'rgba(255,255,255,.16)', 1.5, 'butt');
-      y += headH;
 
       sc.list.forEach((t, i) => {
         const col = i % cols, row = (i / cols) | 0;
@@ -1150,7 +1187,8 @@
     if (D.driving) {
       S.pickerOpen = false;
       if (onChip) {
-        const ids = REGISTRY.map(t => t.id), i = ids.indexOf(D.theme);
+        // Next look in the same category: the road isn't the place to jump between styles
+        const cat = catOf(D.theme), ids = REGISTRY.filter(t => catOf(t.id) === cat).map(t => t.id), i = ids.indexOf(D.theme);
         C.setTheme(ids[(i + 1) % ids.length]);
       }
       return;
@@ -1160,6 +1198,7 @@
         if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
           if (h.action === 'close') S.pickerOpen = false;
           else if (h.action === 'cat') S.pickerCat = h.id;
+          else if (h.action === 'back') S.pickerCat = null;
           else if (h.action === 'theme') { C.setTheme(h.id); S.pickerOpen = false; }
           return;
         }
@@ -1168,7 +1207,7 @@
       return;
     }
     if (onChip) {
-      S.pickerOpen = true;
+      S.pickerOpen = true; S.pickerCat = null;
       return;
     }
     const now = performance.now();
