@@ -415,6 +415,41 @@
     c.restore();
   }
 
+  // ---------------- Painted artwork (optional per look) ----------------
+  // A look may sit on a painted picture of its dashboard (assets/cockpit/art/<file>), with EMPTY gauges and
+  // screens: every number, needle and reading is still drawn live on top. Until the picture has loaded (or if
+  // it is missing) the look draws its own coded housing, so nothing ever waits on it.
+  const ART = {};
+  function artImage(file) {
+    let a = ART[file];
+    if (!a) {
+      a = ART[file] = { img: new Image(), ok: false };
+      a.img.onload = () => { a.ok = true; cacheKey = ''; };
+      a.img.src = 'art/' + file;
+    }
+    return a.ok ? a.img : null;
+  }
+  /** How a picture sits on a W×H screen: full height, sides cropped (its middle 62% always shows); on narrow
+   *  screens it is scaled to that middle part instead. Returns a mapper from picture fractions to pixels. */
+  function artFit(img, W, H) {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    let s = H / ih;
+    if (iw * s * 0.62 > W) s = W / (iw * 0.62);
+    const dw = iw * s, dh = ih * s, ox = (W - dw) / 2, oy = (H - dh) / 2;
+    return { s, ox, oy, dw, dh, x: f => ox + f * dw, y: f => oy + f * dh, h: f => f * dh };
+  }
+  /** Draws the picture; where the screen is wider than the picture, its edge columns are stretched out. */
+  function drawArt(c, img, W, H) {
+    const m = artFit(img, W, H), iw = img.naturalWidth, ih = img.naturalHeight;
+    c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
+    if (m.ox > 0) {
+      c.drawImage(img, 0, 0, 2, ih, 0, m.oy, m.ox + 1, m.dh);
+      c.drawImage(img, iw - 2, 0, 2, ih, m.ox + m.dw - 1, m.oy, W - m.ox - m.dw + 1, m.dh);
+    }
+    c.drawImage(img, m.ox, m.oy, m.dw, m.dh);
+    return m;
+  }
+
   // ---------------- Realistic Gauge Hardware ----------------
   function drawBezel(c, cx, cy, r, style = 'chrome') {
     c.save();
@@ -1231,7 +1266,7 @@
     /** A team or brand logo picture for a look: none in Layby (it shows no real brands). */
     logoImage() { return null; },
     fillCarbon, fillLeather, fillWalnut, fillBrushedMetal, fillEngineTurned, drawStitching,
-    drawBezel, drawGlassGlare, drawNeedle,
+    drawBezel, drawGlassGlare, drawNeedle, artImage, artFit, drawArt,
     draw7Seg, drawOdoDrums, drawDmd, drawHorizon, drawGMeter, drawShiftLights, drawAnalogClock,
     tripPairs, drawTripGrid, drawThemeChip, drawNowPlayingDock, drawWeatherCompact, labelFor, titleFor,
     start() {

@@ -7,7 +7,8 @@
     fillCarbon, fillLeather, fillWalnut, fillBrushedMetal, fillEngineTurned, drawStitching,
     drawBezel, drawGlassGlare, drawNeedle, drawOdoDrums, drawHorizon, drawGMeter,
     drawShiftLights, drawAnalogClock, tripPairs, drawTripGrid, drawThemeChip, drawNowPlayingDock,
-    drawWeatherCompact, titleFor, textW, fitText, drawWxIcon, drawWeatherLine, titleMaxW, gearTxt } = CK;
+    drawWeatherCompact, titleFor, textW, fitText, drawWxIcon, drawWeatherLine, titleMaxW, gearTxt,
+    artImage, artFit, drawArt } = CK;
 
   // Helper: Draw realistic analog dial ticks & numbers.
   // Number size is chosen by measuring: neighbouring numerals never touch each other
@@ -195,96 +196,88 @@
     id: 'gt', cat: 'cars',
     name: 'ROSSO GT',
     title: 'LAYBY · ROSSO GRAN TURISMO',
-    subtitle: 'Yellow Tach · Shift LEDs · Twin TFT',
+    subtitle: 'Yellow speed dial · twin screens',
     accent: '#ffd000', swatch: ['#6e0d14', '#1f0407'],
+    // Painted dashboard (empty gauges); positions are fractions of the picture: x of its width, y and sizes of
+    // its height. Without the picture the same positions are used on a virtual 2560×960 canvas.
+    art: 'rosso_gt.webp',
+    L: { dial: [0.5, 0.50, 0.37], left: [0.205, 0.30, 0.335, 0.76], right: [0.665, 0.30, 0.795, 0.76] },
+
+    /** Where everything sits on this screen (picture or coded housing). */
+    place(W, H) {
+      const img = artImage(this.art);
+      const m = artFit(img || { naturalWidth: 2560, naturalHeight: 960 }, W, H), L = this.L;
+      const rect = a => ({ x: m.x(a[0]), y: m.y(a[1]), w: m.x(a[2]) - m.x(a[0]), h: m.y(a[3]) - m.y(a[1]) });
+      return { img, m, cx: m.x(L.dial[0]), cy: m.y(L.dial[1]), r: m.h(L.dial[2]), left: rect(L.left), right: rect(L.right) };
+    },
 
     buildBg(c, W, H) {
-      // Sculpted red / deep crimson leather outer cockpit + carbon binnacle
-      fillLeather(c, 0, 0, W, H, '#4d0b12', '#170306', 23);
-      // Carbon fiber central instrument bridge
+      const P = this.place(W, H);
+      if (P.img) { drawArt(c, P.img, W, H); return; }
+      // Coded housing until the painted one is there: leather hood, carbon bridge, three empty recesses.
+      fillLeather(c, 0, 0, W, H, '#2a080c', '#0b0204', 23);
       c.save();
       c.beginPath();
-      c.moveTo(W * 0.04, H * 0.22);
-      c.quadraticCurveTo(W * 0.5, H * 0.07, W * 0.96, H * 0.22);
-      c.lineTo(W * 0.94, H * 0.86);
-      c.quadraticCurveTo(W * 0.5, H * 0.92, W * 0.06, H * 0.86);
-      c.closePath();
-      c.clip();
-      fillCarbon(c, 0, 0, W, H, 8, '#0c0d11');
-      c.restore();
-      // Saddle-tan / Rosso contrast stitching around the cowl arch
-      drawStitching(c, () => {
-        c.beginPath(); c.moveTo(W * 0.03, H * 0.205);
-        c.quadraticCurveTo(W * 0.5, H * 0.055, W * 0.97, H * 0.205);
-      }, '#e8c488', 2.2);
-      // Italian tricolor subtle pinstripe accent at top center
-      const iw = W * 0.08, ix = W * 0.5 - iw / 2;
-      c.fillStyle = '#009246'; c.fillRect(ix, H * 0.088, iw / 3, 4);
-      c.fillStyle = '#ffffff'; c.fillRect(ix + iw / 3, H * 0.088, iw / 3, 4);
-      c.fillStyle = '#ce2b37'; c.fillRect(ix + (iw * 2) / 3, H * 0.088, iw / 3, 4);
+      c.moveTo(W * 0.02, H * 0.2); c.quadraticCurveTo(W * 0.5, H * 0.02, W * 0.98, H * 0.2);
+      c.lineTo(W * 0.96, H * 0.9); c.quadraticCurveTo(W * 0.5, H * 0.97, W * 0.04, H * 0.9); c.closePath();
+      c.clip(); fillCarbon(c, 0, 0, W, H, 8, '#0b0c10'); c.restore();
+      drawStitching(c, () => { c.beginPath(); c.moveTo(W * 0.02, H * 0.185); c.quadraticCurveTo(W * 0.5, H * 0.005, W * 0.98, H * 0.185); }, '#c9202c', 2.2);
+      [P.left, P.right].forEach(b => {
+        const cut = b.w * 0.12;
+        c.save(); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = H * 0.03; c.shadowOffsetY = H * 0.01;
+        chamfRect(c, b.x - 6, b.y - 6, b.w + 12, b.h + 12, cut, lin(c, b.x, b.y, b.x + b.w, b.y + b.h, ['#9aa1a9', '#2b2f35', '#c3c9cf']));
+        c.restore();
+        chamfRect(c, b.x, b.y, b.w, b.h, cut, lin(c, b.x, b.y, b.x, b.y + b.h, ['#0d0f13', '#050608']), '#c9202c', 1.2);
+      });
+      drawBezel(c, P.cx, P.cy, P.r, 'chrome');
     },
 
     draw(c, W, H, D, S, CK, { px }) {
-      const u = H / 720;
-      // Side TFTs first; the tach radius is derived from the gap between them so nothing overlaps.
-      const sw = W * 0.275, sh = H * 0.58, sy = H * 0.235, lx = W * 0.045;
-      const cx = W * 0.5 + px * 0.35, cy = H * 0.53;
-      const rBig = Math.min((W * 0.5 - (lx + sw) - W * 0.012) / 1.085, H * 0.30);
+      const P = this.place(W, H), { cx, cy } = P, r = P.r * 0.96;
+      const mph = D.units === 'mph', top = mph ? 200 : 320, step = mph ? 20 : 40;
+      const speedOk = D.src !== 'none';
+      const v = speedOk ? Math.max(0, S.speed || 0) * (mph ? 0.621371 : 1) : 0;
 
-      // 1. Carbon Steering-Wheel Style 5-LED Shift Light Bridge above the Tach!
-      rrect(c, cx - rBig * 0.62, H * 0.125, rBig * 1.24, H * 0.056, H * 0.028, '#101216', 'rgba(255,255,255,.22)', 1.5);
-      drawShiftLights(c, cx, H * 0.153, rBig * 0.9, H * 0.014, clamp(S.rpm / 8800, 0, 1), 5, () => '#ff1e27');
+      // 1. The yellow speed dial (the one thing to read): face, scale, needle, big digits.
+      circle(c, cx, cy, r, rad(c, cx - r * 0.25, cy - r * 0.3, r * 0.05, r * 1.02, ['#ffe75a', '#f5c800', '#c99a00']));
+      circle(c, cx, cy, r * 0.995, null, 'rgba(0,0,0,.35)', Math.max(2, r * 0.012));
+      drawScale(c, cx, cy, r * 0.97, Object.assign({ min: 0, max: top, majorStep: step, minorDiv: 4, ink: '#141414', italic: true, numSize: 0.12 }, SW240));
+      // Shift lights across the top of the face (simulated from speed, like before)
+      drawShiftLights(c, cx, cy - r * 0.38, r * 0.62, r * 0.032, clamp(S.rpm / 8800, 0, 1), 7, i => i < 4 ? '#1f9d3a' : i < 6 ? '#d93a00' : '#c4001a');
+      // Digital window: speed big, unit, gear tab
+      const ww = r * 0.64, wh = r * 0.38, wx0 = cx - ww / 2, wy = cy + r * 0.27;
+      rrect(c, wx0, wy, ww, wh, r * 0.06, '#0c0c0e', 'rgba(0,0,0,.6)', 2);
+      const gw = ww * 0.24, gx = wx0 + ww - gw - ww * 0.05, sMid = (wx0 + gx) / 2;
+      txt(c, speedOk ? String(Math.round(v)) : '—', sMid, wy + wh * 0.42, r * 0.24, '#ffffff', { base: 'middle', font: F.mono, weight: '800', maxW: (gx - wx0) * 0.86 });
+      txt(c, mph ? 'MPH' : 'KM/H', sMid, wy + wh * 0.84, r * 0.075, '#ffd000', { base: 'middle', weight: '800', maxW: (gx - wx0) * 0.7 });
+      rrect(c, gx, wy + wh * 0.16, gw, wh * 0.68, r * 0.04, '#c9121a');
+      txt(c, gearTxt(), gx + gw / 2, wy + wh * 0.52, r * 0.16, '#ffffff', { base: 'middle', font: F.sans, weight: '900', italic: true, maxW: gw * 0.8 });
+      drawNeedle(c, cx, cy, sweepA(v / top), r * 0.86, r * 0.18, r * 0.045, '#d4121a', '#141414', false);
+      drawGlassGlare(c, cx, cy, r, 0.2);
 
-      // 2. Left High-Contrast TFT Screen (G-Meter + Horizon + Trip)
-      rrect(c, lx, sy, sw, sh, 16 * u, 'rgba(8,10,14,.94)', 'rgba(255,208,0,.38)', 2);
-      txt(c, 'VEHICLE DYNAMICS', lx + sw * 0.5, sy + H * 0.036, H * 0.019, '#ffd000', { font: F.sans, weight: '800', italic: true, maxW: sw * 0.88 });
-      const subR = Math.min(sw * 0.19, sh * 0.2);
-      drawGMeter(c, lx + sw * 0.27, sy + sh * 0.345, subR, { bg: '#050608', ringCol: 'rgba(255,255,255,.22)', dotCol: '#ff2424', trailCol: '#ffd000' });
-      drawHorizon(c, lx + sw * 0.73, sy + sh * 0.345, subR, { accent: '#ffd000' });
-      line(c, lx + 16 * u, sy + sh * 0.61, lx + sw - 16 * u, sy + sh * 0.61, 'rgba(255,255,255,.12)', 1);
-      drawTripGrid(c, lx + 4, sy + sh * 0.63, sw - 8, sh * 0.35, { keyCol: '#9c9689', valCol: '#f7f3e8', font: F.mono, keyFont: F.sans });
-
-      // 3. Right High-Contrast TFT Screen (Clock + Compass + Weather + drive mode)
-      const rx = W - lx - sw;
-      rrect(c, rx, sy, sw, sh, 16 * u, 'rgba(8,10,14,.94)', 'rgba(255,208,0,.38)', 2);
-      txt(c, `${clockStr()} · ${hdgStr(D)}`, rx + sw * 0.5, sy + H * 0.036, H * 0.02, '#ffd000', { font: F.mono, weight: '800', maxW: sw * 0.88 });
-      drawWeatherCompact(c, rx + 6, sy + H * 0.055, sw - 12, sh * 0.57, { ink: '#f7f3e8', muted: '#9c9689', accent: '#ffd000' });
-      line(c, rx + 16 * u, sy + sh * 0.69, rx + sw - 16 * u, sy + sh * 0.69, 'rgba(255,255,255,.12)', 1);
-      txt(c, 'DRIVE MODE', rx + sw * 0.5, sy + sh * 0.765, H * 0.015, '#9c9689', { weight: '800', maxW: sw * 0.88 });
-      const modes = ['WET', 'SPORT', 'RACE', 'CT OFF'];
-      const activeMode = S.speed > 120 ? 2 : 1;
-      const mPad = sw * 0.05, mw = (sw - mPad * 2) / 4;
-      modes.forEach((m, i) => {
-        const mx = rx + mPad + i * mw, act = i === activeMode;
-        rrect(c, mx + 2, sy + sh * 0.81, mw - 4, sh * 0.12, 6 * u, act ? '#ce2b37' : 'rgba(255,255,255,.06)', act ? '#ffd000' : 'rgba(255,255,255,.15)', 1.5);
-        txt(c, m, mx + mw / 2, sy + sh * 0.873, H * 0.016, act ? '#ffffff' : '#8a867c', { base: 'middle', weight: '800', maxW: mw - 12 });
+      // 2. Left screen: area weather. Right screen: heading, clock, trip. Nothing else.
+      const scr = (b, fn) => { c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip(); fn(b); c.restore(); };
+      scr(P.left, b => {
+        drawWeatherCompact(c, b.x + b.w * 0.04, b.y + b.h * 0.06, b.w * 0.92, b.h * 0.88, { ink: '#f7f3e8', muted: '#a39d90', accent: '#ffd000' });
+      });
+      scr(P.right, b => {
+        const rr = Math.min(b.w * 0.3, b.h * 0.22), rx = b.x + b.w / 2, ry = b.y + b.h * 0.3;
+        circle(c, rx, ry, rr, 'rgba(255,255,255,.03)', 'rgba(255,208,0,.55)', 2);
+        const hd = ((D.heading || 0) % 360 + 360) % 360;
+        for (let k = 0; k < 4; k++) {
+          const a = deg(k * 90 - hd - 90);
+          txt(c, 'NESW'[k], rx + Math.cos(a) * rr * 0.72, ry + Math.sin(a) * rr * 0.72, rr * 0.3, k === 0 ? '#ff3b3b' : '#cfc8b8', { base: 'middle', weight: '800' });
+        }
+        c.beginPath(); c.moveTo(rx, ry - rr * 1.12); c.lineTo(rx - rr * 0.12, ry - rr * 0.92); c.lineTo(rx + rr * 0.12, ry - rr * 0.92); c.closePath();
+        c.fillStyle = '#ffd000'; c.fill();
+        txt(c, hdgStr(D), rx, ry + rr * 0.02, rr * 0.34, '#ffffff', { base: 'middle', font: F.mono, weight: '800', maxW: rr * 1.2 });
+        txt(c, clockStr(), rx, b.y + b.h * 0.7, Math.min(b.h * 0.16, b.w * 0.24), '#ffffff', { base: 'middle', font: F.mono, weight: '800', maxW: b.w * 0.9 });
+        const trip = D.trip != null ? `TRIP ${(D.trip * (mph ? 0.621371 : 1)).toFixed(1)} ${mph ? 'mi' : 'km'}` : '';
+        if (trip) txt(c, trip, rx, b.y + b.h * 0.88, Math.min(b.h * 0.07, b.w * 0.09), '#a39d90', { base: 'middle', font: F.mono, weight: '700', maxW: b.w * 0.9 });
       });
 
-      // 4. CENTERPIECE: Giant yellow YELLOW Tachometer (240° sweep, digital window in the free bottom wedge)
-      drawBezel(c, cx, cy, rBig, 'chrome');
-      circle(c, cx, cy, rBig * 0.97, rad(c, cx - rBig * 0.2, cy - rBig * 0.25, rBig * 0.05, rBig, ['#ffe84d', '#f2c400', '#c79700']));
-      circle(c, cx, cy, rBig * 0.93, null, 'rgba(0,0,0,.22)', 2);
-      drawScale(c, cx, cy, rBig * 0.92, Object.assign({ min: 0, max: 9000, majorStep: 1000, minorDiv: 4, redFrom: 8000, ink: '#141414', redCol: '#c9121a', italic: true, numScale: 1000 }, SW240));
-      // Emblem plate between hub and window
-      const bw = rBig * 0.34, bh = rBig * 0.13, bY = cy + rBig * 0.2;
-      rrect(c, cx - bw / 2, bY, bw, bh, 4 * u, '#141414', '#c9121a', 1.5);
-      txt(c, 'GT', cx, bY + bh * 0.54, rBig * 0.072, '#ffd000', { base: 'middle', weight: '900', italic: true, maxW: bw * 0.84 });
-      // Digital Speed + Gear window
-      const ww = rBig * 0.84, wh = rBig * 0.35, wx0 = cx - ww / 2, wy = cy + rBig * 0.40;
-      rrect(c, wx0, wy, ww, wh, 9 * u, '#0b0c0e', '#1a1a1a', 2);
-      const gw = ww * 0.26, gx = wx0 + ww - gw - ww * 0.05;
-      const sMid = (wx0 + gx) / 2;
-      txt(c, D.src === 'none' ? '---' : String(S.speed | 0), sMid, wy + wh * 0.40, rBig * 0.2, '#ffffff', { base: 'middle', font: F.mono, weight: '800', maxW: (gx - wx0) * 0.84 });
-      txt(c, 'KM/H', sMid, wy + wh * 0.82, rBig * 0.068, '#ffd000', { base: 'middle', weight: '800', maxW: (gx - wx0) * 0.7 });
-      rrect(c, gx, wy + wh * 0.14, gw, wh * 0.72, 6 * u, '#c9121a');
-      txt(c, gearTxt(), gx + gw / 2, wy + wh * 0.52, rBig * 0.18, '#ffffff', { base: 'middle', font: F.sans, weight: '900', italic: true, maxW: gw * 0.8 });
-      // Sweeping Crimson Needle
-      drawNeedle(c, cx, cy, sweepA(S.rpm / 9000), rBig * 0.80, rBig * 0.20, rBig * 0.048, '#d4121a', '#141414', false);
-      drawGlassGlare(c, cx, cy, rBig, 0.22);
-
-      txt(c, titleFor(this), W * 0.96, H * 0.055, H * 0.029, '#f3e5c8', { align: 'right', weight: '900', italic: true, maxW: W * 0.5 - W * 0.045 - W * 0.04 });
-      drawNowPlayingDock(c, { y: H * 0.94, bg: 'rgba(26,4,8,.92)', border: '#ffd000', accent: '#ffd000' });
-      drawThemeChip(c, this, { bg: 'rgba(26,4,8,.88)', border: '#ffd000', ink: '#f7ead0', accent: '#ce2b37' });
+      drawNowPlayingDock(c, { y: H * 0.945, bg: 'rgba(20,4,7,.9)', border: '#ffd000', accent: '#ffd000' });
+      drawThemeChip(c, this, { bg: 'rgba(20,4,7,.86)', border: '#ffd000', ink: '#f7ead0', accent: '#ce2b37' });
     }
   });
 
