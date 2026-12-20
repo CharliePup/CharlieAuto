@@ -210,14 +210,18 @@
     place(W, H) {
       const V = this.ARTS[this.variant] || this.ARTS.b;
       const img = artImage(V.file), L = img ? V : this.L;
-      const m = artFit(img || { naturalWidth: 2560, naturalHeight: 960 }, W, H, L.keep);
+      // Compact screens (5:3, 4:3) zoom on the yellow dial; the side screens that no longer fit are left out.
+      const compact = W / H < 1.75, iw = img ? img.naturalWidth : 2560, ih = img ? img.naturalHeight : 960;
+      const keep = compact ? Math.max(0.36, L.dial[2] * 2 * ih / iw * 1.2 + 0.04) : L.keep;
+      const m = artFit(img || { naturalWidth: 2560, naturalHeight: 960 }, W, H, keep, compact ? L.dial[0] : 0.5);
       const rect = a => ({ x: m.x(a[0]), y: m.y(a[1]), w: m.x(a[2]) - m.x(a[0]), h: m.y(a[3]) - m.y(a[1]) });
-      return { img, keep: L.keep, m, cx: m.x(L.dial[0]), cy: m.y(L.dial[1]), r: m.h(L.dial[2]), left: rect(L.left), right: rect(L.right) };
+      const sideFits = b => b.x >= -W * 0.01 && b.x + b.w <= W * 1.01;
+      return { img, keep, fx: compact ? L.dial[0] : 0.5, sideFits, m, cx: m.x(L.dial[0]), cy: m.y(L.dial[1]), r: m.h(L.dial[2]), left: rect(L.left), right: rect(L.right) };
     },
 
     buildBg(c, W, H) {
       const P = this.place(W, H);
-      if (P.img) { drawArt(c, P.img, W, H, P.keep); return; }
+      if (P.img) { drawArt(c, P.img, W, H, P.keep, P.fx); return; }
       // Coded housing until the painted one is there: leather hood, carbon bridge, three empty recesses.
       fillLeather(c, 0, 0, W, H, '#2a080c', '#0b0204', 23);
       c.save();
@@ -260,7 +264,11 @@
       drawGlassGlare(c, cx, cy, r, 0.2);
 
       // 2. Left screen: area weather. Right screen: heading, clock, trip. Nothing else.
-      const scr = (b, fn) => { c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip(); fn(b); c.restore(); };
+      const scr = (b, fn) => { if (!P.sideFits(b)) return; c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip(); fn(b); c.restore(); };
+      if (!P.sideFits(P.left) || !P.sideFits(P.right)) { // what the side screens showed, on one line under the digits
+        const tc = D.wx && D.wx.temp != null ? ` · ${Math.round(D.wx.temp)}°C` : '';
+        txt(c, `${clockStr()} · ${compass(D.heading || 0)}${tc}`, cx, wy + wh + r * 0.12, r * 0.075, '#141414', { base: 'middle', font: F.mono, weight: '800', maxW: r * 0.9 });
+      }
       scr(P.left, b => {
         drawWeatherCompact(c, b.x + b.w * 0.04, b.y + b.h * 0.06, b.w * 0.92, b.h * 0.88, { ink: '#f7f3e8', muted: '#a39d90', accent: '#ffd000' });
       });

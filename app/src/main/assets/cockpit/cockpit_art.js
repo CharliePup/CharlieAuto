@@ -215,7 +215,11 @@
 
   // ---- Instruments ---------------------------------------------------------------------------------------
   /** Round speed dial: face, 240° scale, needle, digits and gear in the lower window. */
-  function speedDial(c, cx, cy, r, D, S, st, max) {
+  /** One line with what the left-out screens showed: clock, heading, temperature. */
+  function mergedLine(c, cx, cy, size, maxW, D, st) {
+    ltxt(c, `${clockStr()} · ${compass(D.heading || 0)} · ${tempStr(D)}`, cx, cy, size, st.ink, st, { font: F.mono, maxW, noGlow: true });
+  }
+  function speedDial(c, cx, cy, r, D, S, st, max, merge) {
     if (st.face) {
       const g = c.createRadialGradient(cx - r * 0.2, cy - r * 0.25, r * 0.05, cx, cy, r);
       g.addColorStop(0, st.face); g.addColorStop(1, shade(st.face, -0.25));
@@ -230,12 +234,13 @@
     bigDigits(c, v, cx - ww * 0.1, wy + wh * 0.44, r * 0.2, ww * 0.62, st);
     ltxt(c, unitOf(D), cx - ww * 0.1, wy + wh * 0.86, r * 0.065, st.accent, st, { noGlow: true });
     ltxt(c, gearTxt(), cx + ww * 0.34, wy + wh * 0.5, r * 0.15, st.accent, st, { italic: true, weight: '900' });
+    if (merge) mergedLine(c, cx, wy + wh + r * 0.12, r * 0.075, r * 0.9, D, st);
     needle(c, cx, cy, deg(150 + 240 * clamp((v || 0) / top, 0, 1)), r * 0.86, Math.max(2, r * 0.028), st.needle);
     glare(c, cx, cy, r);
   }
 
   /** Half-round dial (cartoon domes): scale along the dome, hub at the bottom middle. */
-  function speedSemi(c, b, D, S, st, max) {
+  function speedSemi(c, b, D, S, st, max, merge) {
     const cx = (b.x0 + b.x1) / 2, cy = b.y1 - (b.y1 - b.y0) * 0.06;
     const r = Math.min((b.x1 - b.x0) / 2, (b.y1 - b.y0)) * 0.9;
     if (st.face) {
@@ -246,6 +251,7 @@
     arcScale(c, cx, cy, r, 180, 180, top, st, 0.74);
     bigDigits(c, v, cx, cy - r * 0.36, r * 0.22, r * 0.9, st);
     ltxt(c, unitOf(D), cx, cy - r * 0.2, r * 0.075, st.accent, st, { noGlow: true });
+    if (merge) mergedLine(c, cx, cy - r * 0.58, r * 0.075, r * 0.8, D, st);
     needle(c, cx, cy, deg(180 + 180 * clamp((v || 0) / top, 0, 1)), r * 0.88, Math.max(2.5, r * 0.03), st.needle);
   }
 
@@ -264,9 +270,10 @@
       c.fillRect(sx0 + i * gw + gw * 0.12, sy + sh * (1 - (i + 4) / (segs + 4)) * 0.6, gw * 0.76, sh * (0.4 + 0.6 * (i + 4) / (segs + 4)));
     }
     if (st.shift) shiftLights(c, scx, b.y0 + h * 0.06, sw * 0.5, Math.min(h * 0.022, sw * 0.012), S);
-    const ds = Math.min(h * 0.48, sw * 0.34);
-    bigDigits(c, v, scx, b.y0 + h * 0.55, ds, sw * 0.8, st);
-    ltxt(c, unitOf(D) + '  ·  ' + gearTxt(), scx, b.y0 + h * 0.86, ds * 0.2, st.accent, st, { noGlow: true });
+    const ds = Math.min(h * 0.48, sw * 0.34), inline = info && !split;
+    bigDigits(c, v, scx, b.y0 + h * (inline ? 0.5 : 0.55), ds * (inline ? 0.9 : 1), sw * 0.8, st);
+    ltxt(c, unitOf(D) + '  ·  ' + gearTxt(), scx, b.y0 + h * (inline ? 0.77 : 0.86), ds * 0.2, st.accent, st, { noGlow: true });
+    if (inline) mergedLine(c, scx, b.y0 + h * 0.9, ds * 0.17, sw * 0.86, D, st);
     if (split) {
       const ix = b.x0 + sw, iw = w - sw;
       line(c, ix, b.y0 + h * 0.15, ix, b.y1 - h * 0.15, 'rgba(255,255,255,.14)', 1.5);
@@ -385,18 +392,37 @@
     const orig = { buildBg: t.buildBg, buildFg: t.buildFg, draw: t.draw, night: t.night };
     // Paintings get the general night dimming; coded looks with their own night colours keep them.
     Object.defineProperty(t, 'night', { configurable: true, get: () => (artImage(L.file) ? false : orig.night) });
+    // Three layouts from the screen's shape: wide (2.1:1 and wider) and standard (16:9) show the painting
+    // around its middle; compact (5:3, 4:3) zooms on the main instrument. Any small screen or dial that doesn't
+    // fit whole is left out, and its readings move into the main instrument.
+    const fitOf = (img, W, H) => {
+      if (W / H >= 1.75) return { keep: L.keep, fx: 0.5 };
+      const sp = L.slots.find(s => s.role === 'speed'), asp = img.naturalHeight / img.naturalWidth;
+      const x0 = sp.c ? sp.c[0] - sp.c[2] * asp : (sp.r || sp.semi)[0], x1 = sp.c ? sp.c[0] + sp.c[2] * asp : (sp.r || sp.semi)[2];
+      return { keep: clamp((x1 - x0) * 1.2 + 0.04, 0.36, L.keep), fx: (x0 + x1) / 2 };
+    };
     const place = (img, W, H) => {
-      const m = artFit(img, W, H, L.keep);
-      return L.slots.map(s => {
-        if (s.c) return { role: s.role, cx: m.x(s.c[0]), cy: m.y(s.c[1]), r: m.h(s.c[2]), info: s.info, big: s.big };
+      const f = fitOf(img, W, H), m = artFit(img, W, H, f.keep, f.fx), tol = W * 0.01;
+      const out = L.slots.map(s => {
+        if (s.c) {
+          const o = { role: s.role, cx: m.x(s.c[0]), cy: m.y(s.c[1]), r: m.h(s.c[2]), info: s.info, big: s.big };
+          o.fits = o.cx - o.r >= -tol && o.cx + o.r <= W + tol;
+          return o;
+        }
         const a = s.r || s.semi;
-        return { role: s.role, semi: !!s.semi, info: s.info, big: s.big, b: { x0: m.x(a[0]), y0: m.y(a[1]), x1: m.x(a[2]), y1: m.y(a[3]) } };
+        const o = { role: s.role, semi: !!s.semi, info: s.info, big: s.big, b: { x0: m.x(a[0]), y0: m.y(a[1]), x1: m.x(a[2]), y1: m.y(a[3]) } };
+        o.fits = o.b.x0 >= -tol && o.b.x1 <= W + tol && o.b.y1 <= H + tol;
+        return o;
       });
+      const lost = out.some(o => o.role !== 'speed' && !o.fits);
+      out.forEach(o => { if (o.role === 'speed') o.merge = lost; });
+      return out.filter(o => o.role === 'speed' || o.fits);
     };
     t.buildBg = function (c, W, H, D, CKx) {
       const img = artImage(L.file);
       if (!img) return orig.buildBg && orig.buildBg.call(this, c, W, H, D, CKx);
-      drawArt(c, img, W, H, L.keep);
+      const f = fitOf(img, W, H);
+      drawArt(c, img, W, H, f.keep, f.fx);
     };
     t.buildFg = function (c, W, H, D, CKx) {
       if (artImage(L.file)) return;
@@ -409,9 +435,9 @@
       place(img, W, H).forEach(s => {
         c.save();
         if (s.role === 'speed') {
-          if (s.semi) speedSemi(c, s.b, D, S, st, L.max);
-          else if (s.cx != null) speedDial(c, s.cx, s.cy, s.r, D, S, st, L.max);
-          else speedBox(c, s.b, D, S, st, L.max, s.info);
+          if (s.semi) speedSemi(c, s.b, D, S, st, L.max, s.merge);
+          else if (s.cx != null) speedDial(c, s.cx, s.cy, s.r, D, S, st, L.max, s.merge);
+          else speedBox(c, s.b, D, S, st, L.max, s.info || s.merge);
         } else {
           s.S = S;
           infoSlot(c, s, D, st);

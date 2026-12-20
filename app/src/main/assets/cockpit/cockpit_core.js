@@ -432,16 +432,18 @@
   /** How a picture sits on a W×H screen: full height, sides cropped, but its middle [keep] part of the width
    *  (where the gauges are) always shows; on narrow screens it is scaled down to that part.
    *  Returns a mapper from picture fractions to pixels. */
-  function artFit(img, W, H, keep = 0.62) {
+  function artFit(img, W, H, keep = 0.62, fx = 0.5) {
     const iw = img.naturalWidth, ih = img.naturalHeight;
     let s = H / ih;
     if (iw * s * keep > W) s = W / (iw * keep);
-    const dw = iw * s, dh = ih * s, ox = (W - dw) / 2, oy = (H - dh) / 2;
+    const dw = iw * s, dh = ih * s, oy = (H - dh) / 2;
+    // centred on the part that matters (fx), without uncovering an edge when the picture is wider than the screen
+    let ox = dw > W ? Math.min(0, Math.max(W - dw, W / 2 - fx * dw)) : (W - dw) / 2;
     return { s, ox, oy, dw, dh, x: f => ox + f * dw, y: f => oy + f * dh, h: f => f * dh };
   }
   /** Draws the picture; any screen area it doesn't cover gets a dark, blurred copy of it (drawn once, cached). */
-  function drawArt(c, img, W, H, keep) {
-    const m = artFit(img, W, H, keep), iw = img.naturalWidth, ih = img.naturalHeight;
+  function drawArt(c, img, W, H, keep, fx) {
+    const m = artFit(img, W, H, keep, fx), iw = img.naturalWidth, ih = img.naturalHeight;
     c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
     if (m.ox > 0 || m.oy > 0) {
       const cs = Math.max(W / iw, H / ih);
