@@ -101,13 +101,13 @@
       slots: [{ r: [0.165, 0.330, 0.835, 0.585], role: 'speed', info: true }] },
     synth: { file: 'synth.webp', keep: 0.72, max: 240,
       st: { face: null, ink: '#ffb347', accent: '#ff4fd8', needle: '#ff4fd8', font: MONO, digits: 'seg', glow: '#ff4fd8' },
-      slots: [{ r: [0.215, 0.315, 0.822, 0.730], role: 'speed', info: true }] },
+      slots: [{ r: [0.270, 0.380, 0.770, 0.715], role: 'speed', info: true }] },
     tuner: { file: 'tuner.webp', keep: 0.66, max: 300,
       st: { face: '#07070b', ink: '#e9f7ff', accent: '#ff2fb4', needle: '#ff2fb4', font: SANS, glow: '#2ee6ff' },
       slots: [
-        { c: [0.3355, 0.4905, 0.290], role: 'speed' },
-        { c: [0.573, 0.574, 0.180], role: 'compass' },
-        { c: [0.7325, 0.575, 0.178], role: 'combo' }] },
+        { c: [0.3395, 0.4885, 0.290], role: 'speed' },
+        { c: [0.572, 0.578, 0.172], role: 'compass' },
+        { c: [0.744, 0.598, 0.170], role: 'combo' }] },
   };
 
   // ---- F1: four architectures, one painting each look
