@@ -203,7 +203,7 @@ download one yourself from the [**Releases**](../../releases) page: betas are th
 off and install the latest finished version over it. Betas can have rough edges: please
 [open an issue](../../issues/new) if something breaks.
 
-**Now in beta (4.1.0-beta5):** for rooted phones, Layby works as an **LSPosed / Vector module**, so Android Auto lists it without an installer app (see [Rooted phones](docs/INSTALL.md#rooted-phones-lsposed-or-vector-from-410-beta1)). Also: swipes and the ← button work with Car screen margins set, a note when ← has nothing left to go back to, Metrolist, VIVI Music and other YouTube Music players recognised as music apps, scheduled TV recordings that go through VPN for Layby, retro saves that a failed load can't overwrite, and many smaller fixes.
+**Now in beta (4.1.0-beta6):** all cockpits redrawn on **painted dashboards** with live gauges (Cartoon Roadster becomes Jet Age), a **cockpit picker in two steps** (category, then look), a **home-screen widget** with the song and four shortcuts, **Fix with Shizuku** for phones where Fix now is ignored (see [Fix with Shizuku](docs/INSTALL.md#fix-with-shizuku-from-410-beta6)), new retro consoles (PC Engine, Atari 2600/7800, Neo Geo Pocket, WonderSwan), sorting and search for phone videos, a zoom-to-fill button for full-screen web video, and a car night mode that follows the car's lights. Also from 4.1 betas: Layby works as an **LSPosed / Vector module** on rooted phones (see [Rooted phones](docs/INSTALL.md#rooted-phones-lsposed-or-vector-from-410-beta1)).
 
 ## Privacy
 

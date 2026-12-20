@@ -121,6 +121,10 @@ Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **Layb
 3. Telefonda [bu bağlantıyı](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) aç (ya da Obtainium'a `https://github.com/macchinina/layby` ekle), sonra yükle.
 
 Layby'yi Obtainium yüklediyse, Layby güncelleme bildirimlerini Obtainium'a bırakır.
+## Shizuku ile düzelt (4.1.0-beta6'dan itibaren)
+
+Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia ve realme telefonlarda Android genellikle **Şimdi düzelt**'i yok sayar; bu yüzden Layby önce **Shizuku ile düzelt**'i gösterir. Ücretsiz [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) uygulamasını yükleyin ve **Kablosuz hata ayıklama** ile başlatın (Shizuku adımları gösterir; geliştirici seçenekleri Ayarlar › Telefon hakkında › **Yapı numarası**'na 7 kez dokunarak açılır). Sonra Layby'de **Shizuku ile düzelt**'e dokunun ve Shizuku'da Layby'ye izin verin: Layby, Android Auto'nun beklediği şekilde yeniden yüklenir ve ayarlarınız korunur. Xiaomi'de sonraki bölümdeki ayarları da açın.
+
 ## Xiaomi, Redmi ve POCO telefonlar
 
 Xiaomi, yükleyicilerin ihtiyaç duyduğu bazı ayarları gizler. Önce Layby'de **Şimdi düzelt**'i deneyin (çoğu Xiaomi'de çalışır); Layby hâlâ araçta görünmüyorsa bu yöntemlerden birini kullanın.

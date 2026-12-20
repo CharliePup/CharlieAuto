@@ -121,6 +121,10 @@ Done! In the car, while parked, open **Layby** from Android Auto's app menu.
 3. On your phone, open [this link](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (or add `https://github.com/macchinina/layby` in Obtainium), then install.
 
 When Obtainium installed Layby, Layby leaves its update notices to Obtainium.
+## Fix with Shizuku (from 4.1.0-beta6)
+
+On Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia and realme phones Android usually ignores **Fix now**, so Layby shows **Fix with Shizuku** first. Install the free [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) app and start it with **Wireless debugging** (Shizuku shows the steps; the developer options are under Settings › About phone › tap **Build number** 7 times). Then tap **Fix with Shizuku** in Layby and allow Layby in Shizuku: Layby reinstalls itself the way Android Auto expects, and your settings stay. On Xiaomi also turn on the settings in the next section.
+
 ## Xiaomi, Redmi and POCO phones
 
 Xiaomi hides a few settings that installers need. Try Layby's **Fix now** first (it works on most Xiaomi phones); if Layby still doesn't show in the car, use one of these.

@@ -123,6 +123,10 @@
 3. افتح على الهاتف [هذا الرابط](obtainium://app/%7B%22id%22%3A%22app.layby%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmacchinina%2Flayby%22%2C%22author%22%3A%22macchinina%22%2C%22name%22%3A%22Layby%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ELayby%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D) (أو أضف `https://github.com/macchinina/layby` في Obtainium)، ثم ثبّت.
 
 عندما يثبّت Obtainium تطبيق Layby، يترك Layby إشعارات التحديث لـ Obtainium.
+## الإصلاح عبر Shizuku (من 4.1.0-beta6)
+
+على هواتف Pixel وXiaomi وMotorola وOPPO وOnePlus وNothing وNubia وrealme يتجاهل Android عادةً **إصلاح الآن**، لذلك يعرض Layby أولًا **الإصلاح عبر Shizuku**. ثبّت تطبيق [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) المجاني وشغّله عبر **تصحيح الأخطاء اللاسلكي** (يعرض Shizuku الخطوات؛ تُفعَّل خيارات المطوّر من الإعدادات › حول الهاتف › اضغط 7 مرات على **رقم الإصدار**). ثم اضغط **الإصلاح عبر Shizuku** في Layby واسمح لـ Layby في Shizuku: يعيد Layby تثبيت نفسه بالطريقة التي يتوقعها Android Auto وتبقى إعداداتك. على Xiaomi فعّل أيضًا إعدادات القسم التالي.
+
 ## هواتف Xiaomi وRedmi وPOCO
 
 تخفي Xiaomi بعض الإعدادات التي تحتاجها المثبِّتات. جرّب أولًا **إصلاح الآن** في Layby (يعمل على معظم هواتف Xiaomi)؛ وإن بقي Layby غير ظاهر في السيارة فاستخدم إحدى هذه الطرق.

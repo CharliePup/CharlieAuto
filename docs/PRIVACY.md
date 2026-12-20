@@ -22,6 +22,7 @@ about it, and turning it off also deletes anything not yet sent.
 - Layby version, Android version, phone model, and the phone's language setting (e.g. `it-IT`).
 - from 3.2.4-beta2, how Layby was installed, so I can see on which phones the "Fix for Android Auto" works: when the fix starts and, after reinstalling, whether it worked, with only the kind of installer (Google Play, the phone's own installer, or "other"; never the installer app's name); car sessions also say whether Layby is installed the way Android Auto expects (yes or no).
 - from 3.2.4-beta6, the rest of that fix's path: whether it was cancelled, at which fixed stage it failed (preparing, opening the installer, or installing; never an error message), and, once Layby first opens on the car screen after a fix, that it worked, with the same kind of installer and roughly how many hours after the fix (in whole hours). Nothing about the phone, the car or the person is added.
+- from 4.1.0-beta6, when the fix runs through Shizuku, the kind of installer is "shizuku", and if Android refuses the reinstall, only Android's fixed error code (for example `INSTALL_FAILED_USER_RESTRICTED`), never the rest of its answer.
 
 **What is never sent**
 
