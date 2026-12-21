@@ -33,8 +33,7 @@ object Autofill {
     /** Where the autofill service is chosen (Android 14+: "Passwords, passkeys & accounts"; older: the Settings search). */
     fun openSettings(c: Context): Boolean {
         val tries = buildList {
-            if (Build.VERSION.SDK_INT >= 34) add(Intent("android.settings.CREDENTIAL_PROVIDER"))
-            add(Intent("android.settings.AUTOFILL_SETTINGS"))
+            if (Build.VERSION.SDK_INT >= 34) add(Intent("android.settings.CREDENTIAL_PROVIDER", Uri.parse("package:$GOOGLE")))
         }
         for (i in tries) try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true } catch (_: Exception) {}
         try { c.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
@@ -47,6 +46,7 @@ object Autofill {
     } catch (_: Exception) { false }
 
     private const val HIDE = "autofill_tip_hidden"
-    fun tipHidden(c: Context) = Prefs.sp(c).getBoolean(HIDE, false)
+    /** Hidden when dismissed, and below Android 9, where Android doesn't say which service fills passwords. */
+    fun tipHidden(c: Context) = Build.VERSION.SDK_INT < 28 || Prefs.sp(c).getBoolean(HIDE, false)
     fun hideTip(c: Context) = Prefs.sp(c).edit().putBoolean(HIDE, true).apply()
 }

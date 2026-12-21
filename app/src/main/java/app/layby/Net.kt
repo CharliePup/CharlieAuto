@@ -30,6 +30,10 @@ object Net {
 
 /** Tiny image loader for posters, with a memory cache. */
 object Images {
+    /** Pictures load on their own threads, so slow logo servers never hold up searches and pages (Net.io). */
+    private val pool = java.util.concurrent.Executors.newFixedThreadPool(3)
+    /** Addresses that failed once this session aren't fetched again (dead radio-station logos, for example). */
+    private val failed = java.util.Collections.synchronizedSet(HashSet<String>())
     private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
@@ -82,9 +86,10 @@ object Images {
     /** Just the picture (shrunk, cached), for things that aren't an ImageView; [cb] runs on the main thread, null if it failed. */
     fun bitmap(url: String, cb: (Bitmap?) -> Unit) {
         cache.get(url)?.let { cb(it); return }
-        Net.io.execute {
+        if (url in failed) { cb(null); return }
+        pool.execute {
             val bmp = try { fetch(url) } catch (e: Throwable) { null }
-            if (bmp != null) cache.put(url, bmp)
+            if (bmp != null) cache.put(url, bmp) else failed += url
             Net.main.post { cb(bmp) }
         }
     }
@@ -95,8 +100,10 @@ object Images {
         into.setImageDrawable(null)
         if (url.isNullOrBlank()) return
         cache.get(url)?.let { into.setImageBitmap(it); onBitmap?.invoke(it); return }
-        Net.io.execute {
+        if (url in failed) return
+        pool.execute {
             val bmp = try { fetch(url) } catch (e: Throwable) { null }
+            if (bmp == null) failed += url
             if (bmp != null) {
                 cache.put(url, bmp)
                 Net.main.post { if (into.tag == url) { into.setImageBitmap(bmp); onBitmap?.invoke(bmp) } }

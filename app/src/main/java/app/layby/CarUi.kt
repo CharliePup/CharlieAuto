@@ -59,7 +59,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     /** Every 3 s while a service's page is in front: does it show a password box? Then offer to sign in on the phone. */
     private val signInWatch = object : Runnable {
         override fun run() {
-            val pageInFront = focusPanel() == null && web.url != null && !isDriving
+            val pageInFront = focusPanel() == null && web.url != null && !isDriving && !withToolbar
             if (!pageInFront) signInOnPhone.visibility = GONE
             else web.evaluateJavascript(Js.HAS_PASSWORD_BOX) { r -> signInOnPhone.visibility = if (r == "true") VISIBLE else GONE }
             postDelayed(this, 3000)
@@ -200,6 +200,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     fun destroy() {
         exitFullscreen()
         WebViews.dispose(web)
+        removeCallbacks(signInWatch)
         books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy()
     }
 
@@ -356,13 +357,16 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
      * password manager can fill it in. When it closes, the car's page reloads already signed in.
      */
     fun openSignInOnPhone() {
+        if (isDriving || withToolbar) return // parked only; and never a browser on the car's own screen
         val url = web.url ?: return
         val i = android.content.Intent(context, PhoneWebActivity::class.java)
             .putExtra("url", url).putExtra("name", webBarTitle.text?.toString()).putExtra("desktop", desktop).putExtra("fromCar", true)
-            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
         val opts = android.app.ActivityOptions.makeBasic().setLaunchDisplayId(android.view.Display.DEFAULT_DISPLAY).toBundle()
-        try { context.applicationContext.startActivity(i, opts); android.widget.Toast.makeText(context, tr("Opened on your phone: sign in there, then come back"), android.widget.Toast.LENGTH_LONG).show() }
-        catch (_: Exception) { android.widget.Toast.makeText(context, tr("Unlock your phone, then try again"), android.widget.Toast.LENGTH_LONG).show() }
+        // Android may not let an app open a page on the phone from the car screen (or the phone is locked): say where to find it.
+        try { context.applicationContext.startActivity(i, opts) } catch (_: Exception) {}
+        android.widget.Toast.makeText(context, tr("Look at your phone and unlock it. Nothing there? Open Layby on the phone and tap Sign in next to this service."), android.widget.Toast.LENGTH_LONG).show()
     }
 
     /** Back from signing in on the phone: the page picks up the new sign-in. */
@@ -1656,6 +1660,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (sectionOff("b:radio")) return tr("Turned off in Sections")
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         books.pause(); videos.pause(); media.pause()
+        if (tv.visibility == VISIBLE) { hideTv(); if (radio.visibility != VISIBLE) showHome() } // Live TV closes: the radio takes over the sound and the car's buttons
         if (s == null) radio.playLast() else radio.play(s, from)
         lastOwn = "radio"
         if (radio.visibility != VISIBLE && home.visibility == VISIBLE) updateHomeNow()

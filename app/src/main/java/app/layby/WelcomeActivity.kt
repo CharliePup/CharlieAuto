@@ -37,6 +37,7 @@ class WelcomeActivity : AppCompatActivity() {
         window.decorView.setBackgroundColor(NAVY)
         setContentView(content)
         page = savedInstanceState?.getInt("page") ?: 0
+        picked = savedInstanceState?.getString("picked")?.let { try { Class.forName(it) } catch (_: Exception) { null } }
         // From now on Layby opens on its normal home page, even if the set-up is skipped.
         Sites.save(this, Sites.load(this))
         Prefs.sp(this).edit().putBoolean(DONE, true).apply()
@@ -46,8 +47,17 @@ class WelcomeActivity : AppCompatActivity() {
         show(page)
     }
 
-    override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); out.putInt("page", page) }
-    override fun onResume() { super.onResume(); if (page == 1) show(1) } // back from Settings or the installer: check again
+    override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); out.putInt("page", page); picked?.let { out.putString("picked", it.name) } }
+    override fun onResume() {
+        super.onResume()
+        if (page == 1) { AaInstall.resumePending(this); show(1) } // back from Settings or the installer: carry on, check again
+    }
+
+    @Deprecated("Android's installer answers here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == AaInstall.REQ_INSTALL) { AaInstall.onInstallerResult(this, resultCode); if (page == 1) show(1) }
+    }
 
     private fun show(p: Int) {
         page = p
