@@ -10,6 +10,8 @@ class LaybyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 5.0: first, before anything else saves a setting (an empty store is how a new install is recognised).
+        try { app.layby.core.Migrate5.run(Prefs.sp(this)) } catch (_: Exception) {}
         try { CrashLog.install(this) } catch (_: Exception) {}
         Premium.init(this)
         L10n.init(this)

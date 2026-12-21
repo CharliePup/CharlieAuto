@@ -417,28 +417,25 @@ object CarController {
     }
 
     private fun evaluateDriving() {
-        val car = freshCarSpeed()
-        val gps = CockpitData.freshGpsSpeed()
-        // Reversing gives a negative speed: only how fast counts, not which way.
-        val carAbs = car?.let { kotlin.math.abs(it) }
-        val moving = (carAbs != null && carAbs > 2.0f) || (gps != null && gps > 2.5f)   // ~7 / ~9 km/h (GPS is noisier)
-        val stopped = when {
-            carAbs != null -> carAbs < 0.3f && (gps == null || gps < 1.0f)         // the car says stopped, GPS doesn't disagree
-            else -> gps != null && gps < 0.5f && !carSharesSpeed                    // GPS only for cars that don't share speed
-        }
-        if (moving) driving = true else if (stopped) driving = false               // otherwise: keep the last state
-        // Unknown whenever there is no fresh speed at all: a car that never shares it and no GPS reading (location
-        // off, only approximate location, no fix). The GPS gets a few seconds to warm up first.
+        // The rule itself lives in core.CarSafety (tested there); the GPS gets a few seconds to warm up first.
         val warming = gpsStarted && SystemClock.elapsedRealtime() - watchStartedAt < 15_000
-        speedUnknown = !carSharesSpeed && gps == null && !warming
+        val v = app.layby.core.CarSafety.evaluate(
+            app.layby.core.CarSafety.Reading(freshCarSpeed(), CockpitData.freshGpsSpeed(), carSharesSpeed, warming), driving)
+        driving = v.driving
+        speedUnknown = v.speedUnknown
         applyDriving() // only touches a car screen whose state differs (the parked app and the car screen both)
     }
+
+    /** Where the car is, for every screen that needs to know (5.0). */
+    val parkState: app.layby.core.ParkState
+        get() = app.layby.core.CarSafety.state(ui != null, isDriving, speedUnknown && !pretendDriving)
 
     /** Developer menu: what Layby knows about the car right now, in plain lines. */
     fun debugState(): String = buildString {
         val kmh = { v: Float? -> v?.let { "%.1f km/h".format(it * 3.6f) } ?: "none" }
         appendLine("Car on Android Auto: " + if (ui != null) "yes" else "no")
         appendLine("Driving: $driving" + if (pretendDriving) " (pretending)" else "")
+        appendLine("Park state: $parkState")
         appendLine("Speed unknown: $speedUnknown")
         appendLine("Car shares its speed: $carSharesSpeed")
         appendLine("Car speed: " + kmh(freshCarSpeed()))
