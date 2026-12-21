@@ -60,6 +60,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val mirrorHint = TextView(ctx)
     private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { if (Tiles.on(context, "x:phone")) showMirror(NowPlaying.SPOTIFY) }; onOpenPlayer = { openMusic() } }
     private val books = BooksView(ctx).apply { visibility = GONE }
+    private val radio = RadioView(ctx).apply { visibility = GONE }
     private val videos = VideosView(ctx).apply { visibility = GONE }
     private val media = MediaView(ctx).apply { visibility = GONE }
     private val ship = SpaceshipView(ctx).apply { visibility = GONE }
@@ -108,6 +109,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         addView(saver, content()) // tap anywhere to leave
         addView(lyrics, content())
         addView(books, content())
+        addView(radio, content())
         addView(videos, content())
         addView(media, content())
         addView(ship, content())
@@ -170,7 +172,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 postConcat(android.graphics.ColorMatrix().apply { setScale(0.68f, 0.66f, 0.62f, 1f) }) // dimmer, a touch warmer
             })
         } else null
-        listOf(home, sidebar, webBar, cover, books, lyrics, ambient).forEach { v ->
+        listOf(home, sidebar, webBar, cover, books, radio, lyrics, ambient).forEach { v ->
             v.setLayerType(if (on) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE, paint)
         }
         ship.setNight(on)
@@ -181,7 +183,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     fun destroy() {
         exitFullscreen()
         WebViews.dispose(web)
-        books.destroy(); games.destroy(); lyrics.destroy(); ship.destroy()
+        books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -199,7 +201,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     /** The panel on top of everything, or null when the web page is what's showing. */
     fun focusPanel(): View? {
         if (cover.visibility == VISIBLE) return cover
-        return listOf(games, ship, media, videos, books, lyrics, saver, mirror, fullscreen, tv, home).firstOrNull { it.visibility == VISIBLE }
+        return listOf(games, ship, media, videos, books, radio, lyrics, saver, mirror, fullscreen, tv, home).firstOrNull { it.visibility == VISIBLE }
     }
     /** The page is open as the computer version of the site. */
     val webDesktop: Boolean get() = desktop
@@ -217,6 +219,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideMirror()
         hideLyrics()
         hideBooks(pause = true)
+        hideRadio(pause = true)
         hideVideos()
         hideMedia()
         hideShip()
@@ -242,6 +245,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideMirror()
         hideLyrics()
         hideBooks(pause = true)
+        hideRadio(pause = true)
         hideVideos()
         hideMedia()
         hideShip()
@@ -273,6 +277,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             key == "b:saver" -> showSaver()
             key == "b:spotify" -> showLyrics()
             key == "b:books" -> showBooks()
+            key == "b:radio" -> showRadio()
             key == "b:videos" -> showVideos()
             key == "b:remoteplay" -> showMirror()
             key.startsWith("a:") -> showMirror(key.removePrefix("a:"))
@@ -302,6 +307,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideSaver()
         hideLyrics()
         hideBooks(pause = false) // the reading carries on, like a radio
+        hideRadio(pause = false)
         hideVideos()
         hideMedia()
         hideShip()
@@ -338,6 +344,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (webFull) { webFill(false); return }
         if (closeMusic()) return
         if (books.visibility == VISIBLE) { if (!books.back()) showHome(); return }
+        if (radio.visibility == VISIBLE) { if (!radio.back()) showHome(); return }
         if (videos.visibility == VISIBLE) { if (!videos.back()) showHome(); return }
         if (media.visibility == VISIBLE) { if (!media.back()) showHome(); return }
         if (ship.visibility == VISIBLE) { showHome(); return }
@@ -368,7 +375,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** Back from the car's controls. Returns false when there's nothing to go back to (so the app can close). */
     fun handleBack(): Boolean {
-        if (mirror.visibility == VISIBLE || saver.visibility == VISIBLE || lyrics.visibility == VISIBLE || books.visibility == VISIBLE || videos.visibility == VISIBLE || media.visibility == VISIBLE || ship.visibility == VISIBLE || games.visibility == VISIBLE || tv.visibility == VISIBLE) { back(); return true }
+        if (mirror.visibility == VISIBLE || saver.visibility == VISIBLE || lyrics.visibility == VISIBLE || books.visibility == VISIBLE || radio.visibility == VISIBLE || videos.visibility == VISIBLE || media.visibility == VISIBLE || ship.visibility == VISIBLE || games.visibility == VISIBLE || tv.visibility == VISIBLE) { back(); return true }
         if (fullscreen.visibility != VISIBLE && home.visibility == VISIBLE && web.url == null) return false
         if (fullscreen.visibility != VISIBLE && home.visibility == VISIBLE) return false
         back()
@@ -500,12 +507,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         val sideR = paddingLeft + if (sidebar.visibility == VISIBLE) sidebar.width else 0
         val centre = android.graphics.PointF((sideR + width - paddingRight) / 2f, (paddingTop + height - paddingBottom) / 2f)
         if (fullscreen.visibility == VISIBLE) return null
-        if (books.visibility == VISIBLE || videos.visibility == VISIBLE || media.visibility == VISIBLE) return centre
+        if (books.visibility == VISIBLE || radio.visibility == VISIBLE || videos.visibility == VISIBLE || media.visibility == VISIBLE) return centre
         return if (lastX < sideR) centre else null
     }
 
     fun typeText(text: String) {
         if (books.visibility == VISIBLE) { books.search(text); return }
+        if (radio.visibility == VISIBLE) { radio.search(text); return }
         if (lyrics.visibility == VISIBLE) { if (!lyrics.typeIntoVideo(text)) lyrics.search(text); return }
         if (tv.visibility == VISIBLE) { tv.search(text.trim()); return }
         if (videos.visibility == VISIBLE) { videos.search(text); return }
@@ -783,6 +791,21 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     /** A compact button per installed music app (its own icon and name): tap to play it here. */
     private fun fillMusicRow() {
         musicRow.removeAllViews()
+        // Layby's own radio first: the last station (or the first favourite), sound only, so also while driving.
+        val st = if (sectionOff("b:radio")) null else Radio.last(context) ?: Radio.favourites(context).firstOrNull()
+        if (st != null) musicRow.addView(LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(0xFF1E2230.toInt(), dp(14).toFloat())
+            setPadding(dp(10), dp(8), dp(16), dp(8))
+            addView(ImageView(context).apply { setImageResource(R.drawable.ms_radio); setColorFilter(0xFFFDA4AF.toInt()) }, LinearLayout.LayoutParams(dp(36), dp(36)))
+            addView(TextView(context).apply {
+                text = tr("Radio · %1\$s", st.name); textSize = 14f; setTextColor(Color.WHITE); setPadding(dp(10), 0, 0, 0)
+                maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(260)
+            })
+            isClickable = true
+            contentDescription = tr("Radio")
+            setOnClickListener { playRadio(null) }
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { rightMargin = dp(10) })
         MusicApps.installed(context).forEach { a ->
             musicRow.addView(LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -800,7 +823,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     /** Pauses every video/audio on the page. */
-    fun pauseAll() { web.evaluateJavascript(Js.PAUSE_ALL, null); tv.leave(); books.pause(); videos.pause(); media.pause() }
+    fun pauseAll() { web.evaluateJavascript(Js.PAUSE_ALL, null); tv.leave(); books.pause(); radio.pause(); videos.pause(); media.pause() }
 
     // ---------- car media buttons (steering wheel) and the driving overlay's Play/Pause ----------
 
@@ -811,10 +834,12 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             lastOwn == "videos" && !videos.isPlaying && !media.isPlaying && videos.nowInfo != null -> if (wantPlaying == null) videos.playPause() else videos.setPlaying(wantPlaying)
             lastOwn == "media" && !videos.isPlaying && !media.isPlaying && media.nowInfo != null -> if (wantPlaying == null) media.playPause() else media.setPlaying(wantPlaying)
             lastOwn == "books" && !videos.isPlaying && !media.isPlaying && books.nowInfo != null -> if (wantPlaying == null) books.playPause() else books.setPlaying(wantPlaying)
+            lastOwn == "radio" && !videos.isPlaying && !media.isPlaying && radio.nowInfo != null -> if (wantPlaying == null) radio.playPause() else radio.setPlaying(wantPlaying)
             videos.visibility == VISIBLE || videos.isPlaying -> if (wantPlaying == null) videos.playPause() else videos.setPlaying(wantPlaying)
             media.visibility == VISIBLE || media.isPlaying -> if (wantPlaying == null) media.playPause() else media.setPlaying(wantPlaying)
             tv.visibility == VISIBLE && tv.isPlaying -> if (wantPlaying == null) tv.playPause() else tv.setPlaying(wantPlaying)
             books.isPlaying || books.visibility == VISIBLE -> if (wantPlaying == null) books.playPause() else books.setPlaying(wantPlaying)
+            radio.isPlaying || radio.visibility == VISIBLE -> if (wantPlaying == null) radio.playPause() else radio.setPlaying(wantPlaying)
             else -> if (streamingPageOff()) web.evaluateJavascript(Js.PAUSE_ALL, null) // Streaming turned off: its page stays paused
                 else web.evaluateJavascript(when (wantPlaying) { true -> Js.PLAY; false -> Js.PAUSE_ALL; null -> Js.PLAY_PAUSE }, null)
         }
@@ -827,9 +852,11 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             lastOwn == "videos" && !videos.isPlaying && !media.isPlaying && videos.nowInfo != null -> videos.seekBy(if (forward) 30_000 else -10_000)
             lastOwn == "media" && !videos.isPlaying && !media.isPlaying && media.nowInfo != null -> media.seekBy(if (forward) 30_000 else -10_000)
             lastOwn == "books" && !videos.isPlaying && !media.isPlaying && books.nowInfo != null -> books.skip(forward)
+            lastOwn == "radio" && !videos.isPlaying && !media.isPlaying && radio.nowInfo != null -> radio.step(forward) // next / previous favourite station
             videos.visibility == VISIBLE || videos.isPlaying -> videos.seekBy(if (forward) 30_000 else -10_000)
             media.visibility == VISIBLE || media.isPlaying -> media.seekBy(if (forward) 30_000 else -10_000)
             books.isPlaying || books.visibility == VISIBLE -> books.skip(forward)
+            radio.isPlaying || radio.visibility == VISIBLE -> radio.step(forward)
             tv.visibility == VISIBLE -> tv.stepChannel(if (forward) 1 else -1) // Live TV: next / previous channel
             else -> if (Prefs.sp(context).getString("skip_mode", "seek") == "next")
                 web.evaluateJavascript(Js.nextVideo(forward)) { r -> if (r != "true") web.evaluateJavascript(Js.seekBy(if (forward) 30 else -10), null) }
@@ -849,10 +876,12 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             media.isPlaying -> { lastOwn = "media"; cb(media.nowInfo ?: NowInfo(true, media.title)) }
             tv.visibility == VISIBLE && tv.isPlaying -> { lastOwn = "tv"; cb(tv.nowInfo ?: NowInfo(false, tr("Live TV"))) }
             books.isPlaying -> { lastOwn = "books"; cb(books.nowInfo ?: NowInfo(true, "Audiobook")) }
+            radio.isPlaying -> { lastOwn = "radio"; cb(radio.nowInfo ?: NowInfo(true, tr("Radio"))) }
             // Paused, but it was the last of Layby's own to play: it stays the one to start again.
             lastOwn == "videos" && videos.nowInfo != null -> cb(videos.nowInfo!!)
             lastOwn == "media" && media.nowInfo != null -> cb(media.nowInfo!!)
             lastOwn == "books" && books.nowInfo != null -> cb(books.nowInfo!!)
+            lastOwn == "radio" && radio.nowInfo != null -> cb(radio.nowInfo!!)
             web.url == null || streamingPageOff() -> cb(NowInfo.NONE) // a service's page left paused with Streaming off isn't "playing"
             else -> {
                 val site = webBarTitle.text?.toString().orEmpty()
@@ -895,7 +924,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         when {
             videos.visibility == VISIBLE || videos.isPlaying -> videos.seekBy(seconds * 1000L)
             media.visibility == VISIBLE || media.isPlaying -> media.seekBy(seconds * 1000L)
-            tv.visibility == VISIBLE || lyrics.visibility == VISIBLE || books.visibility == VISIBLE -> {}
+            tv.visibility == VISIBLE || lyrics.visibility == VISIBLE || books.visibility == VISIBLE || radio.visibility == VISIBLE || radio.isPlaying -> {} // nothing to jump in a live station
             else -> web.evaluateJavascript(Js.seekBy(seconds), null)
         }
     }
@@ -985,10 +1014,11 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // category icon on a card, the same tiles as the phone's launchpad.
         val cols = (width / dp(150)).coerceIn(3, 8)
         val sections = LinkedHashMap<String, MutableList<View>>()
-        listOf(tr("Live TV"), tr("Streaming"), tr("My media"), tr("Games"), tr("Extras"), tr("Phone")).forEach { sections[it] = ArrayList() }
+        listOf(tr("Live TV"), tr("Radio"), tr("Streaming"), tr("My media"), tr("Games"), tr("Extras"), tr("Phone")).forEach { sections[it] = ArrayList() }
         Tiles.visible(c).forEach { t ->
             val sec = when {
                 t.key == "b:tv" -> tr("Live TV")
+                t.key == "b:radio" -> tr("Radio")
                 t.key.startsWith("s:") -> tr("Streaming")
                 t.key == "b:media" -> tr("My media")
                 t.key == "b:games" || t.key == "b:retro" -> tr("Games")
@@ -1313,6 +1343,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideMirror()
         hideSaver()
         hideBooks(pause = true)
+        hideRadio(pause = true)
         hideVideos()
         hideMedia()
         hideShip()
@@ -1384,7 +1415,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         refreshSideButton()
         driveMusic.setLyricsAllowed(!sectionOff("b:spotify"))
         driveViewButton?.visibility = if (sectionOff("b:spaceship")) GONE else VISIBLE
-        val open = listOf(tv to "b:tv", lyrics to "b:spotify", books to "b:books", videos to "b:videos", media to "b:media",
+        val open = listOf(tv to "b:tv", radio to "b:radio", lyrics to "b:spotify", books to "b:books", videos to "b:videos", media to "b:media",
             ship to "b:spaceship", saver to "b:saver", mirror to "b:remoteplay")
         val game = GameInput.current
         val gameKey = if (game?.mode == Game.RETRO) "b:retro" else "b:games"
@@ -1392,12 +1423,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (sectionOff("x:streaming")) { find = null; findPick = null } // a search belongs to Streaming
         val pageOff = streamingPageOff()
         if (pageOff) web.evaluateJavascript(Js.PAUSE_ALL, null)
-        val pageShown = pageOff && listOf(games, ship, media, videos, books, lyrics, saver, mirror, tv, home).none { it.visibility == VISIBLE }
+        val pageShown = pageOff && listOf(games, ship, media, videos, books, radio, lyrics, saver, mirror, tv, home).none { it.visibility == VISIBLE }
         if (sectionOff("b:books")) books.pause() // an audiobook stops with its section
+        if (sectionOff("b:radio")) radio.pause()
         if (sectionOff("b:videos")) videos.pause()
         if (sectionOff("b:media")) media.pause()
         // play/pause and the media card no longer pick up something whose section is off
-        if ((lastOwn == "books" && sectionOff("b:books")) || (lastOwn == "videos" && sectionOff("b:videos")) || (lastOwn == "media" && sectionOff("b:media"))) lastOwn = null
+        if ((lastOwn == "books" && sectionOff("b:books")) || (lastOwn == "radio" && sectionOff("b:radio")) || (lastOwn == "videos" && sectionOff("b:videos")) || (lastOwn == "media" && sectionOff("b:media"))) lastOwn = null
         lyrics.allowSpotifyApp(!sectionOff("x:phone"))
         val closing = open.any { (v, k) -> v.visibility == VISIBLE && sectionOff(k) } ||
             (games.visibility == VISIBLE && sectionOff(gameKey)) || pageShown
@@ -1420,6 +1452,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideSaver()
         hideLyrics()
         hideBooks(pause = true)
+        hideRadio(pause = true)
         hideVideos()
         hideMedia()
         hideShip()
@@ -1450,6 +1483,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideSaver()
         hideLyrics()
         hideBooks(pause = false) // an audiobook or a page's sound can carry on
+        hideRadio(pause = false)
         hideVideos()
         hideMedia()
         hideGames()
@@ -1478,6 +1512,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideSaver()
         hideLyrics()
         hideBooks(pause = true)
+        hideRadio(pause = true)
         hideMedia()
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         hideTv()
@@ -1512,6 +1547,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideSaver()
         hideLyrics()
         hideBooks(pause = true)
+        hideRadio(pause = true)
         hideVideos()
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         hideTv()
@@ -1536,6 +1572,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     fun showBooks() {
         if (sectionOff("b:books")) { showHome(); return } // turned off in Sections
+        hideRadio(pause = false)
         Stats.track(context, "feature_open", mapOf("feature" to "books"))
         exitFullscreen()
         hideShip()
@@ -1551,6 +1588,44 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         ambient.visibility = GONE
         books.visibility = VISIBLE
         books.start()
+    }
+
+    /** Internet radio (parked: the station lists). The sound itself carries on while driving, like music. */
+    fun showRadio() {
+        if (sectionOff("b:radio")) { showHome(); return } // turned off in Sections
+        if (isDriving) { showHome(); return } // choosing a station is for when you're parked; the driving screen has a Radio button
+        exitFullscreen()
+        hideShip()
+        hideGames()
+        hideMirror()
+        hideSaver()
+        hideLyrics()
+        hideVideos()
+        hideMedia()
+        hideBooks(pause = false)
+        hideTv()
+        home.visibility = GONE
+        ambient.visibility = GONE
+        radio.visibility = VISIBLE
+        radio.start()
+    }
+
+    private fun hideRadio(pause: Boolean) {
+        if (pause) radio.pause()
+        if (radio.visibility != VISIBLE) return
+        radio.stop()
+        radio.visibility = GONE
+    }
+
+    /** A station picked on the phone, or the driving screen's Radio button: plays without opening the lists, so also while driving. */
+    fun playRadio(s: Radio.Station?, from: List<Radio.Station> = emptyList()): String? {
+        if (sectionOff("b:radio")) return tr("Turned off in Sections")
+        web.evaluateJavascript(Js.PAUSE_ALL, null)
+        books.pause(); videos.pause(); media.pause()
+        if (s == null) radio.playLast() else radio.play(s, from)
+        lastOwn = "radio"
+        if (radio.visibility != VISIBLE && home.visibility == VISIBLE) updateHomeNow()
+        return null
     }
 
     private fun hideBooks(pause: Boolean) {
@@ -1569,6 +1644,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideMirror() // don't keep sharing the phone's screen unseen underneath
         hideLyrics()
         hideBooks(pause = false) // the screensaver is silent; the reading can go on
+        hideRadio(pause = false)
         hideVideos()
         hideMedia()
         hideShip()
@@ -1636,6 +1712,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (WatchStore.onChange === watchListener) WatchStore.onChange = null
         // Free the audiobook player and stop following Spotify.
         books.release()
+        radio.release()
         videos.release()
         media.release()
         lyrics.stop()
@@ -1696,6 +1773,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideSaver()
         hideLyrics()
         hideBooks(pause = true)
+        hideRadio(pause = true)
         hideVideos()
         hideMedia()
         hideShip()

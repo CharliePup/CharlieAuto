@@ -16,6 +16,7 @@ import androidx.media3.ui.PlayerView
  */
 object MediaAudio {
     fun movie(b: ExoPlayer.Builder) = b.setAudioAttributes(attrs(C.AUDIO_CONTENT_TYPE_MOVIE), true).setHandleAudioBecomingNoisy(true)
+    fun music(b: ExoPlayer.Builder) = b.setAudioAttributes(attrs(C.AUDIO_CONTENT_TYPE_MUSIC), true).setHandleAudioBecomingNoisy(true)
     fun speech(b: ExoPlayer.Builder) = b.setAudioAttributes(attrs(C.AUDIO_CONTENT_TYPE_SPEECH), true).setHandleAudioBecomingNoisy(true)
     fun player(c: Context) = movie(ExoPlayer.Builder(c)).build()
     /**

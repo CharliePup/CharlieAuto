@@ -54,6 +54,7 @@ dependencies {
     // Live TV: player (HLS + DASH + MPEG-TS) and background checks of the sources
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    implementation("androidx.media3:media3-extractor:1.4.1") // IcyInfo: the song a radio station announces
     implementation("androidx.media3:media3-exoplayer-dash:1.4.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     // Subtitles on screen, and Chromecast

@@ -1,0 +1,141 @@
+package app.layby
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.Locale
+
+/**
+ * Internet radio from Radio Browser (radio-browser.info), a free, open, community directory of stations whose
+ * servers check the streams regularly. Layby ships no stations: the list comes from the directory, the sound from
+ * each station's own server. Only searches go to Radio Browser (the country, a genre or the words typed); Layby
+ * never uses its "click" or "vote" counters, so it isn't told which stations you play.
+ */
+object Radio {
+    class Station(
+        val id: String, val name: String, val url: String, val logo: String = "",
+        val country: String = "", val countryCode: String = "", val tags: String = "",
+        val codec: String = "", val bitrate: Int = 0, val hls: Boolean = false,
+    ) {
+        /** "Italy · 128 kbps MP3 · pop, rock" */
+        val details: String get() = listOfNotNull(
+            country.takeIf { it.isNotBlank() },
+            if (bitrate > 0 || codec.isNotBlank()) listOf(if (bitrate > 0) "$bitrate kbps" else "", codec).filter { it.isNotBlank() }.joinToString(" ") else null,
+            tags.split(',').map { it.trim() }.filter { it.isNotBlank() }.take(3).joinToString(", ").takeIf { it.isNotBlank() },
+        ).joinToString(" · ")
+
+        fun toJson() = JSONObject().put("id", id).put("name", name).put("url", url).put("logo", logo).put("country", country)
+            .put("cc", countryCode).put("tags", tags).put("codec", codec).put("br", bitrate).put("hls", hls)
+
+        companion object {
+            fun fromJson(o: JSONObject) = Station(o.optString("id"), o.optString("name"), o.optString("url"), o.optString("logo"),
+                o.optString("country"), o.optString("cc"), o.optString("tags"), o.optString("codec"), o.optInt("br"), o.optBoolean("hls"))
+        }
+    }
+
+    /** Genres offered as chips (Radio Browser tags). */
+    val GENRES = listOf("news", "talk", "pop", "rock", "dance", "jazz", "classical", "80s", "90s", "chillout", "hits", "sport", "country", "hiphop", "electronic", "oldies")
+
+    /** The directory's servers. Asked in a random order; the next one is tried if one doesn't answer. */
+    private val SERVERS = listOf("de1", "de2", "nl1", "at1", "fi1")
+    @Volatile private var good: String? = null
+
+    /** The phone's country (from its region setting), for "Top stations in …". Nothing is looked up from the location. */
+    fun homeCountry(): String = Locale.getDefault().country.uppercase().takeIf { it.length == 2 } ?: "IT"
+    fun countryName(cc: String): String = Locale("", cc).getDisplayCountry(Locale(L10n.lang)).ifBlank { cc }
+
+    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+
+    private fun get(path: String): String {
+        val order = listOfNotNull(good) + SERVERS.shuffled().filter { it != good }
+        var last: Exception? = null
+        for (s in order) {
+            try {
+                val c = URL("https://$s.api.radio-browser.info$path").openConnection() as HttpURLConnection
+                c.connectTimeout = 6000; c.readTimeout = 10000
+                c.setRequestProperty("User-Agent", "Layby (+https://getlayby.com)")
+                try {
+                    if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
+                    val t = c.inputStream.bufferedReader().readText()
+                    good = s
+                    return t
+                } finally { c.disconnect() }
+            } catch (e: Exception) { last = e; if (good == s) good = null }
+        }
+        throw last ?: java.io.IOException("no server")
+    }
+
+    private fun list(path: String): List<Station> = try {
+        val a = JSONArray(get(path))
+        (0 until a.length()).mapNotNull { parse(a.getJSONObject(it)) }.distinctBy { it.name.lowercase() + "|" + it.countryCode }
+    } catch (e: Exception) { emptyList() }
+
+    private fun parse(o: JSONObject): Station? {
+        val url = o.optString("url_resolved").ifBlank { o.optString("url") }.trim()
+        if (!url.startsWith("http")) return null
+        val name = o.optString("name").trim().ifBlank { return null }
+        return Station(
+            o.optString("stationuuid"), name, url, o.optString("favicon").trim().takeIf { it.startsWith("http") }.orEmpty(),
+            o.optString("country"), o.optString("countrycode"), o.optString("tags"), o.optString("codec"),
+            o.optInt("bitrate"), o.optInt("hls") == 1,
+        )
+    }
+
+    private const val COMMON = "hidebroken=true&order=clickcount&reverse=true"
+
+    /** The most listened stations of a country. Runs on a background thread. */
+    fun top(countryCode: String, limit: Int = 60) = list("/json/stations/search?countrycode=${enc(countryCode)}&$COMMON&limit=$limit")
+
+    /** Stations of a genre, in a country (or everywhere when [countryCode] is null). */
+    fun genre(tag: String, countryCode: String?, limit: Int = 60) =
+        list("/json/stations/search?tag=${enc(tag)}&tagExact=true" + (countryCode?.let { "&countrycode=${enc(it)}" } ?: "") + "&$COMMON&limit=$limit")
+
+    /** Stations whose name matches the words typed, everywhere. */
+    fun search(q: String, limit: Int = 60): List<Station> {
+        val t = q.trim(); if (t.isEmpty()) return emptyList()
+        return list("/json/stations/search?name=${enc(t)}&$COMMON&limit=$limit")
+    }
+
+    // ---------- favourites, recent stations and your own links (kept on the phone) ----------
+
+    private fun prefs(c: Context) = c.getSharedPreferences("radio", Context.MODE_PRIVATE)
+    private fun read(c: Context, key: String): List<Station> = try {
+        val a = JSONArray(prefs(c).getString(key, "[]"))
+        (0 until a.length()).map { Station.fromJson(a.getJSONObject(it)) }
+    } catch (e: Exception) { emptyList() }
+    private fun write(c: Context, key: String, l: List<Station>) =
+        prefs(c).edit().putString(key, JSONArray().apply { l.forEach { put(it.toJson()) } }.toString()).apply()
+
+    fun favourites(c: Context) = read(c, "fav")
+    fun isFavourite(c: Context, s: Station) = favourites(c).any { it.id == s.id }
+    fun setFavourite(c: Context, s: Station, on: Boolean) {
+        val l = favourites(c).filterNot { it.id == s.id }
+        write(c, "fav", if (on) l + s else l)
+        changed()
+    }
+    fun moveFavourite(c: Context, s: Station, delta: Int) {
+        val l = favourites(c).toMutableList(); val i = l.indexOfFirst { it.id == s.id }; val j = i + delta
+        if (i < 0 || j !in l.indices) return
+        l[i] = l[j].also { l[j] = l[i] }; write(c, "fav", l); changed()
+    }
+
+    fun recent(c: Context) = read(c, "recent")
+    fun played(c: Context, s: Station) { write(c, "recent", (listOf(s) + recent(c).filterNot { it.id == s.id }).take(12)); changed() }
+    fun last(c: Context): Station? = recent(c).firstOrNull()
+    fun clearRecent(c: Context) { write(c, "recent", emptyList()); changed() }
+
+    /** A stream link added by hand (a station that isn't in the directory). It becomes a favourite. */
+    fun addOwn(c: Context, name: String, url: String): Station {
+        val s = Station("own:" + url.hashCode().toString(16), name.ifBlank { url.substringAfter("://").substringBefore('/') }, url.trim(),
+            hls = url.contains(".m3u8", ignoreCase = true))
+        setFavourite(c, s, true)
+        return s
+    }
+
+    /** Told when favourites or recent stations change (the car screen redraws its lists). */
+    @Volatile var onChange: (() -> Unit)? = null
+    private fun changed() { onChange?.let { cb -> Net.main.post { cb() } } }
+}

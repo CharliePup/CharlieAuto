@@ -327,6 +327,12 @@ object CarController {
      * A page sent from the phone (the "On car" button, Find, Share › Layby). Null when it opened, else the reason
      * to show on the phone. While moving nothing opens: pages wait until parked.
      */
+    /** A radio station picked on the phone: it plays on the car (sound only, so while driving too). */
+    fun playRadioFromPhone(st: Radio.Station, from: List<Radio.Station> = emptyList()): String? {
+        val u = ui ?: return tr("Open Layby on the car screen first")
+        return u.playRadio(st, from)
+    }
+
     fun openFromPhone(url: String, desktop: Boolean): String? {
         val u = ui ?: return tr("Open Layby on the car screen first")
         if (isDriving) return tr("When parked")

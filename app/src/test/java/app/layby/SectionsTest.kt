@@ -45,7 +45,7 @@ class SectionsTest {
 
     @Test fun everyTileSectionIsListed() {
         val keys = Tiles.SECTIONS.map { it.key }.toSet()
-        listOf("b:tv", "b:spotify", "b:books", "b:remoteplay", "b:saver", "b:videos", "b:spaceship", "b:games", "b:retro", "b:media", "s:x", "a:y")
+        listOf("b:tv", "b:radio", "b:spotify", "b:books", "b:remoteplay", "b:saver", "b:videos", "b:spaceship", "b:games", "b:retro", "b:media", "s:x", "a:y")
             .forEach { assertThat(keys.contains(Tiles.sectionOf(it))).isTrue() }
     }
 

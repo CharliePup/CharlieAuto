@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layby radio icon (drawn for Layby, MIT) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M160,300h640q33,0 56.5,23.5T880,380v360q0,33 -23.5,56.5T800,820H160q-33,0 -56.5,-23.5T80,740V380q0,-33 23.5,-56.5T160,300ZM240,560a100,100 0 1,0 200,0a100,100 0 1,0 -200,0ZM560,470h200v50H560ZM560,600h200v50H560Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M210,300L650,140l16,44L300,300Z" />
+</vector>

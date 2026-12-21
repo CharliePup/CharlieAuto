@@ -352,6 +352,17 @@ class MainActivity : AppCompatActivity() {
         list.addView(tvCard)
         }
 
+        // Radio
+        if (Tiles.on(this, "b:radio")) {
+        list.addView(u.section(tr("Radio")))
+        val rc = u.card()
+        val favs = Radio.favourites(this)
+        u.addRow(rc, u.row(u.icon(res = R.drawable.ms_radio, bg = 0xFF9F1239.toInt()), tr("Internet radio"),
+            if (favs.isEmpty()) tr("Stations from around the world, on the car while you drive") else favs.take(3).joinToString(" · ") { it.name },
+            { startActivity(Intent(this, RadioActivity::class.java)) }, u.chevron()))
+        list.addView(rc)
+        }
+
         // Streaming services
         if (Tiles.on(this, "x:streaming")) {
         list.addView(u.section(tr("Streaming services")))

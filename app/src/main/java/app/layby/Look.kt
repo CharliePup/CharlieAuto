@@ -86,6 +86,7 @@ object Look {
     val COCKPIT = Hue(0xFFFEF3C7.toInt(), 0xFF7A5000.toInt(), 0xFF3A2E12.toInt(), 0xFFF5C451.toInt())
     val GAMES = Hue(0xFFDCFCE7.toInt(), 0xFF166534.toInt(), 0xFF163323.toInt(), 0xFF7BE0A0.toInt())
     val MEDIA = Hue(0xFFE0F2FE.toInt(), 0xFF0B5C8A.toInt(), 0xFF12293A.toInt(), 0xFF8CCBF5.toInt())
+    val RADIO = Hue(0xFFFFE4E6.toInt(), 0xFF9F1239.toInt(), 0xFF3A1820.toInt(), 0xFFFDA4AF.toInt())
     val BOOKS = Hue(0xFFFFEDD5.toInt(), 0xFF9A4A0B.toInt(), 0xFF3A2614.toInt(), 0xFFF7B277.toInt())
     val SAVER = Hue(0xFFE6FFFA.toInt(), 0xFF0F766E.toInt(), 0xFF123331.toInt(), 0xFF7FDCCF.toInt())
     val RETRO = Hue(0xFFEDE4FF.toInt(), 0xFF4B2A8A.toInt(), 0xFF261A3D.toInt(), 0xFFB9A2F2.toInt())
@@ -97,6 +98,7 @@ object Look {
     fun tile(key: String, label: String): TileLook = when {
         key == "b:tv" -> TileLook(tr("Live TV"), R.drawable.ic_tv, TV)
         key.startsWith("s:") -> TileLook(label, R.drawable.ms_video, STREAM)
+        key == "b:radio" -> TileLook(tr("Radio"), R.drawable.ms_radio, RADIO)
         key == "b:spotify" -> TileLook(tr("Music · lyrics"), R.drawable.ms_lyrics, MUSIC)
         key == "b:spaceship" -> TileLook(tr("Cockpit"), R.drawable.ms_rocket, COCKPIT, drivingOk = true)
         key == "b:games" -> TileLook(tr("Games"), R.drawable.ms_games, GAMES)
