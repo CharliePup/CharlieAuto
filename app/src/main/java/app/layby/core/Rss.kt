@@ -26,8 +26,10 @@ object Rss {
         var ev = p.eventType
         while (ev != XmlPullParser.END_DOCUMENT && items.size < MAX_ITEMS) {
             if (ev == XmlPullParser.START_TAG) {
-                val name = p.name.lowercase(Locale.ROOT)
-                val prefix = p.prefix?.lowercase(Locale.ROOT)
+                // Parsers without namespace processing (Android's default) report "itunes:author" as the name.
+                val raw = p.name.lowercase(Locale.ROOT)
+                val name = raw.substringAfter(':')
+                val prefix = p.prefix?.lowercase(Locale.ROOT) ?: raw.substringBefore(':', "").ifEmpty { null }
                 when {
                     name == "item" -> { inItem = true; iTitle = ""; iGuid = ""; iUrl = ""; iMime = ""; iDate = 0L; iDur = null; iDesc = ""; iExplicit = false }
                     name == "enclosure" && inItem -> { iUrl = p.getAttributeValue(null, "url").orEmpty().trim(); iMime = p.getAttributeValue(null, "type").orEmpty() }
@@ -42,7 +44,7 @@ object Rss {
                     (name == "description" || name == "summary") && !inItem && desc.isEmpty() -> desc = clean(text(p))
                     (name == "description" || name == "summary") && inItem && iDesc.isEmpty() -> iDesc = clean(text(p))
                 }
-            } else if (ev == XmlPullParser.END_TAG && p.name.equals("item", true)) {
+            } else if (ev == XmlPullParser.END_TAG && p.name.substringAfter(':').equals("item", true)) {
                 inItem = false
                 if (iUrl.startsWith("https://") || iUrl.startsWith("http://")) {
                     // No guid: the address of the audio stands in for it.
@@ -54,7 +56,19 @@ object Rss {
         return Channel(title.ifBlank { "Podcast" }, author, art, desc.take(2000), explicit, items)
     }
 
-    private fun text(p: XmlPullParser): String = try { p.nextText().trim() } catch (_: Exception) { "" }
+    /** All text inside the current element, also when a feed puts raw HTML tags in it; ends on its END_TAG. */
+    private fun text(p: XmlPullParser): String = try {
+        val sb = StringBuilder(); var depth = 1
+        while (depth > 0) {
+            when (p.next()) {
+                XmlPullParser.TEXT, XmlPullParser.CDSECT, XmlPullParser.ENTITY_REF -> sb.append(p.text ?: "")
+                XmlPullParser.START_TAG -> { depth++; sb.append(' ') }
+                XmlPullParser.END_TAG -> { depth--; if (depth > 0) sb.append(' ') }
+                XmlPullParser.END_DOCUMENT -> depth = 0
+            }
+        }
+        sb.toString().replace(Regex("\\s+"), " ").trim()
+    } catch (_: Exception) { "" }
 
     /** HTML to plain text: tags dropped, common entities decoded, spaces squeezed. */
     fun clean(s: String): String = s.replace(Regex("<[^>]*>"), " ")
