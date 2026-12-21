@@ -19,15 +19,15 @@ import java.util.Locale
 
 /**
  * The break screen on the car (5.0, parked only): the break timer, in EV mode the charging card from the car's own
- * battery readings (estimates marked as such, stale numbers hidden), podcasts that fit the time left, original
+ * battery readings (estimates marked as such, stale numbers hidden), podcasts that fit the time leftCol, original
  * ambience sounds and a photo frame from a folder chosen on the phone.
  */
 @SuppressLint("ViewConstructor")
 class PauseView(ctx: Context) : FrameLayout(ctx) {
     private val photo = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP; visibility = GONE }
     private val shade = View(ctx).apply { setBackgroundColor(0x99000000.toInt()); visibility = GONE }
-    private val left = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-    private val right = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    private val leftCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    private val rightCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val clock = TextView(ctx)
     private val title = TextView(ctx)
     private val timerRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -47,16 +47,16 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
         addView(photo, LayoutParams(MATCH, MATCH))
         addView(shade, LayoutParams(MATCH, MATCH))
         val row = LinearLayout(ctx)
-        left.setPadding(dp(20), dp(14), dp(12), dp(12))
+        leftCol.setPadding(dp(20), dp(14), dp(12), dp(12))
         title.apply { textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFC46B.toInt()) }
         clock.apply { textSize = 60f; setTypeface(Typeface.DEFAULT_BOLD); setTextColor(Color.WHITE); includeFontPadding = false }
-        left.addView(title)
-        left.addView(clock, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(4) })
-        left.addView(timerRow, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
-        left.addView(card, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
-        row.addView(ScrollView(ctx).apply { addView(left) }, LinearLayout.LayoutParams(0, MATCH, 1f))
-        right.setPadding(dp(12), dp(14), dp(20), dp(12))
-        row.addView(ScrollView(ctx).apply { addView(right) }, LinearLayout.LayoutParams(0, MATCH, 1f))
+        leftCol.addView(title)
+        leftCol.addView(clock, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(4) })
+        leftCol.addView(timerRow, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
+        leftCol.addView(card, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
+        row.addView(ScrollView(ctx).apply { addView(leftCol) }, LinearLayout.LayoutParams(0, MATCH, 1f))
+        rightCol.setPadding(dp(12), dp(14), dp(20), dp(12))
+        row.addView(ScrollView(ctx).apply { addView(rightCol) }, LinearLayout.LayoutParams(0, MATCH, 1f))
         addView(row, LayoutParams(MATCH, MATCH))
     }
 
@@ -109,20 +109,20 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
     }
 
     private fun renderRight() {
-        right.removeAllViews()
+        rightCol.removeAllViews()
         val c = context
-        right.addView(head(tr("Ambience")))
+        rightCol.addView(head(tr("Ambience")))
         val amb = LinearLayout(c)
         Ambience.SOUNDS.forEachIndexed { i, id ->
             if (i > 0) amb.addView(space())
             amb.addView(chip(Ambience.name(id), Ambience.current == id) { Ambience.toggle(c, id); renderRight() })
         }
-        right.addView(amb)
-        right.addView(head(tr("Photos")))
-        if (Photos.folder(c) == null) right.addView(label(tr("Pick a photos folder on the phone: Layby › Explore › Break."), 14f, color = 0xFFCFD6E6.toInt()))
-        else right.addView(chip(if (photosOn) tr("Hide photos") else tr("Show photos"), photosOn) { togglePhotos() })
-        right.addView(head(tr("Fits your break")).apply { tag = "fitshead" })
-        right.addView(LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; tag = "fits" })
+        rightCol.addView(amb)
+        rightCol.addView(head(tr("Photos")))
+        if (Photos.folder(c) == null) rightCol.addView(label(tr("Pick a photos folder on the phone: Layby › Explore › Break."), 14f, color = 0xFFCFD6E6.toInt()))
+        else rightCol.addView(chip(if (photosOn) tr("Hide photos") else tr("Show photos"), photosOn) { togglePhotos() })
+        rightCol.addView(head(tr("Fits your break")).apply { tag = "fitshead" })
+        rightCol.addView(LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; tag = "fits" })
         fitsFor = -1
     }
 
@@ -178,9 +178,9 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
         Net.io.execute {
             val f = Pause.fits(c, mins)
             post {
-                val box = right.findViewWithTag<LinearLayout>("fits") ?: return@post
+                val box = rightCol.findViewWithTag<LinearLayout>("fits") ?: return@post
                 box.removeAllViews()
-                right.findViewWithTag<View>("fitshead")?.visibility = if (f.isEmpty()) GONE else VISIBLE
+                rightCol.findViewWithTag<View>("fitshead")?.visibility = if (f.isEmpty()) GONE else VISIBLE
                 f.forEach { (fit, item) ->
                     box.addView(LinearLayout(context).apply {
                         gravity = Gravity.CENTER_VERTICAL
