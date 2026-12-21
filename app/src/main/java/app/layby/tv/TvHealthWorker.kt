@@ -70,6 +70,7 @@ class TvHealthWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
         }
 
         fun notify(c: Context, tag: String, title: String, body: String) {
+            if (!app.layby.core.Permissions.kindOn(c, "tv_health")) return // switched off in the welcome steps or Settings
             val nm = c.getSystemService(NotificationManager::class.java)
             if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, "TV sources", NotificationManager.IMPORTANCE_DEFAULT))
             val open = PendingIntent.getActivity(c, 0, Intent(c, PhoneTvActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

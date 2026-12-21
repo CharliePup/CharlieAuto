@@ -228,6 +228,15 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
             }
             info.addEnergyLevelListener(ex, e); energyListener = e
         } catch (_: Exception) {}
+        // 5.0 EV mode: what the car runs on, only as a suggestion for the welcome steps (the user's answer always wins).
+        try {
+            info.fetchEnergyProfile(ex) { p ->
+                val types = p.fuelTypes.takeIf { it.status == CarValue.STATUS_SUCCESS }?.value ?: return@fetchEnergyProfile
+                val electric = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_ELECTRIC in types
+                val combustion = types.any { it != androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_ELECTRIC && it != androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_UNKNOWN }
+                app.layby.core.CarKind.suggest(electric, combustion)?.let { Prefs.sp(carContext).edit().putString(app.layby.core.CarKind.HINT, it.id).apply() }
+            }
+        } catch (_: Exception) {}
     }
 
     private fun stopSpeed() {

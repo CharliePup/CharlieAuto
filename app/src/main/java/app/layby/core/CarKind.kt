@@ -12,6 +12,8 @@ enum class CarKind(val id: String) {
 
     companion object {
         const val PREF = "car_kind"
+        /** What the car itself reported to Android Auto (EnergyProfile), saved when it connects. */
+        const val HINT = "car_kind_hint"
         fun from(id: String?): CarKind = entries.firstOrNull { it.id == id } ?: UNSET
 
         /**

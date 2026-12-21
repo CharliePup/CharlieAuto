@@ -148,7 +148,7 @@ object Updates {
     }
 
     /** From the background check: the notification, once per version, if that version is newer. */
-    internal fun notifyFromBackground(app: Context) { available(app)?.let { notifyOnce(app, it) } }
+    internal fun notifyFromBackground(app: Context) { if (!app.layby.core.Permissions.kindOn(app, "updates")) return; available(app)?.let { notifyOnce(app, it) } }
 
     /**
      * Compares versions like 1.10.2 and 1.9.0 number by number. A test version comes before the finished one:

@@ -38,7 +38,8 @@ class MainActivity : AppCompatActivity() {
         title = tr("Layby")
         window.decorView.post { CrashLog.showIfAny(this) }
         // Allow the "source about to expire" alerts, and start the background checks.
-        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
+        // 5.0: asked in the welcome steps instead; only installs that never saw them are still asked here.
+        if (Build.VERSION.SDK_INT >= 33 && !Prefs.sp(this).getBoolean(WelcomeActivity.NOTIFY_SEEN, false) && !WelcomeActivity.shouldShow(this)) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
         app.layby.tv.TvHealthWorker.schedule(this)
         ui = PhoneUi(this)
         buildTabs()
@@ -441,6 +442,23 @@ class MainActivity : AppCompatActivity() {
             if (Mirror.isRunning) u.pill(tr("Stop"), PhoneUi.RED) { Mirror.stop(); toast(tr("Stopped showing the phone on the car screen")); render() }
             else u.chevron()))
         if (ex.childCount > 0) { list.addView(u.section(tr("Extras"))); list.addView(ex) }
+
+        // 5.0: your car (EV mode) and permissions, both changeable any time
+        list.addView(u.section(tr("Your car")))
+        val yc = u.card()
+        val kind = app.layby.core.CarKind.from(Prefs.sp(this).getString(app.layby.core.CarKind.PREF, null))
+        val kinds = listOf(app.layby.core.CarKind.ELECTRIC to tr("Electric"), app.layby.core.CarKind.PLUG_IN to tr("Plug-in hybrid"), app.layby.core.CarKind.FUEL to tr("Petrol, diesel, LPG or CNG"))
+        u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_rocket), tr("What do you drive?"), kinds.firstOrNull { it.first == kind }?.second ?: tr("Not set"), {
+            android.app.AlertDialog.Builder(this).setTitle(tr("What do you drive?"))
+                .setSingleChoiceItems(kinds.map { it.second }.toTypedArray(), kinds.indexOfFirst { it.first == kind }) { d, i ->
+                    Prefs.sp(this).edit().putString(app.layby.core.CarKind.PREF, kinds[i].first.id).apply(); d.dismiss(); render()
+                }.setNegativeButton(tr("Cancel"), null).show()
+        }, u.chevron()))
+        u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_apps), tr("Permissions"), tr("Location, car data, phone videos and more, one at a time"),
+            { startActivity(Intent(this, WelcomeActivity::class.java).putExtra(WelcomeActivity.EXTRA_PAGE, WelcomeActivity.P_PERMS)) }, u.chevron()))
+        u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_apps), tr("Notifications"), tr("Which ones Layby sends"),
+            { startActivity(Intent(this, WelcomeActivity::class.java).putExtra(WelcomeActivity.EXTRA_PAGE, WelcomeActivity.P_NOTIFY)) }, u.chevron()))
+        list.addView(yc)
 
         // Car screen
         list.addView(u.section(tr("Car screen")))

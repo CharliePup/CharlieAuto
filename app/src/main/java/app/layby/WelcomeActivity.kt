@@ -16,17 +16,23 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import app.layby.core.CarKind
+import app.layby.core.Family
+import app.layby.core.Permissions
 import kotlin.random.Random
 
 /**
- * The first time Layby opens: a welcome with falling popcorn, then a short set-up.
- * 1 · Welcome. 2 · Is Layby installed so Android Auto shows it? 3 · What to set up first.
- * 4 · Premium (what it unlocks, €5 once). Then the wizard closes and opens what you picked. Skip is on every page.
+ * The first time Layby opens (5.0, 8 steps, Skip on every page; existing users don't see it again):
+ * 1 · Welcome. 2 · Safety. 3 · What you'll use and what you drive (EV mode). 4 · What to set up first.
+ * 5 · Is Layby installed so Android Auto shows it? 6 · Permissions, one at a time. 7 · Notifications.
+ * 8 · Ready: what's set, Premium, and what opens next. Settings › Permissions opens step 6 again ([EXTRA_PAGE]).
  */
 class WelcomeActivity : AppCompatActivity() {
     private lateinit var u: PhoneUi
     private var page = 0
     private var picked: Class<*>? = null
+    /** Opened from Settings on one step: Next and Back close it instead of moving on. */
+    private var alone = false
     private lateinit var content: FrameLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,13 +42,14 @@ class WelcomeActivity : AppCompatActivity() {
         content = FrameLayout(this)
         window.decorView.setBackgroundColor(NAVY)
         setContentView(content)
-        page = savedInstanceState?.getInt("page") ?: 0
+        page = savedInstanceState?.getInt("page") ?: intent.getIntExtra(EXTRA_PAGE, 0)
+        alone = intent.hasExtra(EXTRA_PAGE)
         picked = savedInstanceState?.getString("picked")?.let { try { Class.forName(it) } catch (_: Exception) { null } }
         // From now on Layby opens on its normal home page, even if the set-up is skipped.
         Sites.save(this, Sites.load(this))
         Prefs.sp(this).edit().putBoolean(DONE, true).apply()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() { if (page > 0) show(page - 1) else finish() }
+            override fun handleOnBackPressed() { if (page > 0 && !alone) show(page - 1) else finish() }
         })
         show(page)
     }
@@ -50,22 +57,32 @@ class WelcomeActivity : AppCompatActivity() {
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); out.putInt("page", page); picked?.let { out.putString("picked", it.name) } }
     override fun onResume() {
         super.onResume()
-        if (page == 1) { AaInstall.resumePending(this); show(1) } // back from Settings or the installer: carry on, check again
+        if (page == P_CHECK) { AaInstall.resumePending(this); show(P_CHECK) } // back from Settings or the installer: carry on, check again
+        if (page == P_PERMS || page == P_NOTIFY) show(page) // back from Android's settings: read the real state again
     }
 
     @Deprecated("Android's installer answers here")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == AaInstall.REQ_INSTALL) { AaInstall.onInstallerResult(this, resultCode); if (page == 1) show(1) }
+        if (requestCode == AaInstall.REQ_INSTALL) { AaInstall.onInstallerResult(this, resultCode); if (page == P_CHECK) show(P_CHECK) }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (page == P_PERMS || page == P_NOTIFY) show(page)
     }
 
     private fun show(p: Int) {
         page = p
         content.removeAllViews()
         when (p) {
-            0 -> welcome()
-            1 -> check()
-            2 -> choose()
+            P_WELCOME -> welcome()
+            P_SAFETY -> safety()
+            P_YOU -> you()
+            P_CHOOSE -> choose()
+            P_CHECK -> check()
+            P_PERMS -> perms()
+            P_NOTIFY -> notifications()
             else -> premium()
         }
     }
@@ -87,7 +104,7 @@ class WelcomeActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(u.dp(150), u.dp(150)))
         col.addView(u.text(tr("Welcome to Layby"), 30f, bold = true).apply { gravity = Gravity.CENTER; setPadding(0, u.dp(22), 0, 0) })
         col.addView(u.text(tr("Live TV, radio, your streaming services, games and more on your car screen."), 16f, CREAM).apply { gravity = Gravity.CENTER; setPadding(0, u.dp(8), 0, u.dp(28)) })
-        col.addView(u.bigButton(tr("Let's set it up")) { show(1) }, LinearLayout.LayoutParams(MATCH, WRAP))
+        col.addView(u.bigButton(tr("Let's set it up")) { show(P_SAFETY) }, LinearLayout.LayoutParams(MATCH, WRAP))
         col.addView(skip(), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = u.dp(10) })
         content.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
     }
@@ -95,7 +112,7 @@ class WelcomeActivity : AppCompatActivity() {
     // ---------- 2 · installation check ----------
 
     private fun check() {
-        val col = column(tr("Step 1 of 3"), tr("Is everything installed?"),
+        val col = column(step(P_CHECK), tr("Is everything installed?"),
             tr("Android Auto only shows apps that look like they came from Google Play. Here's what Layby sees on this phone."))
         val card = u.card()
         SetupCheck.items(this, null).forEach { item ->
@@ -108,7 +125,7 @@ class WelcomeActivity : AppCompatActivity() {
         }
         col.addView(card)
         col.addView(u.note(tr("You can come back to this any time in Help & settings › Advanced settings and help › Setup check.")))
-        nav(col, next = { show(2) })
+        nav(col, next = { show(P_PERMS) })
     }
 
     // ---------- 3 · what to set up first ----------
@@ -116,7 +133,7 @@ class WelcomeActivity : AppCompatActivity() {
     private class Choice(val label: String, val note: String, val icon: Int, val color: Int, val target: Class<*>)
 
     private fun choose() {
-        val col = column(tr("Step 2 of 3"), tr("What would you like to set up first?"),
+        val col = column(step(P_CHOOSE), tr("What would you like to set up first?"),
             tr("Pick one to start with. Everything else stays on Layby's home page for later."))
         val choices = listOf(
             Choice(tr("Live TV"), tr("Your playlists"), R.drawable.ic_tv, 0xFFB92345.toInt(), app.layby.tv.PhoneTvActivity::class.java),
@@ -131,7 +148,7 @@ class WelcomeActivity : AppCompatActivity() {
             pair.forEach { ch -> row.addView(box(ch), LinearLayout.LayoutParams(0, u.dp(132), 1f).apply { setMargins(u.dp(6), u.dp(6), u.dp(6), u.dp(6)) }) }
             col.addView(row)
         }
-        nav(col, next = { show(3) }, nextLabel = tr("Decide later"))
+        nav(col, next = { show(P_CHECK) }, nextLabel = tr("Decide later"))
     }
 
     private fun box(ch: Choice): View = LinearLayout(this).apply {
@@ -141,14 +158,28 @@ class WelcomeActivity : AppCompatActivity() {
         addView(ImageView(context).apply { setImageResource(ch.icon); setColorFilter(Color.WHITE) }, LinearLayout.LayoutParams(u.dp(40), u.dp(40)))
         addView(u.text(ch.label, 17f, bold = true).apply { gravity = Gravity.CENTER; setPadding(u.dp(6), u.dp(8), u.dp(6), 0) })
         addView(u.text(ch.note, 12f, if (on) Color.WHITE else PhoneUi.MUTED).apply { gravity = Gravity.CENTER; setPadding(u.dp(6), u.dp(2), u.dp(6), 0) })
-        setOnClickListener { picked = ch.target; show(3) }
+        setOnClickListener { picked = ch.target; show(P_CHECK) }
     }
 
     // ---------- 4 · Premium ----------
 
     private fun premium() {
-        val col = column(tr("Step 3 of 3"), tr("Unlock everything"),
-            tr("Layby is free and stays free. Premium is a thank-you that unlocks the extras, for good."))
+        val col = column(step(P_READY), tr("You're ready"),
+            tr("Here's how Layby is set up. You can change any of it in Settings."))
+        val sum = u.card()
+        val granted = Permissions.relevant(Permissions.picked(this)).count { Permissions.status(this, it) == Permissions.Status.GRANTED }
+        val total = Permissions.relevant(Permissions.picked(this)).count { Permissions.status(this, it) != Permissions.Status.NOT_NEEDED }
+        u.addRow(sum, u.row(null, tr("Your car"), kindLabel(CarKind.from(Prefs.sp(this).getString(CarKind.PREF, null)))))
+        u.addRow(sum, u.row(null, tr("Permissions"), tr("%1\$s of %2\$s allowed", granted.toString(), total.toString())))
+        u.addRow(sum, u.row(null, tr("Notifications"), if (Permissions.notificationsAllowed(this)) tr("Allowed") else tr("Off")))
+        col.addView(sum)
+        if (Premium.unlocked(this)) {
+            col.addView(u.bigButton(if (picked != null) tr("Start setting up") else tr("Open Layby")) { finishWizard() }, u.lp(16))
+            return
+        }
+        col.addView(u.text(tr("Unlock everything"), 20f, bold = true).apply { setPadding(0, u.dp(20), 0, u.dp(4)) })
+        col.addView(u.text(
+            tr("Layby is free and stays free. Premium is a thank-you that unlocks the extras, for good."), 14f, PhoneUi.MUTED).apply { setPadding(0, 0, 0, u.dp(10)) })
         val card = u.card()
         listOf(
             Triple(R.drawable.ms_rocket, tr("Painted cockpits"), tr("27 dashboards with live gauges, from classic cars to F1 and spaceships")),
@@ -167,6 +198,102 @@ class WelcomeActivity : AppCompatActivity() {
     }
 
     // ---------- helpers ----------
+
+    // ---------- 2 · safety ----------
+
+    private fun safety() {
+        val col = column(step(P_SAFETY), tr("Safe on the road"),
+            tr("Layby keeps your eyes on the road. What you can use depends on whether the car is moving."))
+        val card = u.card()
+        u.addRow(card, u.row(u.icon(res = R.drawable.ms_radio, bg = 0xFF26304A.toInt()), tr("While driving"), tr("Radio, books and music keep playing. Pictures, video, games and typing stop.")))
+        u.addRow(card, u.row(u.icon(res = R.drawable.ms_video, bg = 0xFF26304A.toInt()), tr("When parked"), tr("Live TV, your services, games, cockpits and the rest.")))
+        u.addRow(card, u.row(u.icon(res = R.drawable.ms_apps, bg = 0xFF26304A.toInt()), tr("On the phone"), tr("Set-up, sign-in and typing happen here, never while you drive.")))
+        col.addView(card)
+        nav(col, next = { show(P_YOU) })
+    }
+
+    // ---------- 3 · what you'll use, and what you drive ----------
+
+    private fun you() {
+        val col = column(step(P_YOU), tr("What will you use Layby for?"), tr("Pick any. It only changes what Layby suggests first."))
+        val picked = Permissions.picked(this).toMutableSet()
+        val fams = listOf(Family.LISTEN to tr("Listen"), Family.WATCH to tr("Watch"), Family.PLAY to tr("Play"), Family.RELAX to tr("Relax"))
+        val row = LinearLayout(this)
+        fams.forEach { (f, label) ->
+            val on = f in picked
+            row.addView(u.pill(label, PhoneUi.BLUE, filled = on) {
+                if (f in picked) picked -= f else picked += f
+                Permissions.setPicked(this, picked); show(P_YOU)
+            }, LinearLayout.LayoutParams(0, u.dp(48), 1f).apply { setMargins(u.dp(4), 0, u.dp(4), 0) })
+        }
+        col.addView(row)
+        col.addView(u.text(tr("What do you drive?"), 20f, bold = true).apply { setPadding(0, u.dp(22), 0, u.dp(4)) })
+        col.addView(u.text(tr("Electric cars get charging tools; the others get fuel prices. Change it any time in Settings › Your car."), 14f, PhoneUi.MUTED).apply { setPadding(0, 0, 0, u.dp(10)) })
+        val current = CarKind.from(Prefs.sp(this).getString(CarKind.PREF, null))
+        val hint = CarKind.from(Prefs.sp(this).getString(CarKind.HINT, null))
+        val card = u.card()
+        listOf(CarKind.ELECTRIC, CarKind.PLUG_IN, CarKind.FUEL).forEach { k ->
+            val on = current == k || (current == CarKind.UNSET && hint == k)
+            val sub = when (k) { CarKind.ELECTRIC -> tr("Charging screen, charge timer, battery glance"); CarKind.PLUG_IN -> tr("Charging tools and fuel prices"); else -> tr("Fuel prices, no charging") }
+            u.addRow(card, u.row(u.text(if (on) "●" else "○", 20f, if (on) POPCORN else PhoneUi.MUTED, bold = true).apply { gravity = Gravity.CENTER; minWidth = u.dp(28) },
+                kindLabel(k), sub, { Prefs.sp(this).edit().putString(CarKind.PREF, k.id).apply(); show(P_YOU) }))
+        }
+        col.addView(card)
+        if (current == CarKind.UNSET && hint != CarKind.UNSET) col.addView(u.note(tr("Your car told Android Auto what it runs on, so we picked that for you.")))
+        nav(col, next = {
+            if (current == CarKind.UNSET && hint != CarKind.UNSET) Prefs.sp(this).edit().putString(CarKind.PREF, hint.id).apply()
+            show(P_CHOOSE)
+        })
+    }
+
+    private fun kindLabel(k: CarKind) = when (k) {
+        CarKind.ELECTRIC -> tr("Electric"); CarKind.PLUG_IN -> tr("Plug-in hybrid"); CarKind.FUEL -> tr("Petrol, diesel, LPG or CNG"); else -> tr("Not set")
+    }
+
+    // ---------- 6 · permissions ----------
+
+    private fun perms() {
+        val col = column(step(P_PERMS), tr("Permissions"),
+            tr("Allow only what you want: each one opens Android's own screen. Everything else works without them."))
+        val card = u.card()
+        val list = Permissions.relevant(Permissions.picked(this)).filter { Permissions.status(this, it) != Permissions.Status.NOT_NEEDED }
+        list.forEach { p ->
+            val st = Permissions.status(this, p)
+            val right = when {
+                st == Permissions.Status.GRANTED -> u.text(tr("Allowed"), 13f, PhoneUi.GREEN, bold = true)
+                p.onCarOnly -> u.text(tr("On the car"), 13f, PhoneUi.MUTED, bold = true)
+                else -> u.pill(if (st == Permissions.Status.DENIED) tr("Allow in Settings") else tr("Allow"), PhoneUi.BLUE, filled = true) { Permissions.ask(this, p) }
+            }
+            u.addRow(card, u.row(null, p.title, p.why, null, right))
+        }
+        col.addView(card)
+        val next = list.firstOrNull { !it.onCarOnly && Permissions.status(this, it) == Permissions.Status.NOT_SET }
+        if (next != null) col.addView(u.bigButton(tr("Allow the next one: %1\$s", next.title), PhoneUi.BLUE, filled = false) { Permissions.ask(this, next) }, u.lp(14))
+        col.addView(u.note(tr("Change these any time in Settings › Permissions.")))
+        nav(col, next = { if (alone) finish() else show(P_NOTIFY) })
+    }
+
+    // ---------- 7 · notifications ----------
+
+    private fun notifications() {
+        val col = column(step(P_NOTIFY), tr("Notifications"),
+            tr("Layby can tell you when something needs you. Pick which ones; you can turn them off later."))
+        val allowed = Permissions.notificationsAllowed(this)
+        val card = u.card()
+        Permissions.kinds().forEach { k ->
+            val on = Permissions.kindOn(this, k.id)
+            u.addRow(card, u.row(null, k.title, k.sub, null, u.pill(if (on) tr("On") else tr("Off"), if (on) PhoneUi.GREEN else PhoneUi.MUTED, filled = on) {
+                Permissions.setKind(this, k.id, !on); show(P_NOTIFY)
+            }))
+        }
+        col.addView(card)
+        if (!allowed) col.addView(u.bigButton(tr("Allow notifications"), PhoneUi.BLUE) { Permissions.askNotifications(this) }, u.lp(14))
+        else col.addView(u.note(tr("Notifications are allowed for Layby.")))
+        Prefs.sp(this).edit().putBoolean(NOTIFY_SEEN, true).apply()
+        nav(col, next = { if (alone) finish() else show(P_READY) }, nextLabel = if (allowed) tr("Next") else tr("Continue without notifications"))
+    }
+
+    private fun step(p: Int) = tr("Step %1\$s of %2\$s", p.toString(), (P_READY).toString())
 
     private fun column(step: String, title: String, sub: String): LinearLayout {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(u.dp(18), u.dp(28), u.dp(18), u.dp(24)) }
@@ -189,6 +316,11 @@ class WelcomeActivity : AppCompatActivity() {
 
     companion object {
         const val DONE = "welcome_done"
+        const val EXTRA_PAGE = "page"
+        /** The notifications step was shown: Layby no longer asks for notifications by itself when it opens. */
+        const val NOTIFY_SEEN = "notify_step_seen"
+        const val P_WELCOME = 0; const val P_SAFETY = 1; const val P_YOU = 2; const val P_CHOOSE = 3
+        const val P_CHECK = 4; const val P_PERMS = 5; const val P_NOTIFY = 6; const val P_READY = 7
         fun shouldShow(c: Context) = Sites.isFirstRun(c) && !Prefs.sp(c).getBoolean(DONE, false)
         private const val NAVY = 0xFF0F1B3D.toInt()
         private const val CREAM = 0xFFF6EBD3.toInt()
