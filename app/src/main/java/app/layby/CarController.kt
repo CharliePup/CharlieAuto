@@ -259,6 +259,7 @@ object CarController {
             ctx?.let { Stats.flush(it) }
         }
         sessionStart = 0
+        ctx?.let { TeamRadio.stop(it) }
         CarMedia.stop()
         CarFocus.clear(); panMode = false
         try { ui?.leaveTv() } catch (_: Exception) {}
@@ -407,7 +408,7 @@ object CarController {
         val w = CockpitData.weather
         val trip = u.cockpitTripKm.let { if (Prefs.miles(c)) it * 0.621371 else it }
         TeamRadio.tick(c, energyPercent, if (sessionStart > 0) (System.currentTimeMillis() - sessionStart) / 60000 else 0,
-            trip, Night.isNight(c), (w?.precipMm ?: 0.0) > 0.2)
+            trip, (w?.precipMm ?: 0.0) > 0.2)
     }
 
     private fun stopDrivingWatch() {
