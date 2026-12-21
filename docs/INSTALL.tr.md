@@ -123,7 +123,7 @@ Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **Layb
 Layby'yi Obtainium yüklediyse, Layby güncelleme bildirimlerini Obtainium'a bırakır.
 ## Shizuku ile düzelt (4.1.0-beta6'dan itibaren)
 
-Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia ve realme telefonlarda Android genellikle **Şimdi düzelt**'i yok sayar; bu yüzden Layby önce **Shizuku ile düzelt**'i gösterir. Ücretsiz [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) uygulamasını yükleyin ve **Kablosuz hata ayıklama** ile başlatın (Shizuku adımları gösterir; geliştirici seçenekleri Ayarlar › Telefon hakkında › **Yapı numarası**'na 7 kez dokunarak açılır). Sonra Layby'de **Shizuku ile düzelt**'e dokunun ve Shizuku'da Layby'ye izin verin: Layby, Android Auto'nun beklediği şekilde yeniden yüklenir ve ayarlarınız korunur. Xiaomi'de sonraki bölümdeki ayarları da açın.
+Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia, realme ve Oukitel telefonlarda Android genellikle **Şimdi düzelt**'i yok sayar; bu yüzden Layby önce **Shizuku ile düzelt**'i gösterir. Ücretsiz [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) uygulamasını yükleyin ve **Kablosuz hata ayıklama** ile başlatın (Shizuku adımları gösterir; geliştirici seçenekleri Ayarlar › Telefon hakkında › **Yapı numarası**'na 7 kez dokunarak açılır). Sonra Layby'de **Shizuku ile düzelt**'e dokunun ve Shizuku'da Layby'ye izin verin: Layby, Android Auto'nun beklediği şekilde yeniden yüklenir ve ayarlarınız korunur. Xiaomi'de sonraki bölümdeki ayarları da açın.
 
 ## Xiaomi, Redmi ve POCO telefonlar
 

@@ -123,7 +123,7 @@ Abre **Layby en el móvil**. Está en español si el móvil está en español; p
 Cuando Obtainium ha instalado Layby, Layby le deja los avisos de actualización.
 ## Arreglar con Shizuku (desde 4.1.0-beta6)
 
-En los móviles Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia y realme Android suele ignorar **Corregir ahora**, así que Layby muestra primero **Arreglar con Shizuku**. Instala la app gratuita [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) e iníciala con **Depuración inalámbrica** (Shizuku muestra los pasos; las opciones de desarrollador se activan en Ajustes › Información del teléfono › toca 7 veces **Número de compilación**). Luego toca **Arreglar con Shizuku** en Layby y permite Layby en Shizuku: Layby se reinstala como espera Android Auto y tus ajustes se conservan. En Xiaomi activa también los ajustes de la sección siguiente.
+En los móviles Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia, realme y Oukitel Android suele ignorar **Corregir ahora**, así que Layby muestra primero **Arreglar con Shizuku**. Instala la app gratuita [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) e iníciala con **Depuración inalámbrica** (Shizuku muestra los pasos; las opciones de desarrollador se activan en Ajustes › Información del teléfono › toca 7 veces **Número de compilación**). Luego toca **Arreglar con Shizuku** en Layby y permite Layby en Shizuku: Layby se reinstala como espera Android Auto y tus ajustes se conservan. En Xiaomi activa también los ajustes de la sección siguiente.
 
 ## Móviles Xiaomi, Redmi y POCO
 

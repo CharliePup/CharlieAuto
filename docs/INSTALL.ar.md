@@ -125,7 +125,7 @@
 عندما يثبّت Obtainium تطبيق Layby، يترك Layby إشعارات التحديث لـ Obtainium.
 ## الإصلاح عبر Shizuku (من 4.1.0-beta6)
 
-على هواتف Pixel وXiaomi وMotorola وOPPO وOnePlus وNothing وNubia وrealme يتجاهل Android عادةً **إصلاح الآن**، لذلك يعرض Layby أولًا **الإصلاح عبر Shizuku**. ثبّت تطبيق [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) المجاني وشغّله عبر **تصحيح الأخطاء اللاسلكي** (يعرض Shizuku الخطوات؛ تُفعَّل خيارات المطوّر من الإعدادات › حول الهاتف › اضغط 7 مرات على **رقم الإصدار**). ثم اضغط **الإصلاح عبر Shizuku** في Layby واسمح لـ Layby في Shizuku: يعيد Layby تثبيت نفسه بالطريقة التي يتوقعها Android Auto وتبقى إعداداتك. على Xiaomi فعّل أيضًا إعدادات القسم التالي.
+على هواتف Pixel وXiaomi وMotorola وOPPO وOnePlus وNothing وNubia وrealme وOukitel يتجاهل Android عادةً **إصلاح الآن**، لذلك يعرض Layby أولًا **الإصلاح عبر Shizuku**. ثبّت تطبيق [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) المجاني وشغّله عبر **تصحيح الأخطاء اللاسلكي** (يعرض Shizuku الخطوات؛ تُفعَّل خيارات المطوّر من الإعدادات › حول الهاتف › اضغط 7 مرات على **رقم الإصدار**). ثم اضغط **الإصلاح عبر Shizuku** في Layby واسمح لـ Layby في Shizuku: يعيد Layby تثبيت نفسه بالطريقة التي يتوقعها Android Auto وتبقى إعداداتك. على Xiaomi فعّل أيضًا إعدادات القسم التالي.
 
 ## هواتف Xiaomi وRedmi وPOCO
 

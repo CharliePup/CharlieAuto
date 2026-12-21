@@ -123,7 +123,7 @@ Fertig! Öffne im Auto, im Stand, **Layby** im App-Menü von Android Auto.
 Hat Obtainium Layby installiert, überlässt Layby ihm die Update-Hinweise.
 ## Mit Shizuku reparieren (ab 4.1.0-beta6)
 
-Auf Pixel-, Xiaomi-, Motorola-, OPPO-, OnePlus-, Nothing-, Nubia- und realme-Handys ignoriert Android **Jetzt beheben** meistens, daher zeigt Layby zuerst **Mit Shizuku reparieren**. Installiere die kostenlose App [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) und starte sie mit **Kabellosem Debugging** (Shizuku zeigt die Schritte; die Entwickleroptionen schaltest du unter Einstellungen › Über das Telefon › 7-mal auf **Build-Nummer** tippen frei). Tippe dann in Layby auf **Mit Shizuku reparieren** und erlaube Layby in Shizuku: Layby installiert sich so neu, wie Android Auto es erwartet, und deine Einstellungen bleiben. Bei Xiaomi schalte auch die Einstellungen im nächsten Abschnitt ein.
+Auf Pixel-, Xiaomi-, Motorola-, OPPO-, OnePlus-, Nothing-, Nubia-, realme- und Oukitel-Handys ignoriert Android **Jetzt beheben** meistens, daher zeigt Layby zuerst **Mit Shizuku reparieren**. Installiere die kostenlose App [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) und starte sie mit **Kabellosem Debugging** (Shizuku zeigt die Schritte; die Entwickleroptionen schaltest du unter Einstellungen › Über das Telefon › 7-mal auf **Build-Nummer** tippen frei). Tippe dann in Layby auf **Mit Shizuku reparieren** und erlaube Layby in Shizuku: Layby installiert sich so neu, wie Android Auto es erwartet, und deine Einstellungen bleiben. Bei Xiaomi schalte auch die Einstellungen im nächsten Abschnitt ein.
 
 ## Xiaomi-, Redmi- und POCO-Handys
 

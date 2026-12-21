@@ -123,7 +123,7 @@ Gotowe! W samochodzie, na postoju, otwórz **Layby** z menu aplikacji Android Au
 Gdy Layby zainstalowało Obtainium, Layby zostawia mu powiadomienia o aktualizacjach.
 ## Napraw przez Shizuku (od 4.1.0-beta6)
 
-Na telefonach Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia i realme Android zwykle ignoruje **Napraw teraz**, więc Layby najpierw pokazuje **Napraw przez Shizuku**. Zainstaluj darmową aplikację [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) i uruchom ją przez **Debugowanie bezprzewodowe** (Shizuku pokazuje kroki; opcje programisty włączysz w Ustawienia › Informacje o telefonie › dotknij 7 razy **Numer kompilacji**). Potem dotknij **Napraw przez Shizuku** w Layby i zezwól Layby w Shizuku: Layby zainstaluje się ponownie tak, jak oczekuje Android Auto, a ustawienia zostaną. Na Xiaomi włącz też ustawienia z następnej sekcji.
+Na telefonach Pixel, Xiaomi, Motorola, OPPO, OnePlus, Nothing, Nubia, realme i Oukitel Android zwykle ignoruje **Napraw teraz**, więc Layby najpierw pokazuje **Napraw przez Shizuku**. Zainstaluj darmową aplikację [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) i uruchom ją przez **Debugowanie bezprzewodowe** (Shizuku pokazuje kroki; opcje programisty włączysz w Ustawienia › Informacje o telefonie › dotknij 7 razy **Numer kompilacji**). Potem dotknij **Napraw przez Shizuku** w Layby i zezwól Layby w Shizuku: Layby zainstaluje się ponownie tak, jak oczekuje Android Auto, a ustawienia zostaną. Na Xiaomi włącz też ustawienia z następnej sekcji.
 
 ## Telefony Xiaomi, Redmi i POCO
 
