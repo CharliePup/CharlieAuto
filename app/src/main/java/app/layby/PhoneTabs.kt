@@ -1,0 +1,113 @@
+package app.layby
+
+import android.app.Activity
+import android.content.Intent
+import android.widget.LinearLayout
+import app.layby.core.Family
+import app.layby.core.History
+import app.layby.core.Migrate5
+
+/**
+ * 5.0's phone tabs next to Home (the launchpad) and Settings: Explore (everything Layby has, by Watch / Listen /
+ * Play / Relax) and Library (your favourites and what you played). Every row opens a screen that already exists.
+ */
+class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rerender: () -> Unit) {
+
+    private class Entry(val section: String, val title: String, val sub: String, val icon: Int, val open: () -> Unit)
+
+    private fun go(cls: Class<*>) = a.startActivity(Intent(a, cls))
+
+    fun explore(list: LinearLayout) {
+        list.removeAllViews()
+        // Someone who used 4.x: one card saying what's new, until they close it.
+        if (Prefs.sp(a).getBoolean(Migrate5.WHATS_NEW, false)) {
+            val card = u.card()
+            u.addRow(card, u.row(u.icon(res = R.drawable.ms_update, bg = 0xFF1E6B3A.toInt()), tr("What's new in Layby 5"),
+                tr("Watch, Listen, Play and Relax on the car's home, the radio in Android Auto's media list, a sleep timer and a history of what you played."),
+                null, u.pill(tr("Got it"), PhoneUi.BLUE) { Prefs.sp(a).edit().putBoolean(Migrate5.WHATS_NEW, false).apply(); rerender() }))
+            list.addView(card, u.lp(8))
+        }
+        val c = a
+        val all = listOf(
+            Family.WATCH to listOf(
+                Entry("b:tv", tr("Live TV"), tr("Your playlists, the guide and recordings"), R.drawable.ic_tv) { go(app.layby.tv.PhoneTvActivity::class.java) },
+                Entry("x:streaming", tr("Streaming services"), tr("Your services' websites"), R.drawable.ms_video) { go(ServicesActivity::class.java) },
+                Entry("x:streaming", tr("Find a film or series"), tr("Where it's streaming in your country"), R.drawable.ms_web) { go(FindActivity::class.java) },
+                Entry("b:media", tr("My media"), tr("Plex, Jellyfin, Emby and Kodi"), R.drawable.ms_folder) { go(MediaServersActivity::class.java) },
+            ),
+            Family.LISTEN to listOf(
+                Entry("b:radio", tr("Radio"), tr("Internet radio stations from around the world"), R.drawable.ms_radio) { go(RadioActivity::class.java) },
+            ),
+            Family.PLAY to listOf(
+                Entry("b:games", tr("Games"), tr("Your phone is the controller"), R.drawable.ms_games) { go(ControllerActivity::class.java) },
+                Entry("b:retro", tr("Retro console"), tr("Your own NES, Game Boy and GBA games"), R.drawable.ms_retro) { go(RetroLibraryActivity::class.java) },
+            ),
+            Family.RELAX to listOf(
+                Entry("b:spaceship", tr("Cockpit"), tr("Painted dashboards with live gauges"), R.drawable.ms_rocket) { go(CockpitPickerActivity::class.java) },
+                Entry("b:saver", tr("Screensaver"), tr("Aerial videos while you wait"), R.drawable.ms_landscape) { go(ScreensaverSettingsActivity::class.java) },
+            ),
+            Family.HOME to listOf(
+                Entry("x:phone", tr("Phone apps and screen"), tr("Your phone's apps on the car"), R.drawable.ms_apps) { go(PhoneAppsActivity::class.java) },
+                Entry("x:sport", tr("Sport"), tr("Your teams' next games"), R.drawable.ms_stadium) { go(TeamsActivity::class.java) },
+            ),
+        )
+        val names = mapOf(Family.WATCH to tr("Watch"), Family.LISTEN to tr("Listen"), Family.PLAY to tr("Play"), Family.RELAX to tr("Relax"), Family.HOME to tr("More"))
+        all.forEach { (f, entries) ->
+            val on = entries.filter { Tiles.on(c, it.section) }
+            if (on.isEmpty()) return@forEach
+            list.addView(u.section(names[f] ?: ""))
+            val card = u.card()
+            on.forEach { e -> u.addRow(card, u.row(u.icon(res = e.icon), e.title, e.sub, e.open, u.chevron())) }
+            list.addView(card)
+        }
+        list.addView(u.note(tr("Sections you turned off in Settings › Sections don't show here.")))
+    }
+
+    fun library(list: LinearLayout) {
+        list.removeAllViews()
+        val c = a
+        // Favourite stations: a tap plays it on the car.
+        list.addView(u.section(tr("Favourite stations")))
+        val favs = Radio.favourites(c)
+        val fc = u.card()
+        if (favs.isEmpty()) u.addRow(fc, u.row(null, tr("No favourites yet"), tr("Tap ♥ on a station in Radio to keep it here.")))
+        favs.forEach { s ->
+            u.addRow(fc, u.row(u.icon(url = s.logo.ifBlank { null }, res = R.drawable.ms_radio), s.name, s.details.ifBlank { null }, {
+                val msg = CarController.playRadioFromPhone(s, favs)
+                android.widget.Toast.makeText(a, msg ?: tr("Playing on the car: %1\$s", s.name), android.widget.Toast.LENGTH_SHORT).show()
+            }, u.chevron()))
+        }
+        list.addView(fc)
+
+        // What you played (radio and more): only on this phone.
+        list.addView(u.section(tr("Recently played")))
+        val hc = u.card()
+        val h = History.all(c)
+        when {
+            !History.isOn(c) -> u.addRow(hc, u.row(null, tr("History is off"), tr("Layby doesn't keep what you play.")))
+            h.isEmpty() -> u.addRow(hc, u.row(null, tr("Nothing yet"), tr("What you play shows up here.")))
+            else -> h.take(20).forEach { e -> u.addRow(hc, u.row(u.icon(res = if (e.type == "radio") R.drawable.ms_radio else R.drawable.ms_book), e.title, typeLabel(e.type))) }
+        }
+        list.addView(hc)
+        val on = History.isOn(c)
+        val ctl = u.card()
+        u.addRow(ctl, u.row(null, tr("Keep a history"), tr("Only on this phone, never sent anywhere"), null,
+            u.pill(if (on) tr("On") else tr("Off"), if (on) PhoneUi.GREEN else PhoneUi.MUTED, filled = on) { History.setOn(c, !on); rerender() }))
+        if (on && h.isNotEmpty()) u.addRow(ctl, u.row(null, tr("Clear history"), null, null, u.pill(tr("Clear"), PhoneUi.RED) {
+            android.app.AlertDialog.Builder(a).setMessage(tr("Clear what you played?"))
+                .setPositiveButton(tr("Clear")) { _, _ -> History.clear(c); rerender() }.setNegativeButton(tr("Cancel"), null).show()
+        }))
+        list.addView(ctl, u.lp(10))
+
+        // Continue watching (the services' pages you were on)
+        val watched = WatchStore.all(c)
+        if (watched.isNotEmpty() && Tiles.on(c, "x:continue")) {
+            list.addView(u.section(tr("Continue watching")))
+            val wc = u.card()
+            watched.take(12).forEach { w -> u.addRow(wc, u.row(u.icon(res = R.drawable.ms_video), w.title, null)) }
+            list.addView(wc)
+        }
+    }
+
+    private fun typeLabel(t: String) = when (t) { "radio" -> tr("Radio"); "book" -> tr("Books"); else -> t }
+}

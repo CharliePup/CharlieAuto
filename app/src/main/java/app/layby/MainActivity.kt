@@ -23,6 +23,14 @@ class MainActivity : AppCompatActivity() {
     private var pad: LaunchpadView? = null
     private var padScroll: ScrollView? = null
     private var settingsScroll: ScrollView? = null
+    /** 5.0: Explore and Library, between Home (the launchpad) and Settings. */
+    private var exploreScroll: ScrollView? = null
+    private var libraryScroll: ScrollView? = null
+    private var exploreList: LinearLayout? = null
+    private var libraryList: LinearLayout? = null
+    private var tabs: PhoneTabs? = null
+    /** 0 Home · 1 Explore · 2 Library · 3 Settings. */
+    private var tab = 0
     private var nav: LinearLayout? = null
     private var onPad = false
     private lateinit var ui: PhoneUi
@@ -53,8 +61,15 @@ class MainActivity : AppCompatActivity() {
         val lp = LaunchpadView(this)
         val lps = ScrollView(this).apply { addView(lp) }
         pad = lp; padScroll = lps; settingsScroll = settings
+        fun tabList() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(40)) }
+        exploreList = tabList(); libraryList = tabList()
+        exploreScroll = ScrollView(this).apply { setBackgroundColor(PhoneUi.BG); addView(exploreList) }
+        libraryScroll = ScrollView(this).apply { setBackgroundColor(PhoneUi.BG); addView(libraryList) }
+        tabs = PhoneTabs(this, ui) { renderTab() }
         val content = android.widget.FrameLayout(this).apply {
             addView(lps, android.widget.FrameLayout.LayoutParams(-1, -1))
+            addView(exploreScroll, android.widget.FrameLayout.LayoutParams(-1, -1))
+            addView(libraryScroll, android.widget.FrameLayout.LayoutParams(-1, -1))
             addView(settings, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
         val bar = LinearLayout(this)
@@ -73,7 +88,13 @@ class MainActivity : AppCompatActivity() {
             if (connected && !driving && !userPicked) showTab(true)
             styleNav(); refreshInstallerBanner()
         }
-        showTab(CarController.ui != null || intent.getBooleanExtra("launchpad", false))
+        // Someone who just updated from 4.x (no car connected) first sees Explore, with the "what's new" card.
+        if (CarController.ui == null && !intent.getBooleanExtra("launchpad", false) && Prefs.sp(this).getBoolean(app.layby.core.Migrate5.WHATS_NEW, false)) showTabN(1)
+        else showTab(CarController.ui != null || intent.getBooleanExtra("launchpad", false))
+    }
+
+    private fun renderTab() {
+        when (tab) { 1 -> exploreList?.let { tabs?.explore(it) }; 2 -> libraryList?.let { tabs?.library(it) } }
     }
 
     private var userPicked = false
@@ -126,11 +147,18 @@ class MainActivity : AppCompatActivity() {
         if (intent.getBooleanExtra("launchpad", false)) showTab(true)
     }
 
-    private fun showTab(launchpad: Boolean) {
+    private fun showTab(launchpad: Boolean) = showTabN(if (launchpad) 0 else 3)
+
+    private fun showTabN(n: Int) {
+        tab = n
+        val launchpad = n == 0
         onPad = launchpad
-        padScroll?.visibility = if (launchpad) android.view.View.VISIBLE else android.view.View.GONE
-        settingsScroll?.visibility = if (launchpad) android.view.View.GONE else android.view.View.VISIBLE
+        padScroll?.visibility = if (n == 0) android.view.View.VISIBLE else android.view.View.GONE
+        exploreScroll?.visibility = if (n == 1) android.view.View.VISIBLE else android.view.View.GONE
+        libraryScroll?.visibility = if (n == 2) android.view.View.VISIBLE else android.view.View.GONE
+        settingsScroll?.visibility = if (n == 3) android.view.View.VISIBLE else android.view.View.GONE
         if (launchpad) pad?.start() else pad?.stop()
+        renderTab()
         refreshInstallerBanner()
         window.decorView.removeCallbacks(drivingWatch)
         if (!launchpad && carUi == null) window.decorView.postDelayed(drivingWatch, 1000)
@@ -151,8 +179,10 @@ class MainActivity : AppCompatActivity() {
             contentDescription = label
             setOnClickListener { userPicked = true; go() }
         }
-        bar.addView(item(tr("Launchpad"), R.drawable.ms_tiles, onPad) { showTab(true) }, LinearLayout.LayoutParams(0, -1, 1f))
-        bar.addView(item(tr("Settings"), R.drawable.ms_edit, !onPad) { showTab(false) }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item(tr("Home"), R.drawable.ms_tiles, tab == 0) { showTabN(0) }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item(tr("Explore"), R.drawable.ms_web, tab == 1) { showTabN(1) }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item(tr("Library"), R.drawable.ms_favorite, tab == 2) { showTabN(2) }, LinearLayout.LayoutParams(0, -1, 1f))
+        bar.addView(item(tr("Settings"), R.drawable.ms_edit, tab == 3) { showTabN(3) }, LinearLayout.LayoutParams(0, -1, 1f))
     }
 
     /** The cockpit's look: grouped like on the car; the car's cockpit switches to it at once if it's open. */
@@ -177,6 +207,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::ui.isInitialized) renderTab() // favourites or history may have changed
         // First time: the welcome and set-up wizard (it marks the first run as done, even if skipped).
         if (carUi == null && WelcomeActivity.shouldShow(this)) startActivity(Intent(this, WelcomeActivity::class.java))
         else if (carUi == null && Sites.isFirstRun(this)) Sites.save(this, Sites.load(this))

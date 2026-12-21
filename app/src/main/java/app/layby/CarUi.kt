@@ -1011,7 +1011,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 setPadding(dp(16), dp(10), dp(16), dp(10))
                 background = homeCardBg(hp)
                 addView(label(tr("Your phone is your remote"), 16f, bold = true, color = hp.text))
-                addView(label(tr("On the phone, open Layby › Launchpad (bottom left) and tap a tile, e.g. YouTube or Live TV: it opens here."), 13f, color = hp.muted).apply { setPadding(0, dp(4), 0, 0) })
+                addView(label(tr("On the phone, open Layby › Home (bottom left) and tap a tile, e.g. YouTube or Live TV: it opens here."), 13f, color = hp.muted).apply { setPadding(0, dp(4), 0, 0) })
             }, LinearLayout.LayoutParams(dp(300), MATCH).apply { leftMargin = dp(14) })
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
         updateHomeNow()
@@ -1052,12 +1052,29 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             })
         }
 
+        // 5.0: Watch / Listen / Play / Relax. A tap shows only that family's tiles; All shows everything as before.
+        homeContent.addView(HorizontalScrollView(c).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(LinearLayout(c).apply {
+                listOf(null to tr("All"), app.layby.core.Family.WATCH to tr("Watch"), app.layby.core.Family.LISTEN to tr("Listen"),
+                    app.layby.core.Family.PLAY to tr("Play"), app.layby.core.Family.RELAX to tr("Relax")).forEach { (f, name) ->
+                    val on = homeFamily == f
+                    addView(label(name, 17f, bold = true, color = if (on) Color.BLACK else hp.text).apply {
+                        gravity = Gravity.CENTER; minHeight = dp(56); minWidth = dp(96)
+                        setPadding(dp(20), dp(8), dp(20), dp(8))
+                        background = rounded(if (on) 0xFFFFC46B.toInt() else hp.card, dp(99).toFloat())
+                        setOnClickListener { homeFamily = f; rebuildHome() }
+                    }, LinearLayout.LayoutParams(WRAP, WRAP).apply { rightMargin = dp(10) })
+                }
+            })
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
+
         // The tiles, grouped into sections (in the order chosen on the phone within each section): a round
         // category icon on a card, the same tiles as the phone's launchpad.
         val cols = (width / dp(150)).coerceIn(3, 8)
         val sections = LinkedHashMap<String, MutableList<View>>()
         listOf(tr("Live TV"), tr("Radio"), tr("Streaming"), tr("My media"), tr("Games"), tr("Extras"), tr("Phone")).forEach { sections[it] = ArrayList() }
-        Tiles.visible(c).forEach { t ->
+        Tiles.visible(c).filter { t -> homeFamily == null || app.layby.core.Features.familyOf(t.key) == homeFamily }.forEach { t ->
             val sec = when {
                 t.key == "b:tv" -> tr("Live TV")
                 t.key == "b:radio" -> tr("Radio")
@@ -1080,6 +1097,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             }
         }
     }
+
+    /** 5.0: the family chosen on the home screen (null = all). */
+    private var homeFamily: app.layby.core.Family? = null
 
     /** The look the home screen was last drawn with. */
     private var homeP: Look.Palette = Look.DARK
