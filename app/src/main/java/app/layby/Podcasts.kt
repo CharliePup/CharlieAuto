@@ -1,0 +1,92 @@
+package app.layby
+
+import android.content.Context
+import android.util.Xml
+import app.layby.core.Rss
+import app.layby.core.db.Episode
+import app.layby.core.db.Feed
+import app.layby.core.db.LaybyDb
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.security.MessageDigest
+
+/**
+ * Podcasts (5.0): search (Apple's free podcast directory, no key), any RSS address pasted on the phone, follow,
+ * refresh. Feeds are read on the phone; nothing about what you follow is sent anywhere but to the podcast itself.
+ * Call everything here off the main thread.
+ */
+object Podcasts {
+    class Found(val title: String, val author: String, val art: String, val feedUrl: String)
+
+    /** Apple's directory: title search, in your country's store. */
+    fun search(query: String, country: String = Radio.homeCountry()): List<Found> {
+        val q = URLEncoder.encode(query.trim(), "UTF-8")
+        val url = "https://itunes.apple.com/search?media=podcast&entity=podcast&limit=30&country=${country.lowercase()}&term=$q"
+        val o = JSONObject(Net.getText(url))
+        val a = o.optJSONArray("results") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { i ->
+            val r = a.getJSONObject(i)
+            val feed = r.optString("feedUrl").takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
+            Found(r.optString("collectionName"), r.optString("artistName"), r.optString("artworkUrl600").ifBlank { r.optString("artworkUrl100") }, feed)
+        }
+    }
+
+    fun idFor(url: String): String = MessageDigest.getInstance("SHA-1").digest(url.trim().toByteArray()).joinToString("") { "%02x".format(it) }.take(20)
+
+    /**
+     * Downloads and reads a feed, saving new episodes (existing ones keep their position). Uses the feed's own
+     * ETag / Last-Modified so an unchanged feed costs almost nothing. Returns the saved feed.
+     */
+    fun refresh(c: Context, url: String, subscribe: Boolean? = null): Feed {
+        val dao = LaybyDb.get(c).podcasts()
+        val id = idFor(url)
+        val old = dao.feed(id)
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Layby (+https://getlayby.com)")
+            old?.etag?.let { setRequestProperty("If-None-Match", it) }
+            old?.lastModified?.let { setRequestProperty("If-Modified-Since", it) }
+        }
+        try {
+            if (conn.responseCode == 304 && old != null) {
+                val f = old.copy(refreshedAt = System.currentTimeMillis(), subscribed = subscribe ?: old.subscribed)
+                dao.saveFeed(f); return f
+            }
+            if (conn.responseCode !in 200..299) throw java.io.IOException("HTTP ${conn.responseCode}")
+            val bytes = conn.inputStream.use { readLimited(it, Rss.MAX_BYTES) }
+            val p = Xml.newPullParser()
+            p.setFeature(org.xmlpull.v1.XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+            p.setInput(ByteArrayInputStream(bytes), null)
+            val ch = Rss.parse(p)
+            val f = Feed(id, url, ch.title, ch.author, ch.art, ch.description, conn.getHeaderField("ETag"), conn.getHeaderField("Last-Modified"),
+                System.currentTimeMillis(), subscribe ?: old?.subscribed ?: false, ch.explicit)
+            dao.saveFeed(f)
+            val eps = ch.items.map { Episode("$id|${it.guid}", id, it.guid, it.title, it.url, it.mime, it.pubDate, it.durationMs, it.description, it.explicit) }
+            dao.addEpisodes(eps)
+            eps.forEach { dao.updateEpisode(it.id, it.title, it.audioUrl, it.durationMs) } // a moved file or new title, progress kept
+            return f
+        } finally { conn.disconnect() }
+    }
+
+    private fun readLimited(i: java.io.InputStream, max: Long): ByteArray {
+        val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(16 * 1024); var total = 0L
+        while (true) { val n = i.read(buf); if (n < 0) break; total += n; if (total > max) throw java.io.IOException("Feed too large"); out.write(buf, 0, n) }
+        return out.toByteArray()
+    }
+
+    fun subscribe(c: Context, url: String) = refresh(c, url, subscribe = true)
+    fun unsubscribe(c: Context, feedId: String) = LaybyDb.get(c).podcasts().setSubscribed(feedId, false)
+    fun subscriptions(c: Context) = LaybyDb.get(c).podcasts().subscriptions()
+    fun episodes(c: Context, feedId: String) = LaybyDb.get(c).podcasts().episodes(feedId)
+    fun latest(c: Context) = LaybyDb.get(c).podcasts().latest()
+
+    /** Every followed feed, at most once every 12 hours each. */
+    fun refreshAll(c: Context) {
+        subscriptions(c).filter { System.currentTimeMillis() - it.refreshedAt > 12 * 3_600_000L }.forEach { try { refresh(c, it.url) } catch (_: Exception) {} }
+    }
+
+    fun asItem(e: Episode, feed: Feed?): Listen.Item = Listen.Item(Listen.PODCAST + e.id, e.title, feed?.title.orEmpty(), e.audioUrl, feed?.art?.ifBlank { null }, e.durationMs, e.positionMs.takeIf { !e.played } ?: 0)
+}

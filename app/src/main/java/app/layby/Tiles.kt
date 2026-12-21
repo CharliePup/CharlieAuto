@@ -15,7 +15,7 @@ object Tiles {
     class Tile(val key: String, val label: String, val builtIn: Boolean)
 
     private val BUILT_IN = listOf(
-        "b:tv" to "Live TV", "b:radio" to "Radio", "b:spotify" to "Spotify · Lyrics", "b:books" to "Books",
+        "b:tv" to "Live TV", "b:radio" to "Radio", "b:podcasts" to "Podcasts", "b:music" to "My music", "b:spotify" to "Spotify · Lyrics", "b:books" to "Books",
         "b:remoteplay" to "Phone screen", "b:saver" to "Screensaver", "b:videos" to "Phone videos", "b:spaceship" to "Spaceship mode", "b:games" to "Games", "b:retro" to "Retro console", "b:media" to "My media",
     )
 
@@ -48,6 +48,8 @@ object Tiles {
     val SECTIONS = listOf(
         Section("b:tv", "Live TV", "IPTV: your playlists, the guide and recordings"),
         Section("b:radio", "Radio", "Internet radio stations from around the world"),
+        Section("b:podcasts", "Podcasts", "The podcasts you follow, with your place kept"),
+        Section("b:music", "My music", "Songs from folders you pick on this phone"),
         Section("x:streaming", "Streaming services", "Your services' websites and Find a film or series"),
         Section("x:continue", "Continue watching", "The row of what you were watching"),
         Section("b:media", "My media", "Plex, Jellyfin, Emby and Kodi"),

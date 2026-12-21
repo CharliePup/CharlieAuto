@@ -99,6 +99,8 @@ object Look {
         key == "b:tv" -> TileLook(tr("Live TV"), R.drawable.ic_tv, TV)
         key.startsWith("s:") -> TileLook(label, R.drawable.ms_video, STREAM)
         key == "b:radio" -> TileLook(tr("Radio"), R.drawable.ms_radio, RADIO)
+        key == "b:podcasts" -> TileLook(tr("Podcasts"), R.drawable.ms_mic, RETRO)
+        key == "b:music" -> TileLook(tr("My music"), R.drawable.ms_music, MUSIC)
         key == "b:spotify" -> TileLook(tr("Music · lyrics"), R.drawable.ms_lyrics, MUSIC)
         key == "b:spaceship" -> TileLook(tr("Cockpit"), R.drawable.ms_rocket, COCKPIT, drivingOk = true)
         key == "b:games" -> TileLook(tr("Games"), R.drawable.ms_games, GAMES)

@@ -300,6 +300,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             key == "b:spotify" -> showLyrics()
             key == "b:books" -> showBooks()
             key == "b:radio" -> showRadio()
+            key == "b:podcasts" -> { showRadio(); if (radio.visibility == VISIBLE) radio.showTab("podcasts") }
+            key == "b:music" -> { showRadio(); if (radio.visibility == VISIBLE) radio.showTab("music") }
             key == "b:videos" -> showVideos()
             key == "b:remoteplay" -> showMirror()
             key.startsWith("a:") -> showMirror(key.removePrefix("a:"))
@@ -865,7 +867,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     /** Pauses every video/audio on the page. */
-    fun pauseAll() { web.evaluateJavascript(Js.PAUSE_ALL, null); tv.leave(); books.pause(); radio.pause(); videos.pause(); media.pause() }
+    fun pauseAll() { web.evaluateJavascript(Js.PAUSE_ALL, null); tv.leave(); books.pause(); radio.panelPause(); videos.pause(); media.pause() }
 
     // ---------- car media buttons (steering wheel) and the driving overlay's Play/Pause ----------
 
@@ -876,6 +878,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             lastOwn == "videos" && !videos.isPlaying && !media.isPlaying && videos.nowInfo != null -> if (wantPlaying == null) videos.playPause() else videos.setPlaying(wantPlaying)
             lastOwn == "media" && !videos.isPlaying && !media.isPlaying && media.nowInfo != null -> if (wantPlaying == null) media.playPause() else media.setPlaying(wantPlaying)
             lastOwn == "books" && !videos.isPlaying && !media.isPlaying && books.nowInfo != null -> if (wantPlaying == null) books.playPause() else books.setPlaying(wantPlaying)
+            lastOwn == "listen" && !videos.isPlaying && !media.isPlaying && Listen.nowInfo != null -> if (wantPlaying == null) Listen.playPause() else Listen.setPlaying(wantPlaying)
             lastOwn == "radio" && !videos.isPlaying && !media.isPlaying && radio.nowInfo != null -> if (wantPlaying == null) radio.playPause() else radio.setPlaying(wantPlaying)
             videos.visibility == VISIBLE || videos.isPlaying -> if (wantPlaying == null) videos.playPause() else videos.setPlaying(wantPlaying)
             media.visibility == VISIBLE || media.isPlaying -> if (wantPlaying == null) media.playPause() else media.setPlaying(wantPlaying)
@@ -894,6 +897,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             lastOwn == "videos" && !videos.isPlaying && !media.isPlaying && videos.nowInfo != null -> videos.seekBy(if (forward) 30_000 else -10_000)
             lastOwn == "media" && !videos.isPlaying && !media.isPlaying && media.nowInfo != null -> media.seekBy(if (forward) 30_000 else -10_000)
             lastOwn == "books" && !videos.isPlaying && !media.isPlaying && books.nowInfo != null -> books.skip(forward)
+            lastOwn == "listen" && !videos.isPlaying && !media.isPlaying && Listen.nowInfo != null -> Listen.skip(forward) // podcast −15 / +30 s, next / previous song
             lastOwn == "radio" && !videos.isPlaying && !media.isPlaying && radio.nowInfo != null -> radio.step(forward) // next / previous favourite station
             videos.visibility == VISIBLE || videos.isPlaying -> videos.seekBy(if (forward) 30_000 else -10_000)
             media.visibility == VISIBLE || media.isPlaying -> media.seekBy(if (forward) 30_000 else -10_000)
@@ -919,11 +923,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             tv.visibility == VISIBLE && tv.isPlaying -> { lastOwn = "tv"; cb(tv.nowInfo ?: NowInfo(false, tr("Live TV"))) }
             books.isPlaying -> { lastOwn = "books"; cb(books.nowInfo ?: NowInfo(true, "Audiobook")) }
             radio.isPlaying -> { lastOwn = "radio"; cb(radio.nowInfo ?: NowInfo(true, tr("Radio"))) }
+            Listen.isPlaying -> { lastOwn = "listen"; cb(Listen.nowInfo ?: NowInfo(true, tr("Podcasts"))) }
             // Paused, but it was the last of Layby's own to play: it stays the one to start again.
             lastOwn == "videos" && videos.nowInfo != null -> cb(videos.nowInfo!!)
             lastOwn == "media" && media.nowInfo != null -> cb(media.nowInfo!!)
             lastOwn == "books" && books.nowInfo != null -> cb(books.nowInfo!!)
             lastOwn == "radio" && radio.nowInfo != null -> cb(radio.nowInfo!!)
+            lastOwn == "listen" && Listen.nowInfo != null -> cb(Listen.nowInfo!!)
             web.url == null || streamingPageOff() -> cb(NowInfo.NONE) // a service's page left paused with Streaming off isn't "playing"
             else -> {
                 val site = webBarTitle.text?.toString().orEmpty()
@@ -1072,11 +1078,12 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // category icon on a card, the same tiles as the phone's launchpad.
         val cols = (width / dp(150)).coerceIn(3, 8)
         val sections = LinkedHashMap<String, MutableList<View>>()
-        listOf(tr("Live TV"), tr("Radio"), tr("Streaming"), tr("My media"), tr("Games"), tr("Extras"), tr("Phone")).forEach { sections[it] = ArrayList() }
+        listOf(tr("Live TV"), tr("Radio"), tr("Listen"), tr("Streaming"), tr("My media"), tr("Games"), tr("Extras"), tr("Phone")).forEach { sections[it] = ArrayList() }
         Tiles.visible(c).filter { t -> homeFamily == null || app.layby.core.Features.familyOf(t.key) == homeFamily }.forEach { t ->
             val sec = when {
                 t.key == "b:tv" -> tr("Live TV")
                 t.key == "b:radio" -> tr("Radio")
+                t.key == "b:podcasts" || t.key == "b:music" || t.key == "b:books" -> tr("Listen")
                 t.key.startsWith("s:") -> tr("Streaming")
                 t.key == "b:media" -> tr("My media")
                 t.key == "b:games" || t.key == "b:retro" -> tr("Games")
@@ -1672,7 +1679,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     private fun hideRadio(pause: Boolean) {
-        if (pause) radio.pause()
+        if (pause) radio.panelPause() // the radio and a podcast or song alike
         if (radio.visibility != VISIBLE) return
         radio.stop()
         radio.visibility = GONE

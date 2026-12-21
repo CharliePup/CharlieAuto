@@ -37,6 +37,8 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
             ),
             Family.LISTEN to listOf(
                 Entry("b:radio", tr("Radio"), tr("Internet radio stations from around the world"), R.drawable.ms_radio) { go(RadioActivity::class.java) },
+                Entry("b:podcasts", tr("Podcasts"), tr("Search, follow and pick up where you left off"), R.drawable.ms_mic) { go(PodcastsActivity::class.java) },
+                Entry("b:music", tr("My music"), tr("Songs from folders you pick on this phone"), R.drawable.ms_music) { go(MusicActivity::class.java) },
             ),
             Family.PLAY to listOf(
                 Entry("b:games", tr("Games"), tr("Your phone is the controller"), R.drawable.ms_games) { go(ControllerActivity::class.java) },

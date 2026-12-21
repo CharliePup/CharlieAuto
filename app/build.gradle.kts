@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -57,6 +58,11 @@ dependencies {
     implementation("androidx.media3:media3-extractor:1.4.1") // IcyInfo: the song a radio station announces
     implementation("androidx.media3:media3-exoplayer-dash:1.4.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // 5.0: podcasts, your music and play positions (a small database on the phone; nothing is sent anywhere)
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.documentfile:documentfile:1.0.1")
     // Subtitles on screen, and Chromecast
     implementation("androidx.media3:media3-ui:1.4.1")
     implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
@@ -70,6 +76,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("com.willowtreeapps.assertk:assertk:0.28.1")
+    testImplementation("net.sf.kxml:kxml2:2.3.0") // a real XML parser for the podcast feed tests
 }
 
 tasks.withType<Test>().configureEach { useJUnitPlatform() }

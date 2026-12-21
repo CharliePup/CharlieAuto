@@ -17,6 +17,8 @@ object Features {
         Feature("b:media", Family.WATCH, true),
         Feature("b:videos", Family.WATCH, true),
         Feature("b:radio", Family.LISTEN, false),
+        Feature("b:podcasts", Family.LISTEN, false),
+        Feature("b:music", Family.LISTEN, false),
         Feature("b:books", Family.LISTEN, false),
         Feature("b:spotify", Family.LISTEN, false),
         Feature("b:games", Family.PLAY, true),

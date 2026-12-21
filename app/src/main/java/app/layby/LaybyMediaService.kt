@@ -9,16 +9,37 @@ import android.os.Bundle
 import android.service.media.MediaBrowserService
 
 /**
- * Test (off by default): makes Layby a media app for Android Auto, so what plays in Layby can show in
+ * Makes Layby a media app for Android Auto (on by default from 5.0), so what plays in Layby can show in
  * Android Auto's media card next to another navigation app (e.g. Waze full screen + Layby's card).
  * The session is [CarMedia]'s: same title, picture and play/pause as the car's media buttons.
  * Nothing new is collected; the list only points back to Layby's own car screen.
  */
+/** Small helper so the media list can read a feed by id. */
+internal object LaybyDb5 { fun feed(c: Context, id: String) = app.layby.core.db.LaybyDb.get(c).podcasts().feed(id) }
+
 class LaybyMediaService : MediaBrowserService() {
     companion object {
         @Volatile var running = false
         const val PREF = "media_card"
         private const val ROOT = "root"; private const val FAV = "fav"; private const val RECENT = "recent"; private const val TOP = "top"
+        private const val PODS = "pods"; private const val MUSIC = "music"; private const val FEED = "feed:"
+
+        /** A podcast episode or song picked in the media list: the list it's in becomes the queue. Off the main thread. */
+        fun playListen(c: Context, mediaId: String?): Boolean {
+            val id = mediaId ?: return false
+            if (!id.startsWith(Listen.PODCAST) && !id.startsWith(Listen.MUSIC)) return false
+            Net.io.execute {
+                val items: List<Listen.Item> = try {
+                    if (id.startsWith(Listen.PODCAST)) {
+                        val ep = app.layby.core.db.LaybyDb.get(c).podcasts().episode(id.removePrefix(Listen.PODCAST))
+                        if (ep == null) emptyList() else { val f = LaybyDb5.feed(c, ep.feedId); Podcasts.episodes(c, ep.feedId).map { Podcasts.asItem(it, f) } }
+                    } else LocalMusic.all(c).map { LocalMusic.asItem(it) }
+                } catch (_: Exception) { emptyList() }
+                val i = items.indexOfFirst { it.id == id }
+                if (i >= 0) Net.main.post { Listen.play(c, items, i) }
+            }
+            return true
+        }
         const val RADIO = "radio:"
         @Volatile private var topCache: List<Radio.Station> = emptyList()
 
@@ -29,7 +50,16 @@ class LaybyMediaService : MediaBrowserService() {
             return null
         }
 
-        fun enabled(c: Context) = Prefs.sp(c).getBoolean(PREF, false)
+        /** On by default from 5.0 (Matteo, 21 Dec 2026); off only for someone who switched it off. */
+        fun enabled(c: Context) = Prefs.sp(c).getBoolean(PREF, true)
+
+        /** At start-up: the component follows the setting (the manifest has it on). */
+        fun sync(c: Context) {
+            if (!enabled(c)) try {
+                c.packageManager.setComponentEnabledSetting(ComponentName(c, LaybyMediaService::class.java),
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            } catch (_: Exception) {}
+        }
 
         /** The service is a manifest component: switched on and off so Android Auto only sees it when wanted. */
         fun setEnabled(c: Context, on: Boolean) {
@@ -64,6 +94,7 @@ class LaybyMediaService : MediaBrowserService() {
             ROOT -> result.sendResult(mutableListOf(
                 folder(FAV, tr("Favourite stations")), folder(RECENT, tr("Recent stations")),
                 folder(TOP, tr("Top in %1\$s", Radio.countryName(Radio.homeCountry()))),
+                folder(PODS, tr("Podcasts")), folder(MUSIC, tr("My music")),
                 playable("now", tr("What's playing in Layby"), tr("Choose what to play on Layby's car screen"))))
             FAV -> result.sendResult(stations(Radio.favourites(this)))
             RECENT -> result.sendResult(stations(Radio.recent(this)))
@@ -75,7 +106,25 @@ class LaybyMediaService : MediaBrowserService() {
                     Net.main.post { try { result.sendResult(stations(list)) } catch (_: Exception) {} }
                 }
             }
-            else -> result.sendResult(mutableListOf())
+            PODS -> fromDb(result) { Podcasts.subscriptions(this).map { f ->
+                MediaBrowser.MediaItem(MediaDescription.Builder().setMediaId(FEED + f.id).setTitle(f.title).setSubtitle(f.author)
+                    .apply { if (f.art.startsWith("https://")) setIconUri(android.net.Uri.parse(f.art)) }.build(), MediaBrowser.MediaItem.FLAG_BROWSABLE) } }
+            MUSIC -> fromDb(result) { LocalMusic.all(this).map { t ->
+                playable(Listen.MUSIC + t.uri, t.title, listOf(t.artist, t.album).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null }) } }
+            else -> if (parentId.startsWith(FEED)) fromDb(result) {
+                val f = LaybyDb5.feed(this, parentId.removePrefix(FEED))
+                Podcasts.episodes(this, parentId.removePrefix(FEED)).take(100).map { e ->
+                    playable(Listen.PODCAST + e.id, e.title, listOfNotNull(f?.title, if (e.played) tr("Played") else null).joinToString(" · ").ifBlank { null }) }
+            } else result.sendResult(mutableListOf())
+        }
+    }
+
+    /** Lists from the phone's database: read off the main thread. */
+    private fun fromDb(result: Result<MutableList<MediaBrowser.MediaItem>>, load: () -> List<MediaBrowser.MediaItem>) {
+        result.detach()
+        Net.io.execute {
+            val list = try { load().toMutableList() } catch (_: Exception) { mutableListOf() }
+            Net.main.post { try { result.sendResult(list) } catch (_: Exception) {} }
         }
     }
 

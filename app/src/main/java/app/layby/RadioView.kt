@@ -31,12 +31,19 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
     val nowInfo: NowInfo? get() = RadioPlayer.nowInfo
 
     fun play(s: Radio.Station, from: List<Radio.Station> = emptyList(), count: Boolean = true) {
+        listenMode = false
         RadioPlayer.play(context, s, from, count)
         if (visibility == VISIBLE) render()
     }
     fun playPause() = RadioPlayer.playPause(context)
     fun setPlaying(on: Boolean) = RadioPlayer.setPlaying(context, on)
     fun pause() = RadioPlayer.pause()
+    /** The panel's sound stops (another screen takes over): the radio and the podcast or song both pause. */
+    fun panelPause() { RadioPlayer.pause(); Listen.pause() }
+
+    /** 5.0: this panel is "Listen": the radio, and your podcasts and music ([Listen]). What the now panel shows. */
+    var listenMode = false; private set
+    fun showTab(which: String) { tab = if (which == "music") Tab.MUSIC else Tab.PODCASTS; feed = null; if (visibility == VISIBLE) render() }
     fun step(forward: Boolean) { RadioPlayer.step(context, forward); if (visibility == VISIBLE) render() }
     fun playLast() = RadioPlayer.playLast(context)
 
@@ -45,12 +52,14 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
         if (!LaybyMediaService.running) RadioPlayer.release()
         removeCallbacks(tick)
     }
-    fun destroy() { release(); RadioPlayer.unwatch(watcher); if (Radio.onChange === changeListener) Radio.onChange = null }
+    fun destroy() { release(); if (!LaybyMediaService.running) Listen.release(); Listen.unwatch(watcher); RadioPlayer.unwatch(watcher); if (Radio.onChange === changeListener) Radio.onChange = null }
     private val watcher: () -> Unit = { post { updateNow() } }
 
     // ---------- the screen ----------
 
-    private enum class Tab { FAVOURITES, RECENT, TOP, GENRE, SEARCH }
+    private enum class Tab { FAVOURITES, RECENT, PODCASTS, MUSIC, TOP, GENRE, SEARCH }
+    /** The podcast whose episodes are listed (Podcasts tab). */
+    private var feed: app.layby.core.db.Feed? = null
     private var tab = Tab.TOP
     private var genre: String? = null
     private var query = ""
@@ -66,6 +75,9 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
     private val nowDetails = TextView(ctx)
     private val playBtn = ImageView(ctx)
     private val favBtn = ImageView(ctx)
+    private val prevBtn = ImageView(ctx)
+    private val nextBtn = ImageView(ctx)
+    private val speedBtn = TextView(ctx)
     private val sleepBtn = TextView(ctx)
     private val changeListener: () -> Unit = { if (visibility == VISIBLE) render() }
     private val tick = object : Runnable { override fun run() { updateNow(); postDelayed(this, 2000) } }
@@ -82,7 +94,7 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
 
     fun start() {
         Radio.onChange = changeListener
-        RadioPlayer.watch(watcher)
+        RadioPlayer.watch(watcher); Listen.watch(watcher)
         if (loadedFor.isEmpty()) tab = if (Radio.favourites(context).isNotEmpty()) Tab.FAVOURITES else Tab.TOP
         render()
         removeCallbacks(tick); post(tick)
@@ -91,6 +103,7 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
 
     /** Back: from a search or a genre to where you were. False when there's nothing to go back to. */
     fun back(): Boolean {
+        if (tab == Tab.PODCASTS && feed != null) { feed = null; render(); return true }
         if (tab == Tab.SEARCH || tab == Tab.GENRE) { tab = if (Radio.favourites(context).isNotEmpty()) Tab.FAVOURITES else Tab.TOP; render(); return true }
         return false
     }
@@ -115,16 +128,22 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
             LinearLayout.LayoutParams(MATCH, WRAP))
         addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0)
-            addView(roundBtn(R.drawable.ms_prev, false) { step(false) })
-            addView(playBtn.also { style(it, R.drawable.ms_play, true); it.setOnClickListener { playPause() } })
-            addView(roundBtn(R.drawable.ms_next, false) { step(true) })
+            addView(prevBtn.also { style(it, R.drawable.ms_prev, false); it.setOnClickListener { if (listenMode) Listen.skip(false) else step(false) } })
+            addView(playBtn.also { style(it, R.drawable.ms_play, true); it.setOnClickListener { if (listenMode) Listen.playPause() else playPause() } })
+            addView(nextBtn.also { style(it, R.drawable.ms_next, false); it.setOnClickListener { if (listenMode) Listen.skip(true) else step(true) } })
         })
         addView(favBtn.also {
             style(it, R.drawable.ic_heart, false)
             it.contentDescription = tr("Favourite")
             it.setOnClickListener { station?.let { s -> Radio.setFavourite(context, s, !Radio.isFavourite(context, s)); updateNow() } }
         }, LinearLayout.LayoutParams(dp(56), dp(56)).apply { topMargin = dp(10) })
-        // Sleep timer (5.0): Off → 15 → 30 → 45 → 60 minutes, then the radio pauses.
+        // Podcast speed: 0.75× → 2×.
+        addView(speedBtn.apply {
+            textSize = 14f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; visibility = GONE
+            background = rounded(0x33FFFFFF, 999); setPadding(dp(14), dp(10), dp(14), dp(10)); minHeight = dp(48)
+            setOnClickListener { Listen.nextSpeed(); updateNow() }
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
+        // Sleep timer (5.0): Off → 15 → 30 → 45 → 60 minutes, then the sound pauses.
         addView(sleepBtn.apply {
             textSize = 14f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             background = rounded(0x33FFFFFF, 999); setPadding(dp(14), dp(10), dp(14), dp(10)); minHeight = dp(48)
@@ -133,6 +152,8 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
     }
 
     private fun updateNow() {
+        if (listenMode && Listen.current != null) { updateListenNow(); return }
+        prevBtn.setImageResource(R.drawable.ms_prev); nextBtn.setImageResource(R.drawable.ms_next); speedBtn.visibility = GONE
         val s = station
         nowName.text = s?.name ?: tr("Radio")
         nowSong.text = RadioPlayer.errorText ?: RadioPlayer.song ?: if (s == null) tr("Pick a station on the right") else ""
@@ -148,13 +169,103 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
         favBtn.setImageResource(if (s != null && Radio.isFavourite(context, s)) R.drawable.ic_heart_filled else R.drawable.ic_heart)
     }
 
+    private fun updateListenNow() {
+        val it = Listen.current ?: return
+        val pod = it.id.startsWith(Listen.PODCAST)
+        nowName.text = it.title
+        nowSong.text = it.subtitle
+        val pos = Listen.positionMs / 1000; val dur = Listen.durationMs / 1000
+        nowDetails.text = if (dur > 0) "%d:%02d / %d:%02d".format(pos / 60, pos % 60, dur / 60, dur % 60) else ""
+        if (logo.tag != it.art) { logo.tag = it.art; if (it.art != null) Images.load(it.art, logo) else logo.setImageResource(if (pod) R.drawable.ms_mic else R.drawable.ms_music) }
+        playBtn.setImageResource(if (Listen.isOn) R.drawable.ms_pause else R.drawable.ms_play)
+        prevBtn.setImageResource(if (pod) R.drawable.ms_replay30 else R.drawable.ms_prev)
+        nextBtn.setImageResource(if (pod) R.drawable.ms_forward30 else R.drawable.ms_next)
+        favBtn.visibility = INVISIBLE
+        speedBtn.visibility = if (pod) VISIBLE else GONE
+        speedBtn.text = tr("Speed %1\$s×", if (Listen.speed % 1f == 0f) Listen.speed.toInt().toString() else Listen.speed.toString())
+        val left = app.layby.core.SleepTimer.minutesLeft()
+        sleepBtn.text = if (left > 0) tr("Sleep timer: %1\$s min", left.toString()) else tr("Sleep timer: off")
+        sleepBtn.visibility = VISIBLE
+    }
+
+    private fun playListen(items: List<Listen.Item>, i: Int) {
+        listenMode = true
+        Listen.play(context, items, i)
+        updateNow(); if (visibility == VISIBLE) render()
+    }
+
+    /** Podcasts and your music come from the phone's database: read off the main thread ([fetch]), then drawn. */
+    private fun <T> showDb(key: String, fetch: () -> T, build: (T) -> List<View>, empty: String) {
+        val ready = dbData
+        if (key == loadedFor && ready != null) {
+            @Suppress("UNCHECKED_CAST") val rows = try { build(ready as T) } catch (_: Exception) { emptyList() }
+            if (rows.isEmpty()) listBox.addView(label(empty, 15f, color = 0xFFDDDDDD.toInt()))
+            rows.forEach { listBox.addView(it, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(6) }) }
+            return
+        }
+        listBox.addView(label(tr("Loading…"), 15f, color = 0xFF9AA0B8.toInt()))
+        loadedFor = key; dbData = null
+        Net.io.execute {
+            val d: Any = try { fetch() as Any } catch (_: Exception) { emptyList<Any>() }
+            Net.main.post { if (loadedFor == key) { dbData = d; if (visibility == VISIBLE) render() } }
+        }
+    }
+    private var dbData: Any? = null
+
+    private fun itemRow(title: String, sub: String, art: String?, icon: Int, current: Boolean, onClick: () -> Unit): View = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64)
+        setPadding(dp(10), dp(8), dp(10), dp(8))
+        background = rounded(if (current) 0xFF2B3354.toInt() else 0xFF181C2E.toInt(), 12)
+        addView(ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP; background = rounded(0xFF22283F.toInt(), 10); clipToOutline = true
+            if (art != null) Images.load(art, this) else { setImageResource(icon); setColorFilter(Color.WHITE); setPadding(dp(10), dp(10), dp(10), dp(10)) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(12) })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label(title, 16f, bold = true).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+            if (sub.isNotBlank()) addView(label(sub, 12f, color = 0xFF9AA0B8.toInt()).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+        }, LinearLayout.LayoutParams(0, WRAP, 1f))
+        setOnClickListener { onClick() }
+    }
+
+    private fun renderPodcasts() {
+        val f = feed
+        val c = context
+        if (f == null) {
+            showDb("pods", { Podcasts.subscriptions(c) }, { subs: List<app.layby.core.db.Feed> ->
+                subs.map { sub -> itemRow(sub.title, sub.author, sub.art.ifBlank { null }, R.drawable.ms_mic, false) { feed = sub; render() } }
+            }, tr("No podcasts yet. On the phone: Layby › Explore › Podcasts, then Follow."))
+        } else {
+            listBox.addView(label("‹  " + f.title, 17f, bold = true).apply { setPadding(0, dp(4), 0, dp(8)); setOnClickListener { feed = null; render() } })
+            showDb("pod:" + f.id, { Podcasts.episodes(c, f.id) }, { eps: List<app.layby.core.db.Episode> ->
+                val items = eps.map { Podcasts.asItem(it, f) }
+                eps.mapIndexed { i, e ->
+                    val d = e.durationMs?.let { " · " + (it / 60_000) + " min" }.orEmpty()
+                    val state = if (e.played) tr("Played") else if (e.positionMs > 0) tr("Started") else ""
+                    val date = if (e.pubDate > 0) java.text.DateFormat.getDateInstance().format(java.util.Date(e.pubDate)) else ""
+                    itemRow(e.title, listOf(date + d, state).filter { it.isNotBlank() }.joinToString(" · "), null, R.drawable.ms_mic,
+                        Listen.current?.id == items[i].id) { playListen(items, i) }
+                }
+            }, tr("No episodes in this podcast."))
+        }
+    }
+
+    private fun renderMusic() {
+        val c = context
+        showDb("music", { LocalMusic.all(c) }, { tracks: List<app.layby.core.db.Track> ->
+            val items = tracks.map { LocalMusic.asItem(it) }
+            tracks.mapIndexed { i, t -> itemRow(t.title, listOf(t.artist, t.album).filter { it.isNotBlank() }.joinToString(" · "), null, R.drawable.ms_music,
+                Listen.current?.id == items[i].id) { playListen(items, i) } }
+        }, tr("No music yet. On the phone: Layby › Explore › My music, then Add a folder."))
+    }
+
     private fun render() {
         updateNow()
         val c = context
         listBox.removeAllViews()
         listBox.setPadding(dp(18), dp(14), dp(18), dp(20))
-        listBox.addView(label(tr("Radio"), 22f, bold = true))
-        listBox.addView(label(tr("Stations from around the world (Radio Browser). Search by name with the keyboard button on the left."), 13f, color = 0xFF9AA0B8.toInt())
+        listBox.addView(label(tr("Listen"), 22f, bold = true))
+        listBox.addView(label(tr("Radio stations from around the world (Radio Browser), your podcasts and your music. Search stations with the keyboard button on the left."), 13f, color = 0xFF9AA0B8.toInt())
             .apply { setPadding(0, dp(4), 0, dp(6)) })
 
         val home = Radio.homeCountry()
@@ -162,6 +273,8 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
         fun chip(t: String, on: Boolean, click: () -> Unit) = chips.addView(chipView(t, on, click), LinearLayout.LayoutParams(WRAP, WRAP).apply { rightMargin = dp(8) })
         chip(tr("Favourites"), tab == Tab.FAVOURITES) { tab = Tab.FAVOURITES; render() }
         chip(tr("Recent"), tab == Tab.RECENT) { tab = Tab.RECENT; render() }
+        chip(tr("Podcasts"), tab == Tab.PODCASTS) { tab = Tab.PODCASTS; feed = null; loadedFor = ""; render() }
+        chip(tr("My music"), tab == Tab.MUSIC) { tab = Tab.MUSIC; loadedFor = ""; render() }
         chip(tr("Top in %1\$s", Radio.countryName(home)), tab == Tab.TOP) { tab = Tab.TOP; render() }
         Radio.GENRES.forEach { g -> chip(g, tab == Tab.GENRE && genre == g) { tab = Tab.GENRE; genre = g; render() } }
         if (tab == Tab.SEARCH) chip("“$query”", true) {}
@@ -170,6 +283,8 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
         when (tab) {
             Tab.FAVOURITES -> show(Radio.favourites(c), tr("No favourites yet: tap ♥ on a station to keep it here. Next and previous on the steering wheel move through your favourites."))
             Tab.RECENT -> show(Radio.recent(c), tr("Stations you play show up here."))
+            Tab.PODCASTS -> renderPodcasts()
+            Tab.MUSIC -> renderMusic()
             else -> {
                 val key = when (tab) { Tab.TOP -> "top:$home"; Tab.GENRE -> "genre:$genre:$home"; else -> "search:$query" }
                 if (key == loadedFor && !loading) { show(list, if (tab == Tab.SEARCH) tr("No station found. Try fewer words or another spelling.") else tr("No stations found.")); return }

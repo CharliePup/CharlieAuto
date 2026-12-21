@@ -1,5 +1,6 @@
 package app.layby
 
+import app.layby.core.Playback
 import android.content.Context
 import android.media.MediaMetadata
 import android.media.session.MediaSession
@@ -28,7 +29,7 @@ object CarMedia {
             if (ui == null) {
                 // No car screen: Android Auto's media list may still be playing the radio (5.0).
                 if (!LaybyMediaService.running) { setState(NowInfo.NONE); return }
-                setState(RadioPlayer.nowInfo ?: NowInfo.NONE)
+                setState((if (Playback.owner == "listen") Listen.nowInfo else RadioPlayer.nowInfo) ?: RadioPlayer.nowInfo ?: Listen.nowInfo ?: NowInfo.NONE)
             } else ui.nowInfo { setState(it) }
             handler.postDelayed(this, 2000)
         }
@@ -44,15 +45,16 @@ object CarMedia {
     fun token(c: Context): MediaSession.Token = ensure(c).sessionToken
 
     private var app: Context? = null
+    private fun listenOwns() = Playback.owner == "listen"
 
     private fun ensure(c: Context): MediaSession {
         app = c.applicationContext
         session?.let { return it }
         return MediaSession(c.applicationContext, "Layby").apply {
             setCallback(object : MediaSession.Callback() {
-                override fun onPlay() { carPausedAt = 0L; val u = CarController.ui; if (u != null) u.carKey(play = true) else app?.let { RadioPlayer.setPlaying(it, true) } }
-                override fun onPause() { carPaused(); val u = CarController.ui; if (u != null) u.carKey(play = false) else RadioPlayer.pause() }
-                override fun onStop() { carPaused(); val u = CarController.ui; if (u != null) u.carKey(play = false) else RadioPlayer.pause() }
+                override fun onPlay() { carPausedAt = 0L; val u = CarController.ui; if (u != null) u.carKey(play = true) else if (listenOwns()) Listen.setPlaying(true) else app?.let { RadioPlayer.setPlaying(it, true) } }
+                override fun onPause() { carPaused(); val u = CarController.ui; if (u != null) u.carKey(play = false) else { RadioPlayer.pause(); Listen.pause() } }
+                override fun onStop() { carPaused(); val u = CarController.ui; if (u != null) u.carKey(play = false) else { RadioPlayer.pause(); Listen.pause() } }
                 // Some cars' mute button pauses on the first press but sends only a "mute" key on the second
                 // (feedback: Dacia Jogger). If the car paused the video, that second key plays it again.
                 override fun onMediaButtonEvent(i: android.content.Intent): Boolean {
@@ -70,12 +72,13 @@ object CarMedia {
                     // A station picked in Android Auto's media list (5.0).
                     val c = app
                     val found = if (c != null) LaybyMediaService.station(c, mediaId) else null
+                    if (c != null && found == null && LaybyMediaService.playListen(c, mediaId)) return
                     if (c == null || found == null) { onPlay(); return }
                     val u = CarController.ui
                     if (u != null) u.playRadio(found.first, found.second) else RadioPlayer.play(c, found.first, found.second)
                 }
-                override fun onSkipToNext() { val u = CarController.ui; if (u != null) u.carKey(skip = 1) else app?.let { RadioPlayer.step(it, true) } }
-                override fun onSkipToPrevious() { val u = CarController.ui; if (u != null) u.carKey(skip = -1) else app?.let { RadioPlayer.step(it, false) } }
+                override fun onSkipToNext() { val u = CarController.ui; if (u != null) u.carKey(skip = 1) else if (listenOwns()) Listen.skip(true) else app?.let { RadioPlayer.step(it, true) } }
+                override fun onSkipToPrevious() { val u = CarController.ui; if (u != null) u.carKey(skip = -1) else if (listenOwns()) Listen.skip(false) else app?.let { RadioPlayer.step(it, false) } }
                 override fun onFastForward() { CarController.ui?.carKey(skip = 1) }
                 override fun onRewind() { CarController.ui?.carKey(skip = -1) }
             })
