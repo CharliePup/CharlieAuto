@@ -205,10 +205,22 @@ object AaInstall {
         val sp = c.getSharedPreferences("ui", Context.MODE_PRIVATE)
         val at = completedAttempt(c)
         if (at == 0L || sp.getLong("aa_fix_reported", 0L) == at) return
-        sp.edit().putLong("aa_fix_reported", at).putLong("aa_fix_done", at).apply() // the reinstall completed: kept for aa_fix_confirmed
-        if (Diagnostics.installerLooksOk(Diagnostics.installer(c))) sp.edit().putBoolean("aa_next_step", true).apply()
-        Stats.track(c, "aa_fix_result", mapOf("ok" to Diagnostics.installerLooksOk(Diagnostics.installer(c)), "installer" to installerKind(c)))
+        val ok = Diagnostics.installerLooksOk(Diagnostics.installer(c))
+        sp.edit().putLong("aa_fix_reported", at).putLong("aa_fix_done", at) // the reinstall completed: kept for aa_fix_confirmed
+            .putInt("aa_fix_fails", nextFails(sp.getInt("aa_fix_fails", 0), ok)).apply()
+        if (ok) sp.edit().putBoolean("aa_next_step", true).apply()
+        Stats.track(c, "aa_fix_result", mapOf("ok" to ok, "installer" to installerKind(c)))
     }
+
+    /**
+     * Completed reinstalls where Android kept the old installer, in a row. Users on phones that ignore the request
+     * kept retrying (Nubia: 31 attempts from 8 phones in 4 days): after [MAX_FAILS] the card offers "How to" (the install
+     * guide) instead of "Try the fix again".
+     */
+    internal fun nextFails(fails: Int, ok: Boolean): Int = if (ok) 0 else fails + 1
+    internal const val MAX_FAILS = 2
+    internal fun retryAllowed(fails: Int): Boolean = fails < MAX_FAILS
+    fun retryAllowed(c: Context): Boolean = retryAllowed(c.getSharedPreferences("ui", Context.MODE_PRIVATE).getInt("aa_fix_fails", 0))
 
     /** True when the fix ran but Android kept the old installer (some phones ignore the request). */
     fun triedAndFailed(c: Context): Boolean =
@@ -219,12 +231,16 @@ object AaInstall {
 
     /** Opens Android Auto's own settings (where Customize launcher is). */
     /** Brands where Android's own installer is known (2 = confirmed by users) or suspected (1) to ignore "Fix now". */
-    fun brandRisk(): Int {
-        val b = setOf(Build.MANUFACTURER.lowercase(), Build.BRAND.lowercase())
+    fun brandRisk(): Int = brandRiskOf(Build.MANUFACTURER, Build.BRAND)
+
+    /** Pure rule behind [brandRisk]. */
+    internal fun brandRiskOf(manufacturer: String?, brand: String?): Int {
+        val b = setOf(manufacturer.orEmpty().lowercase(), brand.orEmpty().lowercase())
         return when {
             // From the fix results over 30 days (19 Dec 2026): Samsung 93/106 works; Pixel 2/35, Xiaomi 9/36,
             // Motorola 4/19, OPPO 2/11, OnePlus 1/8, Nothing 0/8, Nubia 0/7, realme 2/6: Shizuku first there.
-            b.any { it in setOf("google", "xiaomi", "redmi", "poco", "motorola", "oppo", "oneplus", "nothing", "nubia", "realme", "doogee") } -> 2
+            // 21 Dec 2026 (4.0.0 rollout, 4 days): Oukitel 0/6 installs (13 attempts), added.
+            b.any { it in setOf("google", "xiaomi", "redmi", "poco", "motorola", "oppo", "oneplus", "nothing", "nubia", "realme", "doogee", "oukitel") } -> 2
             b.any { it in setOf("honor", "vivo") } -> 1
             else -> 0
         }

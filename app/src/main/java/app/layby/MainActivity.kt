@@ -287,7 +287,7 @@ class MainActivity : AppCompatActivity() {
                 })
                 addView(LinearLayout(this@MainActivity).apply {
                     setPadding(0, u.dp(8), 0, 0)
-                    if (skipFix) addView(u.pill(tr(if (failed) "Try the fix again" else "Try the fix anyway"), PhoneUi.BLUE) { AaInstall.start(this@MainActivity) },
+                    if (skipFix && !(failed && !AaInstall.retryAllowed(this@MainActivity))) addView(u.pill(tr(if (failed) "Try the fix again" else "Try the fix anyway"), PhoneUi.BLUE) { AaInstall.start(this@MainActivity) },
                         LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
                     else addView(u.pill(tr("How to"), PhoneUi.BLUE) {
                         val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
