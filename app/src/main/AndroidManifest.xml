@@ -171,6 +171,7 @@
         <activity
             android:name=".PhoneWebActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
+        <activity android:name=".WelcomeActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".RadioActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".TeamsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".TilesActivity" android:exported="false" />

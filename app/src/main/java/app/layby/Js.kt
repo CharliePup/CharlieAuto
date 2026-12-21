@@ -144,6 +144,9 @@ object Js {
      * Car screen: tapping a text box (sign-in email, search…) opens the car's keyboard. Only right after a
      * tap, so a page that puts the cursor in a box by itself doesn't pop the keyboard up.
      */
+    /** Is there a visible password box on the page (a sign-in form)? */
+    const val HAS_PASSWORD_BOX = "(function(){var p=document.querySelectorAll('input[type=password]');for(var i=0;i<p.length;i++){var r=p[i].getBoundingClientRect();if(r.width>0&&r.height>0)return true}return false})()"
+
     /**
      * Car screen: tells Layby when a real programme starts playing (not a short clip or a muted preview), so
      * "Videos fill the screen" can take the whole car screen. Once per video element.

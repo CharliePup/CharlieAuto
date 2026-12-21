@@ -55,6 +55,16 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
      */
     private val webBar = LinearLayout(ctx)
     private val webBarTitle = TextView(ctx)
+    private val signInOnPhone = TextView(ctx)
+    /** Every 3 s while a service's page is in front: does it show a password box? Then offer to sign in on the phone. */
+    private val signInWatch = object : Runnable {
+        override fun run() {
+            val pageInFront = focusPanel() == null && web.url != null && !isDriving
+            if (!pageInFront) signInOnPhone.visibility = GONE
+            else web.evaluateJavascript(Js.HAS_PASSWORD_BOX) { r -> signInOnPhone.visibility = if (r == "true") VISIBLE else GONE }
+            postDelayed(this, 3000)
+        }
+    }
     private val saver = ScreensaverView(ctx) { showHome() }.apply { visibility = GONE }
     private val mirror = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = GONE }
     private val mirrorHint = TextView(ctx)
@@ -94,6 +104,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             setPadding(dp(16), 0, dp(16), 0)
             addView(webBarTitle.apply { setTextColor(0xFFB8B8C8.toInt()); textSize = 15f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
                 LinearLayout.LayoutParams(0, WRAP, 1f))
+            // On a sign-in form: do it on the phone instead, where the password manager can fill it in.
+            addView(signInOnPhone.apply {
+                text = tr("Sign in on your phone"); textSize = 15f; setTextColor(Color.WHITE); visibility = GONE
+                background = rounded(0xFF3D7BFF.toInt(), dp(16).toFloat())
+                setPadding(dp(16), dp(6), dp(16), dp(6))
+                setOnClickListener { openSignInOnPhone() }
+            }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(10) })
             // Space on the right is left empty on purpose: that's where Android Auto's button sits.
             addView(View(ctx), LinearLayout.LayoutParams(dp(90), 1))
         }
@@ -333,6 +350,23 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideFullscreen()
         try { cb?.onCustomViewHidden() } catch (_: Exception) {}
     }
+
+    /**
+     * Opens this page on the phone (Layby's sign-in browser, which shares its sign-ins with the car), so the phone's
+     * password manager can fill it in. When it closes, the car's page reloads already signed in.
+     */
+    fun openSignInOnPhone() {
+        val url = web.url ?: return
+        val i = android.content.Intent(context, PhoneWebActivity::class.java)
+            .putExtra("url", url).putExtra("name", webBarTitle.text?.toString()).putExtra("desktop", desktop).putExtra("fromCar", true)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        val opts = android.app.ActivityOptions.makeBasic().setLaunchDisplayId(android.view.Display.DEFAULT_DISPLAY).toBundle()
+        try { context.applicationContext.startActivity(i, opts); android.widget.Toast.makeText(context, tr("Opened on your phone: sign in there, then come back"), android.widget.Toast.LENGTH_LONG).show() }
+        catch (_: Exception) { android.widget.Toast.makeText(context, tr("Unlock your phone, then try again"), android.widget.Toast.LENGTH_LONG).show() }
+    }
+
+    /** Back from signing in on the phone: the page picks up the new sign-in. */
+    fun reloadAfterPhoneSignIn() { if (web.url != null) web.reload() }
 
     private fun showWeb() {
         home.visibility = GONE
@@ -1703,6 +1737,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val mirrorListener: (Boolean) -> Unit = { updateMirrorHint() }
 
     override fun onDetachedFromWindow() {
+        removeCallbacks(signInWatch)
         Night.listeners.remove(nightListener)
         Mirror.listeners.remove(mirrorListener)
         // The car screen is closing (unplugged): nothing may keep playing or running unseen on the phone.
@@ -1724,6 +1759,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         Night.listeners.add(nightListener)
+        removeCallbacks(signInWatch); postDelayed(signInWatch, 3000)
         if (mirrorListener !in Mirror.listeners) Mirror.listeners.add(mirrorListener)
         web.onResume()
         if (lyrics.visibility == VISIBLE) lyrics.start()

@@ -176,7 +176,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (carUi == null && Sites.isFirstRun(this)) { startActivity(Intent(this, ServicesActivity::class.java)); Sites.save(this, Sites.load(this)) }
+        // First time: the welcome and set-up wizard (it marks the first run as done, even if skipped).
+        if (carUi == null && WelcomeActivity.shouldShow(this)) startActivity(Intent(this, WelcomeActivity::class.java))
+        else if (carUi == null && Sites.isFirstRun(this)) Sites.save(this, Sites.load(this))
         if (carUi == null) AaInstall.resumePending(this)
         if (carUi == null) render()
         if (carUi == null && onPad) pad?.start()
