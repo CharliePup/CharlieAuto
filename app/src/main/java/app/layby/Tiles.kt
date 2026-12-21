@@ -16,7 +16,7 @@ object Tiles {
 
     private val BUILT_IN = listOf(
         "b:tv" to "Live TV", "b:radio" to "Radio", "b:podcasts" to "Podcasts", "b:music" to "My music", "b:spotify" to "Spotify · Lyrics", "b:books" to "Books",
-        "b:remoteplay" to "Phone screen", "b:saver" to "Screensaver", "b:videos" to "Phone videos", "b:spaceship" to "Spaceship mode", "b:games" to "Games", "b:retro" to "Retro console", "b:media" to "My media",
+        "b:remoteplay" to "Phone screen", "b:saver" to "Screensaver", "b:pause" to "Break", "b:videos" to "Phone videos", "b:spaceship" to "Spaceship mode", "b:games" to "Games", "b:retro" to "Retro console", "b:media" to "My media",
     )
 
     /** Every tile that could be on the car, in your order. */
@@ -60,6 +60,7 @@ object Tiles {
         Section("b:retro", "Retro console", "Your own NES, Game Boy and GBA games"),
         Section("b:spaceship", "Cockpit", "Spaceship mode and the drive view"),
         Section("b:saver", "Screensaver", "Aerial videos while you wait"),
+        Section("b:pause", "Break", "A break timer, ambience and your photos; charging in EV mode"),
         Section("x:phone", "Phone apps and screen", "Your phone's apps and the whole phone screen on the car"),
         Section("x:sport", "Sport", "Your teams' next games on the car's home"),
     )

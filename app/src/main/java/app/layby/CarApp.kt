@@ -225,9 +225,12 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
                 (d.fuelPercent.takeIf { it.status == CarValue.STATUS_SUCCESS }?.value
                     ?: d.batteryPercent.takeIf { it.status == CarValue.STATUS_SUCCESS }?.value)?.let { CarController.energyPercent = it }
                 d.rangeRemainingMeters.takeIf { it.status == CarValue.STATUS_SUCCESS }?.value?.let { CarController.rangeMeters = it }
+                // 5.0 EV mode: the battery on its own, for the charging card (a plug-in hybrid also has fuel).
+                d.batteryPercent.takeIf { it.status == CarValue.STATUS_SUCCESS }?.value?.let { Pause.battery(carContext, it) }
             }
             info.addEnergyLevelListener(ex, e); energyListener = e
         } catch (_: Exception) {}
+        startEvStatus(info, ex)
         // 5.0 EV mode: what the car runs on, only as a suggestion for the welcome steps (the user's answer always wins).
         try {
             info.fetchEnergyProfile(ex) { p ->
@@ -239,11 +242,33 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
         } catch (_: Exception) {}
     }
 
+    private var evListener: OnCarDataAvailableListener<*>? = null
+
+    /** Charging cable in or not, where the car shares it (experimental in the Car App Library; silently nothing otherwise). */
+    @androidx.annotation.OptIn(androidx.car.app.annotations.ExperimentalCarApi::class)
+    private fun startEvStatus(info: androidx.car.app.hardware.info.CarInfo, ex: java.util.concurrent.Executor) {
+        try {
+            val l = OnCarDataAvailableListener<androidx.car.app.hardware.info.EvStatus> { d ->
+                Pause.plugged = d.evChargePortConnected.takeIf { it.status == CarValue.STATUS_SUCCESS }?.value
+            }
+            info.addEvStatusListener(ex, l); evListener = l
+        } catch (_: Throwable) {}
+    }
+
+    @androidx.annotation.OptIn(androidx.car.app.annotations.ExperimentalCarApi::class)
+    @Suppress("UNCHECKED_CAST")
+    private fun stopEvStatus(info: androidx.car.app.hardware.info.CarInfo) {
+        val l = evListener as? OnCarDataAvailableListener<androidx.car.app.hardware.info.EvStatus> ?: return
+        try { info.removeEvStatusListener(l) } catch (_: Throwable) {}
+        evListener = null
+    }
+
     private fun stopSpeed() {
         try {
             val info = carContext.getCarService(CarHardwareManager::class.java).carInfo
             mileageListener?.let { info.removeMileageListener(it) }
             energyListener?.let { info.removeEnergyLevelListener(it) }
+            stopEvStatus(info)
         } catch (_: Exception) {}
         mileageListener = null; energyListener = null
         val l = speedListener ?: return

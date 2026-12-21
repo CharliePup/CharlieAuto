@@ -112,6 +112,8 @@ object Permissions {
     fun kinds() = listOf(
         Kind("tv_health", tr("Live TV sources"), tr("When a playlist stops working or is about to expire")),
         Kind("updates", tr("New Layby versions"), tr("When an update is out")),
+        Kind("pause", tr("Break timer"), tr("When the break you set is over")),
+        Kind("charging", tr("Charging"), tr("When the battery reaches your target (only if the car shares its battery level)")),
     )
     fun kindOn(c: Context, id: String) = c.getSharedPreferences("carhub", Context.MODE_PRIVATE).getBoolean("notify_$id", true)
     fun setKind(c: Context, id: String, on: Boolean) = c.getSharedPreferences("carhub", Context.MODE_PRIVATE).edit().putBoolean("notify_$id", on).apply()

@@ -66,6 +66,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }
     }
     private val saver = ScreensaverView(ctx) { showHome() }.apply { visibility = GONE }
+    private val pause = PauseView(ctx).apply { visibility = GONE }
     private val mirror = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = GONE }
     private val mirrorHint = TextView(ctx)
     private val lyrics = LyricsView(ctx).apply { visibility = GONE; onOpenSpotifyApp = { if (Tiles.on(context, "x:phone")) showMirror(NowPlaying.SPOTIFY) }; onOpenPlayer = { openMusic() } }
@@ -127,6 +128,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         buildMirror()
         addView(mirror, content())
         addView(saver, content()) // tap anywhere to leave
+        addView(pause, content())
         addView(lyrics, content())
         addView(books, content())
         addView(radio, content())
@@ -205,7 +207,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         WebViews.dispose(web)
         removeCallbacks(signInWatch)
         app.layby.core.Playback.unregister("car")
-        books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy()
+        books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy(); pause.stop()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -223,7 +225,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     /** The panel on top of everything, or null when the web page is what's showing. */
     fun focusPanel(): View? {
         if (cover.visibility == VISIBLE) return cover
-        return listOf(games, ship, media, videos, books, radio, lyrics, saver, mirror, fullscreen, tv, home).firstOrNull { it.visibility == VISIBLE }
+        return listOf(games, ship, media, videos, books, radio, lyrics, saver, pause, mirror, fullscreen, tv, home).firstOrNull { it.visibility == VISIBLE }
     }
     /** The page is open as the computer version of the site. */
     val webDesktop: Boolean get() = desktop
@@ -237,7 +239,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         lastOwn = null // something new takes over the players
         Stats.track(context, "service_open", mapOf("service" to Stats.serviceName(url)))
         exitFullscreen()
-        hideSaver()
+        hideSaver(); hidePause()
         hideMirror()
         hideLyrics()
         hideBooks(pause = true)
@@ -263,7 +265,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (isDriving) { showHome(); return } // Live TV is for when you're parked: the driving screen instead
         Stats.track(context, "feature_open", mapOf("feature" to "live_tv"))
         exitFullscreen()
-        hideSaver()
+        hideSaver(); hidePause()
         hideMirror()
         hideLyrics()
         hideBooks(pause = true)
@@ -297,6 +299,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             key == "b:retro" -> showRetro()
             key == "b:spaceship" -> showShip()
             key == "b:saver" -> showSaver()
+            key == "b:pause" -> showPause()
             key == "b:spotify" -> showLyrics()
             key == "b:books" -> showBooks()
             key == "b:radio" -> showRadio()
@@ -328,7 +331,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         closeMusic()
         exitFullscreen()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideBooks(pause = false) // the reading carries on, like a radio
         hideRadio(pause = false)
@@ -394,7 +397,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (ship.visibility == VISIBLE) { showHome(); return }
         if (games.visibility == VISIBLE) { if (!games.back()) showHome(); return }
         if (lyrics.visibility == VISIBLE) { if (!lyrics.back()) showHome(); return }
-        if (mirror.visibility == VISIBLE || saver.visibility == VISIBLE || lyrics.visibility == VISIBLE) { showHome(); return }
+        if (mirror.visibility == VISIBLE || saver.visibility == VISIBLE || pause.visibility == VISIBLE || lyrics.visibility == VISIBLE) { showHome(); return }
         if (tv.visibility == VISIBLE) { if (!tv.back()) showHome(); return }
         when {
             fullscreen.visibility == VISIBLE -> { fsCallback?.onCustomViewHidden(); hideFullscreen() }
@@ -419,7 +422,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** Back from the car's controls. Returns false when there's nothing to go back to (so the app can close). */
     fun handleBack(): Boolean {
-        if (mirror.visibility == VISIBLE || saver.visibility == VISIBLE || lyrics.visibility == VISIBLE || books.visibility == VISIBLE || radio.visibility == VISIBLE || videos.visibility == VISIBLE || media.visibility == VISIBLE || ship.visibility == VISIBLE || games.visibility == VISIBLE || tv.visibility == VISIBLE) { back(); return true }
+        if (mirror.visibility == VISIBLE || saver.visibility == VISIBLE || pause.visibility == VISIBLE || lyrics.visibility == VISIBLE || books.visibility == VISIBLE || radio.visibility == VISIBLE || videos.visibility == VISIBLE || media.visibility == VISIBLE || ship.visibility == VISIBLE || games.visibility == VISIBLE || tv.visibility == VISIBLE) { back(); return true }
         if (fullscreen.visibility != VISIBLE && home.visibility == VISIBLE && web.url == null) return false
         if (fullscreen.visibility != VISIBLE && home.visibility == VISIBLE) return false
         back()
@@ -746,6 +749,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // The drive view is free while moving; once parked, the full cockpit needs Premium (or an earlier Layby).
         if (!driving && ship.visibility == VISIBLE && !Premium.shipIncluded(context)) showShip()
         if (driving) hideGames() // games are for when you're parked
+        if (driving && pause.visibility == VISIBLE) showHome() // the break screen is for when you're parked; the timer keeps running
         setCover((driving && ship.visibility != VISIBLE) || (!driving && musicOpen))
         // A link sent from the phone while moving opens once parked.
         if (!driving) CarController.pendingLink?.let { (u, d) -> CarController.pendingLink = null; post { open(u, d) } }
@@ -1087,7 +1091,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 t.key.startsWith("s:") -> tr("Streaming")
                 t.key == "b:media" -> tr("My media")
                 t.key == "b:games" || t.key == "b:retro" -> tr("Games")
-                t.key == "b:spaceship" || t.key == "b:saver" -> tr("Extras")
+                t.key == "b:spaceship" || t.key == "b:saver" || t.key == "b:pause" -> tr("Extras")
                 else -> tr("Phone")
             }
             sections[sec]?.add(homeTile(t, hp))
@@ -1409,7 +1413,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         Stats.track(context, "feature_open", mapOf("feature" to "spotify"))
         exitFullscreen()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideBooks(pause = true)
         hideRadio(pause = true)
         hideVideos()
@@ -1484,14 +1488,14 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         driveMusic.setLyricsAllowed(!sectionOff("b:spotify"))
         driveViewButton?.visibility = if (sectionOff("b:spaceship")) GONE else VISIBLE
         val open = listOf(tv to "b:tv", radio to "b:radio", lyrics to "b:spotify", books to "b:books", videos to "b:videos", media to "b:media",
-            ship to "b:spaceship", saver to "b:saver", mirror to "b:remoteplay")
+            ship to "b:spaceship", saver to "b:saver", pause to "b:pause", mirror to "b:remoteplay")
         val game = GameInput.current
         val gameKey = if (game?.mode == Game.RETRO) "b:retro" else "b:games"
         // the web page stays loaded under the other screens: a service's page is "open" only when nothing covers it
         if (sectionOff("x:streaming")) { find = null; findPick = null } // a search belongs to Streaming
         val pageOff = streamingPageOff()
         if (pageOff) web.evaluateJavascript(Js.PAUSE_ALL, null)
-        val pageShown = pageOff && listOf(games, ship, media, videos, books, radio, lyrics, saver, mirror, tv, home).none { it.visibility == VISIBLE }
+        val pageShown = pageOff && listOf(games, ship, media, videos, books, radio, lyrics, saver, pause, mirror, tv, home).none { it.visibility == VISIBLE }
         if (sectionOff("b:books")) books.pause() // an audiobook stops with its section
         if (sectionOff("b:radio")) radio.pause()
         if (sectionOff("b:videos")) videos.pause()
@@ -1517,7 +1521,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         Stats.track(context, "feature_open", mapOf("feature" to "games"))
         exitFullscreen()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideBooks(pause = true)
         hideRadio(pause = true)
@@ -1548,7 +1552,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         Stats.track(context, "feature_open", mapOf("feature" to "spaceship", "driving" to isDriving))
         exitFullscreen()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideBooks(pause = false) // an audiobook or a page's sound can carry on
         hideRadio(pause = false)
@@ -1577,7 +1581,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideShip()
         hideGames()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideBooks(pause = true)
         hideRadio(pause = true)
@@ -1612,7 +1616,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideShip()
         hideGames()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideBooks(pause = true)
         hideRadio(pause = true)
@@ -1646,7 +1650,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideShip()
         hideGames()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideVideos()
         hideMedia()
@@ -1666,7 +1670,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideShip()
         hideGames()
         hideMirror()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideVideos()
         hideMedia()
@@ -1713,6 +1717,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideMirror() // don't keep sharing the phone's screen unseen underneath
         hideLyrics()
         hideBooks(pause = false) // the screensaver is silent; the reading can go on
+        hidePause()
         hideRadio(pause = false)
         hideVideos()
         hideMedia()
@@ -1725,6 +1730,41 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         saver.visibility = VISIBLE
         saver.start()
     }
+
+    /** The break (5.0): timer, charging in EV mode, ambience, photos. Parked only; the timer and ambience go on after. */
+    fun showPause() {
+        if (sectionOff("b:pause")) { showHome(); return }
+        if (isDriving) { showHome(); return }
+        Stats.track(context, "feature_open", mapOf("feature" to "break"))
+        exitFullscreen()
+        hideMirror()
+        hideLyrics()
+        hideBooks(pause = false)
+        hideRadio(pause = false)
+        hideVideos()
+        hideMedia()
+        hideShip()
+        hideGames()
+        hideSaver()
+        web.evaluateJavascript(Js.PAUSE_ALL, null)
+        hideTv()
+        home.visibility = GONE
+        ambient.visibility = GONE
+        pause.visibility = VISIBLE
+        pause.start()
+    }
+
+    private fun hidePause() {
+        if (pause.visibility != VISIBLE) return
+        pause.stop()
+        pause.visibility = GONE
+    }
+
+    /** The break timer ran out: the break screen says so. */
+    fun pauseOver() { if (pause.visibility == VISIBLE) pause.overNow() }
+
+    /** A podcast started from the break screen: the car's buttons and the driving screen control it. */
+    fun listenStarted() { lastOwn = "listen"; books.pause(); videos.pause(); media.pause() }
 
     private fun hideSaver() {
         if (saver.visibility != VISIBLE) return
@@ -1778,7 +1818,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // The car screen is closing (unplugged): nothing may keep playing or running unseen on the phone.
         try { web.evaluateJavascript(Js.PAUSE_ALL, null); web.onPause() } catch (_: Exception) {}
         try { tv.leave() } catch (_: Exception) {}
-        hideMirror(); hideSaver(); hideGames(); hideShip()
+        hideMirror(); hideSaver(); hidePause(); hideGames(); hideShip()
         if (WatchStore.onChange === watchListener) WatchStore.onChange = null
         // Free the audiobook player and stop following Spotify.
         books.release()
@@ -1841,7 +1881,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (sectionOff(if (openApp == null) "b:remoteplay" else "a:$openApp")) { showHome(); return } // turned off in Sections
         Stats.track(context, "feature_open", mapOf("feature" to "phone_screen"))
         exitFullscreen()
-        hideSaver()
+        hideSaver(); hidePause()
         hideLyrics()
         hideBooks(pause = true)
         hideRadio(pause = true)

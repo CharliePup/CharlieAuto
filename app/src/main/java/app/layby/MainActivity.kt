@@ -485,6 +485,10 @@ class MainActivity : AppCompatActivity() {
                     Prefs.sp(this).edit().putString(app.layby.core.CarKind.PREF, kinds[i].first.id).apply(); d.dismiss(); render()
                 }.setNegativeButton(tr("Cancel"), null).show()
         }, u.chevron()))
+        u.addRow(yc, u.row(u.icon(res = if (kind.charging) app.layby.R.drawable.ms_bolt else app.layby.R.drawable.ms_timer),
+            if (kind.charging) tr("Break and charging") else tr("Break"),
+            if (kind.charging) tr("Battery size, charging target and price, break timer, photos") else tr("Break timer and photos"),
+            { startActivity(Intent(this, PauseActivity::class.java)) }, u.chevron()))
         u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_apps), tr("Permissions"), tr("Location, car data, phone videos and more, one at a time"),
             { startActivity(Intent(this, WelcomeActivity::class.java).putExtra(WelcomeActivity.EXTRA_PAGE, WelcomeActivity.P_PERMS)) }, u.chevron()))
         u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_apps), tr("Notifications"), tr("Which ones Layby sends"),

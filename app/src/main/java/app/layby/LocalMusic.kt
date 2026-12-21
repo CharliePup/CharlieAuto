@@ -18,16 +18,24 @@ object LocalMusic {
     const val MAX_TRACKS = 20_000
 
     /** After the picker returns a folder: keep access to it across restarts, then scan it. */
+    private const val FOLDERS = "music_folders"
+
     fun addFolder(c: Context, tree: Uri): Int {
         c.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val sp = Prefs.sp(c); sp.edit().putStringSet(FOLDERS, (sp.getStringSet(FOLDERS, null).orEmpty() + tree.toString()).toSet()).apply()
         return scan(c, tree)
     }
 
-    fun folders(c: Context): List<Uri> = c.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
+    /** Only the folders added here (the photo frame keeps its own), and only while Android still lets Layby read them. */
+    fun folders(c: Context): List<Uri> {
+        val granted = c.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri.toString() }.toSet()
+        return Prefs.sp(c).getStringSet(FOLDERS, null).orEmpty().filter { it in granted }.sorted().map { Uri.parse(it) }
+    }
 
     fun removeFolder(c: Context, tree: Uri) {
         LaybyDb.get(c).music().removeFolder(tree.toString())
-        try { c.contentResolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
+        val sp = Prefs.sp(c); sp.edit().putStringSet(FOLDERS, sp.getStringSet(FOLDERS, null).orEmpty() - tree.toString()).apply()
+        if (Photos.folder(c) != tree) try { c.contentResolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
     }
 
     /** Walks the folder (and its sub-folders), saving songs; songs no longer there are dropped. */

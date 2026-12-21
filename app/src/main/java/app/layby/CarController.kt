@@ -241,6 +241,7 @@ object CarController {
     fun release() {
         visibleArea = null // the next car tells its own
         lastSpeed = null; odometerMeters = null; energyPercent = null; rangeMeters = null // the next screen must not show the last car's numbers
+        Pause.carGone(); Ambience.stop() // the charging readings belong to this car; the ambience ends with the car
         pendingUi = null; simpleKind = "web"
         carryDriving = driving; releasedAt = SystemClock.elapsedRealtime()
         driving = false; speedUnknown = true // a car that doesn't share its speed must not start behind the "driving" cover

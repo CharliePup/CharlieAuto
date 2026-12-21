@@ -108,6 +108,7 @@ object Look {
         key == "b:media" -> TileLook(tr("My media"), R.drawable.ms_folder, MEDIA)
         key == "b:books" -> TileLook(tr("Books"), R.drawable.ms_book, BOOKS)
         key == "b:saver" -> TileLook(tr("Screensaver"), R.drawable.ms_landscape, SAVER)
+        key == "b:pause" -> TileLook(tr("Break"), R.drawable.ms_timer, BOOKS)
         key == "b:videos" -> TileLook(tr("Phone videos"), R.drawable.ms_video, MEDIA)
         key == "b:remoteplay" -> TileLook(tr("Phone screen"), R.drawable.ms_screen, PHONE)
         key.startsWith("a:") -> TileLook(label, R.drawable.ms_apps, PHONE)

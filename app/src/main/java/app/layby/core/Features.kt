@@ -25,6 +25,7 @@ object Features {
         Feature("b:retro", Family.PLAY, true),
         Feature("b:spaceship", Family.RELAX, false),
         Feature("b:saver", Family.RELAX, true),
+        Feature("b:pause", Family.RELAX, true),
         Feature("x:phone", Family.HOME, true),
         Feature("x:sport", Family.HOME, false),
     )

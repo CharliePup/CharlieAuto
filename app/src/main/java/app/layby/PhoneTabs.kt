@@ -46,6 +46,7 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
             ),
             Family.RELAX to listOf(
                 Entry("b:spaceship", tr("Cockpit"), tr("Painted dashboards with live gauges"), R.drawable.ms_rocket) { go(CockpitPickerActivity::class.java) },
+                Entry("b:pause", tr("Break"), tr("A break timer, ambience and your photos; charging in EV mode"), R.drawable.ms_timer) { go(PauseActivity::class.java) },
                 Entry("b:saver", tr("Screensaver"), tr("Aerial videos while you wait"), R.drawable.ms_landscape) { go(ScreensaverSettingsActivity::class.java) },
             ),
             Family.HOME to listOf(
