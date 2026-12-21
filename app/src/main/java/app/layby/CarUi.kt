@@ -1053,20 +1053,19 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         }
 
         // 5.0: Watch / Listen / Play / Relax. A tap shows only that family's tiles; All shows everything as before.
-        homeContent.addView(HorizontalScrollView(c).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(LinearLayout(c).apply {
-                listOf(null to tr("All"), app.layby.core.Family.WATCH to tr("Watch"), app.layby.core.Family.LISTEN to tr("Listen"),
-                    app.layby.core.Family.PLAY to tr("Play"), app.layby.core.Family.RELAX to tr("Relax")).forEach { (f, name) ->
-                    val on = homeFamily == f
-                    addView(label(name, 17f, bold = true, color = if (on) Color.BLACK else hp.text).apply {
-                        gravity = Gravity.CENTER; minHeight = dp(56); minWidth = dp(96)
-                        setPadding(dp(20), dp(8), dp(20), dp(8))
-                        background = rounded(if (on) 0xFFFFC46B.toInt() else hp.card, dp(99).toFloat())
-                        setOnClickListener { homeFamily = f; rebuildHome() }
-                    }, LinearLayout.LayoutParams(WRAP, WRAP).apply { rightMargin = dp(10) })
-                }
-            })
+        // Five equal chips across the width (narrow and tall car screens included), the text shrinking to fit.
+        homeContent.addView(LinearLayout(c).apply {
+            listOf(null to tr("All"), app.layby.core.Family.WATCH to tr("Watch"), app.layby.core.Family.LISTEN to tr("Listen"),
+                app.layby.core.Family.PLAY to tr("Play"), app.layby.core.Family.RELAX to tr("Relax")).forEachIndexed { i, (f, name) ->
+                val on = homeFamily == f
+                addView(label(name, 17f, bold = true, color = if (on) Color.BLACK else hp.text).apply {
+                    gravity = Gravity.CENTER; maxLines = 1; minHeight = dp(56)
+                    setAutoSizeTextTypeUniformWithConfiguration(10, 17, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+                    setPadding(dp(4), dp(8), dp(4), dp(8))
+                    background = rounded(if (on) 0xFFFFC46B.toInt() else hp.card, dp(99).toFloat())
+                    setOnClickListener { homeFamily = f; rebuildHome() }
+                }, LinearLayout.LayoutParams(0, dp(56), 1f).apply { if (i > 0) leftMargin = dp(8) })
+            }
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
 
         // The tiles, grouped into sections (in the order chosen on the phone within each section): a round
