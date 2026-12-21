@@ -11,7 +11,7 @@ about it, and turning it off also deletes anything not yet sent.
 
 **What is sent**
 
-- which features are opened (Live TV, Spotify, Books, Phone videos, Spaceship mode, phone screen, screensaver);
+- which features are opened (Live TV, Spotify, Books, Phone videos, Spaceship mode, phone screen, screensaver, and from 4.1.0-beta8 Radio, counted when a station starts; never which station);
 - which **built-in** services are opened (for example "Netflix"); websites you added yourself are only counted as "custom";
 - car sessions: when one starts, how many minutes it lasts, and the car screen's size; from 4.1.0-beta5 also its density (dpi), Layby's car text size and the margins set in Settings › Car screen margins, so Layby's car screen can be tested at the sizes cars really use;
 - a daily "active" ping with a few counts (how many services, TV channels, teams and phone apps you set up);
@@ -104,6 +104,10 @@ Entering a Premium code sends the code and an anonymous fingerprint of your phon
 - Layby connects to the services you open, the same way a browser does. Their own privacy policies apply.
 - It checks GitHub for new versions, and uses free public sources when you use those features: LRCLIB
   (lyrics), LibriVox and Project Gutenberg (books), ESPN and Jolpica (sports schedules).
+- Radio (from 4.1.0-beta8): the station lists come from Radio Browser (radio-browser.info), which receives only what
+  you ask for: your country (from the phone's region setting, not your location), a genre or the words you search.
+  Layby doesn't use its play or vote counters, so it isn't told which stations you listen to. The sound comes
+  straight from each station's own server, like a website you open. Favourites and recent stations stay on your phone.
 - Your sign-ins, playlists and settings stay on your phone. A settings backup is a file you save yourself.
 
 Questions: open an issue on [GitHub](https://github.com/macchinina/layby/issues).
