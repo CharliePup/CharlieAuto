@@ -1307,5 +1307,9 @@
  "Everything looks fine. No action needed.": "Todo se ve bien. No hace falta hacer nada.",
  "Well done. Great job out there.": "Bien hecho. Gran trabajo ahí fuera.",
  "Session complete. Nice work.": "Sesión terminada. Buen trabajo.",
- "All systems ready. Radio is live.": "Todos los sistemas listos. La radio está activa."
+ "All systems ready. Radio is live.": "Todos los sistemas listos. La radio está activa.",
+ "Favourite stations": "Emisoras favoritas",
+ "Recent stations": "Emisoras recientes",
+ "Sleep timer: %1$s min": "Temporizador: %1$s min",
+ "Sleep timer: off": "Temporizador: desactivado"
 }

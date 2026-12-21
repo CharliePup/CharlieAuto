@@ -14,17 +14,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.Metadata
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
-import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.extractor.metadata.icy.IcyInfo
 
 /**
  * Internet radio on the car screen (parked): your favourites, recent stations, the top stations of your country and
@@ -35,107 +24,29 @@ import androidx.media3.extractor.metadata.icy.IcyInfo
 @SuppressLint("ViewConstructor")
 class RadioView(ctx: Context) : FrameLayout(ctx) {
 
-    // ---------- the player (created when a station first plays, freed when the car screen closes) ----------
+    // ---------- the player: [RadioPlayer], shared with the media list and the steering wheel (5.0) ----------
 
-    private var playerOrNull: ExoPlayer? = null
-    private val listener = object : Player.Listener {
-        override fun onIsPlayingChanged(isPlaying: Boolean) { updateNow() }
-        override fun onPlaybackStateChanged(state: Int) { updateNow() }
-        override fun onMetadata(metadata: Metadata) {
-            for (i in 0 until metadata.length()) {
-                val e = metadata.get(i)
-                if (e is IcyInfo) { song = e.title?.trim()?.takeIf { it.isNotBlank() && it != "-" }; updateNow() }
-            }
-        }
-        override fun onPlayerError(error: PlaybackException) {
-            // A dropped stream (tunnel, weak signal): try again twice, a few seconds apart, then say so.
-            val p = playerOrNull ?: return
-            if (retries < 2 && station != null) { retries++; postDelayed({ if (playerOrNull === p && station != null) { p.prepare(); p.play() } }, 4000L * retries); return }
-            p.stop(); p.playWhenReady = false
-            errorText = tr("This station isn't answering right now. Try another one.")
-            updateNow()
-        }
-    }
-    private val player: ExoPlayer get() = playerOrNull ?: run {
-        val http = DefaultHttpDataSource.Factory()
-            .setUserAgent("Layby (+https://getlayby.com)")
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(10_000).setReadTimeoutMs(20_000)
-        MediaAudio.music(ExoPlayer.Builder(context))
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
-            .build().also { it.addListener(listener); playerOrNull = it }
-    }
+    val station: Radio.Station? get() = RadioPlayer.station
+    val isPlaying get() = RadioPlayer.isPlaying
+    val nowInfo: NowInfo? get() = RadioPlayer.nowInfo
 
-    /** The station playing (or paused), the song it announces, and a problem to show. */
-    var station: Radio.Station? = null; private set
-    private var song: String? = null
-    private var errorText: String? = null
-    private var retries = 0
-
-    /** Is it playing, or about to (buffering)? False after a stop or an error, so Play starts it again. */
-    private fun wants(p: ExoPlayer) = p.playWhenReady && p.playbackState != Player.STATE_IDLE && p.playbackState != Player.STATE_ENDED
-
-    val isPlaying get() = playerOrNull?.isPlaying == true
-
-    /** For the car's displays and the driving screen: station, song, logo. Live, so no length. */
-    val nowInfo: NowInfo? get() {
-        val s = station ?: return null
-        val p = playerOrNull ?: return null
-        val playing = p.isPlaying || (p.playWhenReady && p.playbackState == Player.STATE_BUFFERING)
-        return NowInfo(playing, s.name, song ?: errorText ?: tr("Radio · %1\$s", s.country.ifBlank { "Layby" }), s.logo.ifBlank { null })
-    }
-
-    /** Plays a station; [from] is the list it was picked in, for next / previous when there are no favourites. */
     fun play(s: Radio.Station, from: List<Radio.Station> = emptyList(), count: Boolean = true) {
-        station = s; song = null; errorText = null; retries = 0
-        if (from.isNotEmpty()) queue = from
-        val item = MediaItem.Builder().setUri(s.url)
-            .apply { if (s.hls || s.url.contains(".m3u8", true)) setMimeType(MimeTypes.APPLICATION_M3U8) }
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(s.name).build())
-            .build()
-        player.setMediaItem(item); player.prepare(); player.play()
-        Radio.played(context, s)
-        if (count) Stats.track(context, "feature_open", mapOf("feature" to "radio")) // a station picked, not next / previous
-        updateNow()
+        RadioPlayer.play(context, s, from, count)
         if (visibility == VISIBLE) render()
     }
+    fun playPause() = RadioPlayer.playPause(context)
+    fun setPlaying(on: Boolean) = RadioPlayer.setPlaying(context, on)
+    fun pause() = RadioPlayer.pause()
+    fun step(forward: Boolean) { RadioPlayer.step(context, forward); if (visibility == VISIBLE) render() }
+    fun playLast() = RadioPlayer.playLast(context)
 
-    /** A paused live stream starts again from now, not from where it stopped. */
-    fun playPause() {
-        val p = playerOrNull
-        val s = station ?: (Radio.favourites(context).firstOrNull() ?: Radio.last(context))?.also { play(it); return } ?: return
-        if (p == null) { play(s); return }
-        if (wants(p)) stopStream(p)
-        else { errorText = null; retries = 0; p.seekToDefaultPosition(); p.prepare(); p.play() }
-        updateNow()
-    }
-    fun setPlaying(on: Boolean) { val p = playerOrNull; if (on != (p != null && station != null && wants(p))) playPause() }
-    /** Paused for good: the stream is closed so it doesn't keep downloading on mobile data. Play opens it again at "now". */
-    fun pause() { playerOrNull?.let { stopStream(it) }; updateNow() }
-    private fun stopStream(p: ExoPlayer) { p.playWhenReady = false; p.stop() }
-
-    /** Next / previous (steering wheel, players): through your favourites, or the list the station came from. */
-    fun step(forward: Boolean) {
-        val favs = Radio.favourites(context)
-        val seq = favs.ifEmpty { queue }
-        if (seq.isEmpty()) return
-        val i = seq.indexOfFirst { it.id == station?.id }
-        val next = seq[if (i < 0) 0 else Math.floorMod(i + if (forward) 1 else -1, seq.size)]
-        play(next, count = false)
-    }
-
-    /** Starts the last station (or the first favourite): the driving screen's Radio button. */
-    fun playLast() {
-        val s = station ?: Radio.last(context) ?: Radio.favourites(context).firstOrNull() ?: return
-        val p = playerOrNull
-        if (s.id == station?.id && p != null) { if (!wants(p)) playPause() } else play(s)
-    }
-
+    /** The car screen closed: the radio stops, unless Android Auto's media list still controls it. */
     fun release() {
-        playerOrNull?.release(); playerOrNull = null
+        if (!LaybyMediaService.running) RadioPlayer.release()
         removeCallbacks(tick)
     }
-    fun destroy() { release(); if (Radio.onChange === changeListener) Radio.onChange = null }
+    fun destroy() { release(); RadioPlayer.unwatch(watcher); if (Radio.onChange === changeListener) Radio.onChange = null }
+    private val watcher: () -> Unit = { post { updateNow() } }
 
     // ---------- the screen ----------
 
@@ -144,8 +55,6 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
     private var genre: String? = null
     private var query = ""
     private var list: List<Radio.Station> = emptyList()
-    /** The list a station was picked from: next / previous go through it when there are no favourites. */
-    private var queue: List<Radio.Station> = emptyList()
     private var loading = false
     private var loadedFor = ""
 
@@ -157,6 +66,7 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
     private val nowDetails = TextView(ctx)
     private val playBtn = ImageView(ctx)
     private val favBtn = ImageView(ctx)
+    private val sleepBtn = TextView(ctx)
     private val changeListener: () -> Unit = { if (visibility == VISIBLE) render() }
     private val tick = object : Runnable { override fun run() { updateNow(); postDelayed(this, 2000) } }
 
@@ -172,6 +82,7 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
 
     fun start() {
         Radio.onChange = changeListener
+        RadioPlayer.watch(watcher)
         if (loadedFor.isEmpty()) tab = if (Radio.favourites(context).isNotEmpty()) Tab.FAVOURITES else Tab.TOP
         render()
         removeCallbacks(tick); post(tick)
@@ -213,19 +124,27 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
             it.contentDescription = tr("Favourite")
             it.setOnClickListener { station?.let { s -> Radio.setFavourite(context, s, !Radio.isFavourite(context, s)); updateNow() } }
         }, LinearLayout.LayoutParams(dp(56), dp(56)).apply { topMargin = dp(10) })
+        // Sleep timer (5.0): Off → 15 → 30 → 45 → 60 minutes, then the radio pauses.
+        addView(sleepBtn.apply {
+            textSize = 14f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            background = rounded(0x33FFFFFF, 999); setPadding(dp(14), dp(10), dp(14), dp(10)); minHeight = dp(48)
+            setOnClickListener { app.layby.core.SleepTimer.set(app.layby.core.SleepTimer.next(app.layby.core.SleepTimer.minutes.takeIf { app.layby.core.SleepTimer.minutesLeft() > 0 } ?: 0)); updateNow() }
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(8) })
     }
 
     private fun updateNow() {
         val s = station
         nowName.text = s?.name ?: tr("Radio")
-        nowSong.text = errorText ?: song ?: if (s == null) tr("Pick a station on the right") else ""
+        nowSong.text = RadioPlayer.errorText ?: RadioPlayer.song ?: if (s == null) tr("Pick a station on the right") else ""
         nowDetails.text = s?.details.orEmpty()
         if (s != null && logo.tag != s.logo) { logo.tag = s.logo; if (s.logo.isNotBlank()) Images.load(s.logo, logo) else logo.setImageResource(R.drawable.ms_radio) }
         if (s == null && logo.tag != "none") { logo.tag = "none"; logo.setImageResource(R.drawable.ms_radio) }
-        val p = playerOrNull
-        val on = p != null && wants(p)
+        val on = RadioPlayer.isOn
         playBtn.setImageResource(if (on) R.drawable.ms_pause else R.drawable.ms_play)
         favBtn.visibility = if (s == null) INVISIBLE else VISIBLE
+        val left = app.layby.core.SleepTimer.minutesLeft()
+        sleepBtn.text = if (left > 0) tr("Sleep timer: %1\$s min", left.toString()) else tr("Sleep timer: off")
+        sleepBtn.visibility = if (s == null) GONE else VISIBLE
         favBtn.setImageResource(if (s != null && Radio.isFavourite(context, s)) R.drawable.ic_heart_filled else R.drawable.ic_heart)
     }
 

@@ -84,6 +84,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     init {
         setBackgroundColor(BG)
+        // 5.0: when something outside this screen takes the sound (the radio from Android Auto's media list), the car
+        // screen's own players pause, as they do when the radio starts here.
+        app.layby.core.Playback.register("car") { post { web.evaluateJavascript(Js.PAUSE_ALL, null); books.pause(); videos.pause(); media.pause() } }
         setupWeb(web)
         home.setBackgroundColor(BG)
         home.addView(homeContent, FrameLayout.LayoutParams(MATCH, WRAP))
@@ -201,6 +204,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         exitFullscreen()
         WebViews.dispose(web)
         removeCallbacks(signInWatch)
+        app.layby.core.Playback.unregister("car")
         books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy()
     }
 

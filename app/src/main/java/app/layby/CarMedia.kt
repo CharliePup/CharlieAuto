@@ -25,8 +25,11 @@ object CarMedia {
     private val poll = object : Runnable {
         override fun run() {
             val ui = CarController.ui
-            if (ui == null) { setState(NowInfo.NONE); return }
-            ui.nowInfo { setState(it) }
+            if (ui == null) {
+                // No car screen: Android Auto's media list may still be playing the radio (5.0).
+                if (!LaybyMediaService.running) { setState(NowInfo.NONE); return }
+                setState(RadioPlayer.nowInfo ?: NowInfo.NONE)
+            } else ui.nowInfo { setState(it) }
             handler.postDelayed(this, 2000)
         }
     }
@@ -40,13 +43,16 @@ object CarMedia {
     /** The session, also for [LaybyMediaService] (Android Auto's media card next to navigation). */
     fun token(c: Context): MediaSession.Token = ensure(c).sessionToken
 
+    private var app: Context? = null
+
     private fun ensure(c: Context): MediaSession {
+        app = c.applicationContext
         session?.let { return it }
         return MediaSession(c.applicationContext, "Layby").apply {
             setCallback(object : MediaSession.Callback() {
-                override fun onPlay() { carPausedAt = 0L; CarController.ui?.carKey(play = true) }
-                override fun onPause() { carPaused(); CarController.ui?.carKey(play = false) }
-                override fun onStop() { carPaused(); CarController.ui?.carKey(play = false) }
+                override fun onPlay() { carPausedAt = 0L; val u = CarController.ui; if (u != null) u.carKey(play = true) else app?.let { RadioPlayer.setPlaying(it, true) } }
+                override fun onPause() { carPaused(); val u = CarController.ui; if (u != null) u.carKey(play = false) else RadioPlayer.pause() }
+                override fun onStop() { carPaused(); val u = CarController.ui; if (u != null) u.carKey(play = false) else RadioPlayer.pause() }
                 // Some cars' mute button pauses on the first press but sends only a "mute" key on the second
                 // (feedback: Dacia Jogger). If the car paused the video, that second key plays it again.
                 override fun onMediaButtonEvent(i: android.content.Intent): Boolean {
@@ -60,9 +66,16 @@ object CarMedia {
                     }
                     return true
                 }
-                override fun onPlayFromMediaId(mediaId: String?, extras: android.os.Bundle?) { onPlay() }
-                override fun onSkipToNext() { CarController.ui?.carKey(skip = 1) }
-                override fun onSkipToPrevious() { CarController.ui?.carKey(skip = -1) }
+                override fun onPlayFromMediaId(mediaId: String?, extras: android.os.Bundle?) {
+                    // A station picked in Android Auto's media list (5.0).
+                    val c = app
+                    val found = if (c != null) LaybyMediaService.station(c, mediaId) else null
+                    if (c == null || found == null) { onPlay(); return }
+                    val u = CarController.ui
+                    if (u != null) u.playRadio(found.first, found.second) else RadioPlayer.play(c, found.first, found.second)
+                }
+                override fun onSkipToNext() { val u = CarController.ui; if (u != null) u.carKey(skip = 1) else app?.let { RadioPlayer.step(it, true) } }
+                override fun onSkipToPrevious() { val u = CarController.ui; if (u != null) u.carKey(skip = -1) else app?.let { RadioPlayer.step(it, false) } }
                 override fun onFastForward() { CarController.ui?.carKey(skip = 1) }
                 override fun onRewind() { CarController.ui?.carKey(skip = -1) }
             })
@@ -75,6 +88,7 @@ object CarMedia {
 
     fun stop() {
         handler.removeCallbacks(poll)
+        if (LaybyMediaService.running) handler.postDelayed(poll, 2000) // the media list goes on with the radio
         // Kept (inactive) while the media service uses it, so Android Auto's media card keeps a valid session.
         session?.let { try { it.isActive = false; if (!LaybyMediaService.running) { it.release(); session = null } } catch (_: Exception) {} }
         lastPlaying = false; last = null; art = null; artFor = null
