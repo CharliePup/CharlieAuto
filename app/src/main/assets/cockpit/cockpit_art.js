@@ -110,33 +110,6 @@
         { c: [0.744, 0.598, 0.170], role: 'combo' }] },
   };
 
-  // ---- F1: four architectures, one painting each look
-  const F1A = (file, accent, cc, rr) => ({ file, keep: 0.66, max: 360,
-    st: { face: '#08090b', ink: '#f4f4f4', accent, needle: accent, font: SANS, shift: true },
-    slots: [{ c: cc, role: 'speed' }, { r: rr, role: 'combo' }] });
-  const F1B = (file, accent, rr) => ({ file, keep: 0.70, max: 360,
-    st: { face: null, ink: '#f4f6f8', accent, needle: accent, font: SANS, shift: true },
-    slots: [{ r: rr, role: 'speed', info: true }] });
-  const F1C = (file, accent, ra, rb) => ({ file, keep: 0.72, max: 360,
-    st: { face: null, ink: '#f4f6f8', accent, needle: accent, font: SANS, shift: true },
-    slots: [{ r: ra, role: 'speed' }, { r: rb, role: 'combo', big: true }] });
-  const F1D = (file, accent, ra, ribbon) => ({ file, keep: 0.68, max: 360,
-    st: { face: null, ink: '#f4f6f8', accent, needle: accent, font: SANS, shift: true },
-    slots: [{ r: ra, role: 'speed', info: true }, { r: ribbon, role: 'ribbon' }] });
-  Object.assign(LOOKS, {
-    f1_rosso: F1A('f1_rosso.webp', '#ff2a2a', [0.3705, 0.428, 0.305], [0.556, 0.272, 0.759, 0.520]),
-    f1_green: F1A('f1_green.webp', '#d9b45a', [0.372, 0.446, 0.300], [0.570, 0.294, 0.750, 0.500]),
-    f1_black: F1A('f1_black.webp', '#d2b26a', [0.368, 0.4355, 0.335], [0.550, 0.305, 0.778, 0.575]),
-    f1_papaya: F1B('f1_papaya.webp', '#ff8a1f', [0.215, 0.195, 0.775, 0.755]),
-    f1_silver: F1B('f1_silver.webp', '#2fd6ff', [0.222, 0.150, 0.764, 0.710]),
-    f1_faenza: F1B('f1_faenza.webp', '#7a7bff', [0.240, 0.165, 0.760, 0.735]),
-    f1_grove: F1C('f1_grove.webp', '#7fd4ff', [0.180, 0.305, 0.480, 0.725], [0.515, 0.305, 0.815, 0.725]),
-    f1_stars: F1C('f1_stars.webp', '#e8d6c8', [0.178, 0.275, 0.472, 0.665], [0.515, 0.275, 0.808, 0.665]),
-    f1_energy: F1D('f1_energy.webp', '#ffd21f', [0.275, 0.200, 0.640, 0.580], [0.250, 0.650, 0.645, 0.688]),
-    f1_bleu: F1D('f1_bleu.webp', '#ff7ad0', [0.222, 0.140, 0.770, 0.590], [0.262, 0.652, 0.730, 0.712]),
-    f1_titan: F1D('f1_titan.webp', '#ff7a4a', [0.245, 0.215, 0.715, 0.600], [0.262, 0.682, 0.735, 0.735]),
-  });
-
   // ---------------------------------------------------------------------------------------------------------
   const fontOf = st => F[st.font] || F.sans;
   const mph = D => D.units === 'mph';
@@ -446,6 +419,56 @@
       });
       drawNowPlayingDock(c, { y: H * 0.95, bg: 'rgba(8,8,10,.86)', border: st.accent, accent: st.accent });
       drawThemeChip(c, this, { bg: 'rgba(8,8,10,.82)', border: st.accent, ink: '#f4f2ec', accent: st.accent });
+    };
+  });
+
+  // ---- F1: painted race steering wheels (Dec 2026). Each painting has an empty screen and unlit shift-light
+  // lenses; the F1 look's own race screen (cockpits_f1.js) is drawn into the screen and its shift lights into the
+  // lenses. Fractions of the 2560×960 painting: lcd [x0, y0, x1, y1], leds [x, y] centres, ledR of the height.
+  const WHEELS = {
+    f1_rosso: { file: 'f1_rosso.webp', lcd: [0.3281, 0.1833, 0.6703, 0.5208], ledR: 0.0187, leds: [[0.3619,0.1297],[0.383,0.1286],[0.4045,0.1318],[0.4252,0.1297],[0.4463,0.1286],[0.4674,0.1318],[0.4889,0.1297],[0.51,0.1297],[0.5314,0.1318],[0.5521,0.1297],[0.5732,0.1297],[0.5943,0.1286],[0.6162,0.1297],[0.6377,0.1297]] },
+    f1_papaya: { file: 'f1_papaya.webp', lcd: [0.3203, 0.1792, 0.6813, 0.5667], ledR: 0.0223, leds: [[0.3459,0.1193],[0.3662,0.1193],[0.3865,0.1182],[0.4068,0.1193],[0.4268,0.1193],[0.4475,0.1193],[0.4678,0.1182],[0.4877,0.1182],[0.5084,0.1182],[0.5287,0.1182],[0.5494,0.1193],[0.5705,0.1193],[0.5912,0.1182],[0.6127,0.1203],[0.633,0.1214],[0.6541,0.1214]] },
+    f1_energy: { file: 'f1_energy.webp', lcd: [0.3141, 0.1917, 0.6875, 0.5708], ledR: 0.0251, leds: [[0.3268,0.1307],[0.3518,0.1318],[0.3748,0.1297],[0.3998,0.1318],[0.424,0.1318],[0.4482,0.1349],[0.4729,0.1318],[0.4971,0.1359],[0.5229,0.1318],[0.5455,0.1339],[0.5701,0.1349],[0.5955,0.1318],[0.6201,0.1318],[0.6455,0.1307],[0.6701,0.1328]] },
+    f1_silver: { file: 'f1_silver.webp', lcd: [0.3359, 0.1875, 0.6625, 0.5042], ledR: 0.0219, leds: [[0.343,0.1125],[0.3637,0.1125],[0.3949,0.1125],[0.4164,0.1125],[0.4379,0.1125],[0.4594,0.1125],[0.4809,0.1125],[0.5109,0.1125],[0.5324,0.1125],[0.5535,0.1125],[0.575,0.1125],[0.5961,0.1125],[0.6168,0.1125],[0.6375,0.1125],[0.659,0.1125]] },
+    f1_green: { file: 'f1_green.webp', lcd: [0.3047, 0.1812, 0.7, 0.5854], ledR: 0.0234, leds: [[0.3439,0.1234],[0.3643,0.1255],[0.3857,0.1234],[0.4072,0.1214],[0.4275,0.1234],[0.4482,0.1245],[0.4697,0.1255],[0.4908,0.1245],[0.5123,0.1266],[0.533,0.1234],[0.5537,0.1266],[0.5748,0.1234],[0.5955,0.1266],[0.6174,0.1266],[0.6377,0.1245],[0.6588,0.1245]] },
+    f1_bleu: { file: 'f1_bleu.webp', lcd: [0.3156, 0.1792, 0.6828, 0.5375], ledR: 0.0233, leds: [[0.3654,0.1203],[0.3846,0.1214],[0.4033,0.1214],[0.4225,0.1203],[0.4416,0.1193],[0.4607,0.1193],[0.4803,0.1172],[0.4994,0.1214],[0.5186,0.1193],[0.5373,0.1172],[0.5568,0.1193],[0.576,0.1214],[0.5951,0.1214],[0.6139,0.1193],[0.6338,0.1224]] },
+    f1_grove: { file: 'f1_grove.webp', lcd: [0.3156, 0.1625, 0.6859, 0.5375], ledR: 0.0219, leds: [[0.3588,0.1109],[0.3807,0.1161],[0.4014,0.1141],[0.4221,0.1172],[0.4436,0.1172],[0.4639,0.1141],[0.485,0.1161],[0.5061,0.1141],[0.5268,0.1151],[0.5475,0.1141],[0.5686,0.1141],[0.5893,0.1141],[0.6092,0.1161],[0.6307,0.1141],[0.6518,0.1172]] },
+    f1_faenza: { file: 'f1_faenza.webp', lcd: [0.3312, 0.175, 0.6703, 0.5125], ledR: 0.0216, leds: [[0.3658,0.1161],[0.3861,0.1172],[0.4068,0.1151],[0.4275,0.1151],[0.4486,0.1161],[0.4693,0.1161],[0.4904,0.113],[0.5115,0.1151],[0.5322,0.113],[0.5537,0.1214],[0.574,0.1182],[0.5947,0.1141],[0.615,0.1151],[0.6357,0.1161]] },
+    f1_stars: { file: 'f1_stars.webp', lcd: [0.3172, 0.1625, 0.6813, 0.5208], ledR: 0.022, leds: [[0.3373,0.1141],[0.3604,0.113],[0.3834,0.1151],[0.4061,0.113],[0.4291,0.1141],[0.4533,0.1161],[0.4756,0.1141],[0.4998,0.113],[0.5225,0.1151],[0.5455,0.1161],[0.5686,0.1141],[0.592,0.1141],[0.615,0.1141],[0.6377,0.1161],[0.6604,0.1151]] },
+    f1_titan: { file: 'f1_titan.webp', lcd: [0.3047, 0.1792, 0.6969, 0.5542], ledR: 0.0226, leds: [[0.3404,0.113],[0.3635,0.113],[0.3861,0.1151],[0.4092,0.1141],[0.4326,0.1141],[0.4553,0.113],[0.4779,0.1141],[0.5006,0.1161],[0.5236,0.113],[0.5463,0.1151],[0.5693,0.113],[0.592,0.1141],[0.615,0.1141],[0.6377,0.1141],[0.6607,0.113]] },
+    f1_black: { file: 'f1_black.webp', lcd: [0.3172, 0.1667, 0.6828, 0.5625], ledR: 0.0217, leds: [[0.3545,0.1193],[0.3756,0.1182],[0.3963,0.1172],[0.4166,0.1172],[0.4373,0.1172],[0.4584,0.1182],[0.4791,0.1182],[0.4998,0.1182],[0.5205,0.1172],[0.5412,0.1172],[0.5619,0.1203],[0.5826,0.1182],[0.6033,0.1172],[0.6236,0.1182],[0.6443,0.1172]] },
+  };
+  Object.keys(WHEELS).forEach(id => {
+    const t = BY_ID[id], L = WHEELS[id];
+    if (!t || !CK.f1 || !t.screen) return;
+    const orig = { buildBg: t.buildBg, buildFg: t.buildFg, draw: t.draw };
+    // Wide and standard screens show the whole wheel, grips included; compact screens (5:3, 4:3) zoom in so the
+    // screen stays readable, cropping the grips. Never stretched.
+    const fit = (img, W, H) => W / H >= 1.75 ? { keep: 0.8, fx: 0.5 } : { keep: 0.5, fx: (L.lcd[0] + L.lcd[2]) / 2 };
+    t.buildBg = function (c, W, H, D, CKx) {
+      const img = artImage(L.file);
+      if (!img) return orig.buildBg && orig.buildBg.call(this, c, W, H, D, CKx);
+      const f = fit(img, W, H);
+      drawArt(c, img, W, H, f.keep, f.fx);
+    };
+    t.buildFg = function (c, W, H, D, CKx) {
+      if (artImage(L.file)) return;
+      if (orig.buildFg) orig.buildFg.call(this, c, W, H, D, CKx);
+    };
+    t.draw = function (c, W, H, D, S, CKx, fx) {
+      const img = artImage(L.file);
+      if (!img) return orig.draw.call(this, c, W, H, D, S, CKx, fx);
+      CK.f1.stepFx(D, S);
+      const f = fit(img, W, H), m = artFit(img, W, H, f.keep, f.fx), nt = !!D.night;
+      // Night: the painting dims; the screen and lights keep their own night colours.
+      if (nt) { c.fillStyle = 'rgba(0,0,0,.38)'; c.fillRect(0, 0, W, H); }
+      CK.f1.drawLeds(c, L.leds.map(([x, y]) => [m.x(x), m.y(y)]), m.h(L.ledR) * 0.78, S, nt);
+      const lc = { x: m.x(L.lcd[0]), y: m.y(L.lcd[1]) };
+      lc.w = m.x(L.lcd[2]) - lc.x; lc.h = m.y(L.lcd[3]) - lc.y;
+      this.screen(c, lc, D, S);
+      const st = this.accent || '#ffffff';
+      drawNowPlayingDock(c, { y: H * 0.95, w: W * 0.4, bg: 'rgba(8,8,10,.86)', border: st, accent: st, font: F.mono });
+      drawThemeChip(c, this, { bg: 'rgba(8,8,10,.82)', border: st, ink: '#f4f2ec', accent: st });
     };
   });
 })(window.CK);

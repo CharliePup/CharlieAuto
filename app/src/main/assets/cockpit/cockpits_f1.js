@@ -135,6 +135,21 @@
     txt(c, v, x, y + size * 0.85, size, v === '–' ? ink2 : ink, { align, base: 'middle', font: F.mono, weight: '900', maxW });
   }
 
+  /** Shift lights over [pts] ([x, y] centres): green, red then blue in thirds, filling with the rev dial. */
+  function drawLeds(c, pts, lr, S, nt) {
+    const n = pts.length, ratio = clamp(((S.rpm || 0) - 2000) / 6500, 0, 1), lit = Math.round(ratio * n);
+    const ledCol = i => i < n / 3 ? '#22e06a' : i < n * 2 / 3 ? '#ff2a2a' : '#3b82ff';
+    pts.forEach(([x, y], i) => {
+      const on = i < lit;
+      circle(c, x, y, lr * 1.3, '#020305', 'rgba(255,255,255,.12)', 1);
+      if (on) {
+        c.save(); c.shadowColor = ledCol(i); c.shadowBlur = lr * (nt ? 1.6 : 2.6);
+        circle(c, x, y, lr, nt ? dim(ledCol(i), 0.7) : ledCol(i)); c.restore();
+        circle(c, x - lr * 0.25, y - lr * 0.25, lr * 0.32, 'rgba(255,255,255,.55)');
+      } else circle(c, x, y, lr * 0.85, 'rgba(255,255,255,.05)');
+    });
+  }
+
   function make(row) {
     const [id, name, realName, main, surf, accent, ink] = row;
     CK.register({
@@ -144,65 +159,16 @@
       night: true, // draws its own night colours
       ownLogo: true, // shows the team's logo in its own badge
 
-      draw(c, W, H, D, S) {
+      /** The race screen in [lc] (a box in pixels): also used by the painted wheels (cockpit_art.js). */
+      screen(c, lc, D, S) {
         const nt = !!D.night, sh = nt ? SH.night : SH.day;
-        const M = nt ? dim(main, 0.6) : main, SF = nt ? dim(surf, 0.55) : surf;
+        const M = nt ? dim(main, 0.6) : main;
         const A = nt ? dim(accent, 0.75) : accent, INK = nt ? dim(ink, 0.82) : ink;
         const drive = !!D.driving;
         const sp = D.src === 'none' ? null : Math.max(0, S.speed || 0);
         const unit = D.units === 'mph' ? 'MPH' : 'KM/H', dU = D.units === 'mph' ? 'mi' : 'km';
-        stepFx(D, S);
-
-        // ---- Background: dark, with a soft livery glow behind the wheel.
-        c.fillStyle = sh.bg; c.fillRect(0, 0, W, H);
-        const glow = c.createRadialGradient(W / 2, H * 0.55, H * 0.1, W / 2, H * 0.55, W * 0.6);
-        glow.addColorStop(0, alpha(M, nt ? 0.12 : 0.2)); glow.addColorStop(1, 'rgba(0,0,0,0)');
-        c.fillStyle = glow; c.fillRect(0, 0, W, H);
-
-        // ---- The wheel: carbon body, livery edge.
-        const wb = box('wheel', W, H);
-        c.save(); wheelPath(c, wb); c.clip();
-        fillCarbon(c, wb.x, wb.y, wb.w, wb.h, Math.max(6, H * 0.012), nt ? '#08090b' : '#0e1014');
-        const shade = c.createLinearGradient(0, wb.y, 0, wb.y + wb.h);
-        shade.addColorStop(0, 'rgba(255,255,255,.06)'); shade.addColorStop(0.5, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,.45)');
-        c.fillStyle = shade; c.fillRect(wb.x, wb.y, wb.w, wb.h);
-        c.restore();
-        wheelPath(c, wb); c.lineWidth = Math.max(2, H * 0.006); c.strokeStyle = M; c.stroke();
-
-        // ---- Grips in the livery colour, with buttons and knobs when parked.
-        ['gripL', 'gripR'].forEach((k, side) => {
-          const g = box(k, W, H), cut = g.w * 0.4;
-          c.beginPath();
-          if (side === 0) { c.moveTo(g.x + cut, g.y); c.lineTo(g.x + g.w, g.y); c.lineTo(g.x + g.w, g.y + g.h); c.lineTo(g.x + cut * 1.4, g.y + g.h); c.lineTo(g.x, g.y + g.h - cut); c.lineTo(g.x, g.y + cut); }
-          else { c.moveTo(g.x, g.y); c.lineTo(g.x + g.w - cut, g.y); c.lineTo(g.x + g.w, g.y + cut); c.lineTo(g.x + g.w, g.y + g.h - cut); c.lineTo(g.x + g.w - cut * 1.4, g.y + g.h); c.lineTo(g.x, g.y + g.h); }
-          c.closePath();
-          const gg = c.createLinearGradient(g.x, 0, g.x + g.w, 0);
-          gg.addColorStop(side ? 1 : 0, dim(M.length === 7 ? M : '#888888', 0.55)); gg.addColorStop(side ? 0 : 1, M);
-          c.fillStyle = gg; c.fill();
-          c.lineWidth = 1.5; c.strokeStyle = 'rgba(0,0,0,.5)'; c.stroke();
-          if (drive || g.w < H * 0.09) return;
-          const cx = g.x + g.w * (side ? 0.42 : 0.58), r = Math.min(g.w * 0.17, H * 0.03), lab = 'rgba(255,255,255,.85)';
-          const btns = side === 0 ? [['#22c55e', 'RADIO'], ['#f5f5f5', 'PIT'], ['#3b82f6', 'N']] : [['#facc15', 'DRS'], ['#ef4444', 'OK'], ['#a855f7', 'BOX']];
-          btns.forEach(([col, lbl], i) => wheelButton(c, cx, g.y + g.h * (0.12 + i * 0.17), r, col, lbl, lab));
-          rotary(c, cx, g.y + g.h * 0.72, r * 1.35, side ? 7 : 4, A, side ? 'DIFF' : 'BBAL', lab);
-        });
-
-        // ---- Shift lights: 5 green, 5 red, 5 blue, following the rev dial.
-        const lb = box('leds', W, H), n = 15, step = lb.w / (n - 1), lr = Math.min(step * 0.34, lb.h * 0.42);
-        const ratio = clamp(((S.rpm || 0) - 2000) / 6500, 0, 1), lit = Math.round(ratio * n);
-        const ledCol = i => i < 5 ? '#22e06a' : i < 10 ? '#ff2a2a' : '#3b82ff';
-        for (let i = 0; i < n; i++) {
-          const x = lb.x + i * step, y = lb.y + lb.h / 2, on = i < lit;
-          circle(c, x, y, lr * 1.3, '#020305', 'rgba(255,255,255,.12)', 1);
-          if (on) {
-            c.save(); c.shadowColor = ledCol(i); c.shadowBlur = lr * (nt ? 1.6 : 2.6);
-            circle(c, x, y, lr, nt ? dim(ledCol(i), 0.7) : ledCol(i)); c.restore();
-            circle(c, x - lr * 0.25, y - lr * 0.25, lr * 0.32, 'rgba(255,255,255,.55)');
-          } else circle(c, x, y, lr * 0.85, 'rgba(255,255,255,.05)');
-        }
-
-        // ---- The screen.
-        const lc = box('lcd', W, H), pad = lc.w * 0.025;
+        const H = lc.h / 0.63; // sizes below were tuned for a screen 63% of the cockpit's height
+        const pad = lc.w * 0.025;
         rrect(c, lc.x - 3, lc.y - 3, lc.w + 6, lc.h + 6, H * 0.024, '#000', M, Math.max(2, H * 0.005));
         rrect(c, lc.x, lc.y, lc.w, lc.h, H * 0.02, sh.lcd, null);
         c.save(); c.beginPath(); c.roundRect(lc.x, lc.y, lc.w, lc.h, H * 0.02); c.clip();
@@ -289,6 +255,54 @@
         if (FX.mode) txt(c, (FX.mode === 'HARVEST' ? '▼ ' : '▲ ') + FX.mode, rx, ry, rh * 0.58, FX.mode === 'HARVEST' ? '#38bdf8' : A, { align: 'right', base: 'middle', font: F.mono, weight: '900' });
         else txt(c, 'MGU-K', rx, ry, rh * 0.55, sh.ink2, { align: 'right', base: 'middle', font: F.mono, weight: '700' });
 
+      },
+
+      draw(c, W, H, D, S) {
+        const nt = !!D.night, sh = nt ? SH.night : SH.day;
+        const M = nt ? dim(main, 0.6) : main;
+        const A = nt ? dim(accent, 0.75) : accent, INK = nt ? dim(ink, 0.82) : ink;
+        const drive = !!D.driving;
+        stepFx(D, S);
+
+        // ---- Background: dark, with a soft livery glow behind the wheel.
+        c.fillStyle = sh.bg; c.fillRect(0, 0, W, H);
+        const glow = c.createRadialGradient(W / 2, H * 0.55, H * 0.1, W / 2, H * 0.55, W * 0.6);
+        glow.addColorStop(0, alpha(M, nt ? 0.12 : 0.2)); glow.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = glow; c.fillRect(0, 0, W, H);
+
+        // ---- The wheel: carbon body, livery edge.
+        const wb = box('wheel', W, H);
+        c.save(); wheelPath(c, wb); c.clip();
+        fillCarbon(c, wb.x, wb.y, wb.w, wb.h, Math.max(6, H * 0.012), nt ? '#08090b' : '#0e1014');
+        const shade = c.createLinearGradient(0, wb.y, 0, wb.y + wb.h);
+        shade.addColorStop(0, 'rgba(255,255,255,.06)'); shade.addColorStop(0.5, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,.45)');
+        c.fillStyle = shade; c.fillRect(wb.x, wb.y, wb.w, wb.h);
+        c.restore();
+        wheelPath(c, wb); c.lineWidth = Math.max(2, H * 0.006); c.strokeStyle = M; c.stroke();
+
+        // ---- Grips in the livery colour, with buttons and knobs when parked.
+        ['gripL', 'gripR'].forEach((k, side) => {
+          const g = box(k, W, H), cut = g.w * 0.4;
+          c.beginPath();
+          if (side === 0) { c.moveTo(g.x + cut, g.y); c.lineTo(g.x + g.w, g.y); c.lineTo(g.x + g.w, g.y + g.h); c.lineTo(g.x + cut * 1.4, g.y + g.h); c.lineTo(g.x, g.y + g.h - cut); c.lineTo(g.x, g.y + cut); }
+          else { c.moveTo(g.x, g.y); c.lineTo(g.x + g.w - cut, g.y); c.lineTo(g.x + g.w, g.y + cut); c.lineTo(g.x + g.w, g.y + g.h - cut); c.lineTo(g.x + g.w - cut * 1.4, g.y + g.h); c.lineTo(g.x, g.y + g.h); }
+          c.closePath();
+          const gg = c.createLinearGradient(g.x, 0, g.x + g.w, 0);
+          gg.addColorStop(side ? 1 : 0, dim(M.length === 7 ? M : '#888888', 0.55)); gg.addColorStop(side ? 0 : 1, M);
+          c.fillStyle = gg; c.fill();
+          c.lineWidth = 1.5; c.strokeStyle = 'rgba(0,0,0,.5)'; c.stroke();
+          if (drive || g.w < H * 0.09) return;
+          const cx = g.x + g.w * (side ? 0.42 : 0.58), r = Math.min(g.w * 0.17, H * 0.03), lab = 'rgba(255,255,255,.85)';
+          const btns = side === 0 ? [['#22c55e', 'RADIO'], ['#f5f5f5', 'PIT'], ['#3b82f6', 'N']] : [['#facc15', 'DRS'], ['#ef4444', 'OK'], ['#a855f7', 'BOX']];
+          btns.forEach(([col, lbl], i) => wheelButton(c, cx, g.y + g.h * (0.12 + i * 0.17), r, col, lbl, lab));
+          rotary(c, cx, g.y + g.h * 0.72, r * 1.35, side ? 7 : 4, A, side ? 'DIFF' : 'BBAL', lab);
+        });
+
+        // ---- Shift lights and the screen.
+        const lb = box('leds', W, H), n = 15, step = lb.w / (n - 1), lr = Math.min(step * 0.34, lb.h * 0.42);
+        drawLeds(c, Array.from({ length: n }, (_, i) => [lb.x + i * step, lb.y + lb.h / 2]), lr, S, nt);
+        this.screen(c, box('lcd', W, H), D, S);
+
         drawNowPlayingDock(c, { y: H * 0.95, w: W * 0.4, bg: sh.lcd, border: M, ink: INK, accent: A, font: F.mono });
         drawThemeChip(c, this, { bg: sh.lcd, border: M, ink: INK, accent: A });
       },
@@ -296,4 +310,6 @@
   }
 
   LIVERIES.forEach(make);
+  // For the painted race wheels (cockpit_art.js).
+  CK.f1 = { drawLeds, stepFx };
 })(window.CK);
