@@ -136,30 +136,6 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 - **Update notice.** Layby tells you when a new version is out (on the phone and on the car's home screen);
   installing always happens on the phone.
 
-**New in 2.0**
-
-- **Share › Layby:** share a link from YouTube, a browser or any app and it opens on the car screen.
-- **Steering-wheel buttons** control what plays in Layby (play/pause; skip 30 s forward / 10 s back; audiobook chapters).
-- **Phone videos:** a car tile that plays the videos saved on your phone and remembers where you stopped.
-- **Spaceship mode:** a just-for-fun cockpit of the phone's sensors and the car's speed, with a calm drive
-  view while moving (real speed, heading, odometer, fuel and range where the car shares them).
-- **Help & settings:** Premium, music on the car, language, beta versions and Report a problem. The technical
-  settings (VPN, sound sync, ad blocking, Simple controls), the setup check, questions and answers, diagnostics
-  and backup are one tap further, in *Advanced settings and help* (from 3.2.1).
-- **The song's video on the Spotify screen** now fills its area and is controlled by Play/Pause and the car's buttons.
-- **Retro console** (Premium): play NES, Game Boy, Game Boy Color and Game Boy Advance games you own, with the phone (or a gamepad) as the controller. Layby includes no games.
-- **My media** (Premium): your own Plex, Jellyfin, Emby or Kodi library on the car, played in Layby's player, with Continue watching kept in step.
-- **World high scores** for Snake and Tilt racer: today, this week, this month and this year.
-
-**New in 3.0**
-
-- **17 cockpits in Spaceship mode:** futuristic, classic GT and cartoon looks, with a picker on the car screen.
-- **Games on the car, your phone as the controller** (parked): Kart with tilt steering, Briscola and Burraco against the computer or friends online, Frontline (a 5 vs 5 flag battle), Air hockey, Bumper sumo, Car Park Chase (8-bit), Snake, Four in a row, Tanks, Tilt racer and more. Easy, Normal and Hard levels; every game starts on Easy. One free game a day; all of them with Premium.
-- **Fill the screen:** a button stretches the video over the whole car display; long-press to choose which part stays in view.
-- **Sound and picture in sync:** if the car plays sound ahead of the picture, set a small delay in Help & settings › Advanced settings and help.
-- **VPN for Layby:** send only Layby's pages and Live TV through your own VPN (WireGuard, SOCKS5 or HTTP); the rest of the phone is untouched.
-- **Layby Premium:** €5 once in Layby's [Ko-fi shop](https://ko-fi.com/s/4e071f731c) (the code arrives by email), or free when 2 friends join with your invite code (from 4.0). Layby itself stays free and open source.
-
 **New in 4.0**
 
 - **Sections:** one switch for each part of Layby on the phone; what you turn off leaves the car and the phone app.
@@ -191,6 +167,30 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 - **The cockpit stays above the music strip,** so no dial or look is hidden under it.
 - **Clear "Continue watching"** now empties it at once, on the phone and the car.
 - Fixes: the driving screen reaches every car screen, reversing counts as moving, the driving lock stays on through a quick Android Auto reconnect, Spotify's player no longer freezes, no black band on some cars, crash fixes on Android 16.
+
+**New in 3.0**
+
+- **17 cockpits in Spaceship mode:** futuristic, classic GT and cartoon looks, with a picker on the car screen.
+- **Games on the car, your phone as the controller** (parked): Kart with tilt steering, Briscola and Burraco against the computer or friends online, Frontline (a 5 vs 5 flag battle), Air hockey, Bumper sumo, Car Park Chase (8-bit), Snake, Four in a row, Tanks, Tilt racer and more. Easy, Normal and Hard levels; every game starts on Easy. One free game a day; all of them with Premium.
+- **Fill the screen:** a button stretches the video over the whole car display; long-press to choose which part stays in view.
+- **Sound and picture in sync:** if the car plays sound ahead of the picture, set a small delay in Help & settings › Advanced settings and help.
+- **VPN for Layby:** send only Layby's pages and Live TV through your own VPN (WireGuard, SOCKS5 or HTTP); the rest of the phone is untouched.
+- **Layby Premium:** €5 once in Layby's [Ko-fi shop](https://ko-fi.com/s/4e071f731c) (the code arrives by email), or free when 2 friends join with your invite code (from 4.0). Layby itself stays free and open source.
+
+**New in 2.0**
+
+- **Share › Layby:** share a link from YouTube, a browser or any app and it opens on the car screen.
+- **Steering-wheel buttons** control what plays in Layby (play/pause; skip 30 s forward / 10 s back; audiobook chapters).
+- **Phone videos:** a car tile that plays the videos saved on your phone and remembers where you stopped.
+- **Spaceship mode:** a just-for-fun cockpit of the phone's sensors and the car's speed, with a calm drive
+  view while moving (real speed, heading, odometer, fuel and range where the car shares them).
+- **Help & settings:** Premium, music on the car, language, beta versions and Report a problem. The technical
+  settings (VPN, sound sync, ad blocking, Simple controls), the setup check, questions and answers, diagnostics
+  and backup are one tap further, in *Advanced settings and help* (from 3.2.1).
+- **The song's video on the Spotify screen** now fills its area and is controlled by Play/Pause and the car's buttons.
+- **Retro console** (Premium): play NES, Game Boy, Game Boy Color and Game Boy Advance games you own, with the phone (or a gamepad) as the controller. Layby includes no games.
+- **My media** (Premium): your own Plex, Jellyfin, Emby or Kodi library on the car, played in Layby's player, with Continue watching kept in step.
+- **World high scores** for Snake and Tilt racer: today, this week, this month and this year.
 
 ### Beta versions
 
