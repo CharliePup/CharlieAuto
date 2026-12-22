@@ -22,6 +22,7 @@ about it, and turning it off also deletes anything not yet sent.
 - Layby version, Android version, phone model, and the phone's language setting (e.g. `it-IT`).
 - from 3.2.4-beta2, how Layby was installed, so I can see on which phones the "Fix for Android Auto" works: when the fix starts and, after reinstalling, whether it worked, with only the kind of installer (Google Play, the phone's own installer, or "other"; never the installer app's name); car sessions also say whether Layby is installed the way Android Auto expects (yes or no).
 - from 3.2.4-beta6, the rest of that fix's path: whether it was cancelled, at which fixed stage it failed (preparing, opening the installer, or installing; never an error message), and, once Layby first opens on the car screen after a fix, that it worked, with the same kind of installer and roughly how many hours after the fix (in whole hours). Nothing about the phone, the car or the person is added.
+- from 5.0.0-beta1, opening the Break screen and starting a break timer, counted as "break" and "break_timer" (never how long, never where);
 - from 4.1.0-beta6, when the fix runs through Shizuku, the kind of installer is "shizuku", and if Android refuses the reinstall, only Android's fixed error code (for example `INSTALL_FAILED_USER_RESTRICTED`), never the rest of its answer.
 
 **What is never sent**
@@ -98,6 +99,27 @@ Entering a Premium code sends the code and an anonymous fingerprint of your phon
 **Buying Premium (from 3.2.4-beta8).** Premium is bought in Layby's Ko-fi shop, or (from 17 December 2026) with a one-time Ko-fi tip of about €5 or more. Ko-fi sends Layby's server a notice of the order or tip; the server checks it, creates your code and emails it to the address you gave Ko-fi, using Resend. Layby's server keeps the Ko-fi transaction number, the amount, the currency, whether it was an order or a tip, and the code, not your name or email. Ko-fi's and Resend's own privacy policies apply to what you give them.
 
 **Invites (from 3.2.4-beta8).** Opening the Premium page asks Layby's server for this phone's invite code, using the same anonymous fingerprint. Entering a friend's invite code links the two fingerprints; the first time Layby then opens on your car screen, the server marks that invite as counted. Nothing else is sent: no names, numbers or contacts, and sharing your code is done by you, with the share menu. To stop invites being faked by a script (from 21 December 2026), when a friend enters an invite code the server also keeps a coded fingerprint of the network the phone is on: a one-way code of only the first part of the internet address, made with a secret key. It isn't the address and can't be turned back into it or into a place, and it's used only to check that the 2 friends who count come from 2 different networks and that one network doesn't use more than 3 invite codes a day.
+
+## Layby 5.0: podcasts, your music, breaks and fuel prices (from 5.0.0-beta1)
+
+- **Podcast search**: the words you type go to Apple's free podcast directory (iTunes Search) with your country
+  (from the phone's region setting), and to Layby's own server (a Supabase function), which asks
+  [Podcast Index](https://podcastindex.org). Layby's server keeps nothing about the search. Pasting an RSS
+  address sends nothing to Layby.
+- **Podcast episodes** come straight from each podcast's own server, like any podcast app: that server sees the
+  phone's internet address. Which podcasts you follow, where you stopped and what you played stay on your phone.
+- **My music** and the **photo frame**: Layby reads only the folders you pick with Android's folder picker. Songs
+  and photos never leave the phone.
+- **Break timer and EV mode**: the timer, the battery size and price you type, and the battery level, range and
+  charging cable state your car shares with Android Auto stay on the phone. They are used only to show the
+  break screen and the estimates, and dropped when the car disconnects.
+- **Fuel prices (Italy)**: Layby sends the fuel you picked, self or served, and your position **rounded to about
+  1 km** (or the town you typed, turned into a position by the phone's own geocoder) to Layby's own server
+  (a Supabase database function), which answers with the cheapest stations nearby. Nothing is kept about who
+  asked. The prices are the Ministry of Enterprises and Made in Italy's open data (MIMIT, IODL 2.0 licence),
+  loaded by the server once a day. "Go" hands the station to your own navigation app.
+- **Android Auto's media list**: from 5.0, Layby's radio, podcasts and music appear in Android Auto's own media
+  screen by default. This sends nothing anywhere; you can turn it off in Settings.
 
 ## Everything else
 
