@@ -89,6 +89,10 @@ object Rss {
     }
 
     /** Episode completion: 95% heard, or under a minute left after at least five minutes. */
+    /** The same feed under http/https, www or a trailing slash counts once. */
+    fun feedKey(url: String): String = url.trim().lowercase(Locale.ROOT)
+        .removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')
+
     fun finished(positionMs: Long, durationMs: Long?): Boolean {
         val d = durationMs ?: return false
         if (d <= 0) return false

@@ -489,6 +489,8 @@ class MainActivity : AppCompatActivity() {
             if (kind.charging) tr("Break and charging") else tr("Break"),
             if (kind.charging) tr("Battery size, charging target and price, break timer, photos") else tr("Break timer and photos"),
             { startActivity(Intent(this, PauseActivity::class.java)) }, u.chevron()))
+        if (kind.fuelPrices) u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_local_gas), tr("Fuel prices"), tr("Your fuel, self or served, the cheapest stations near you (Italy)"),
+            { startActivity(Intent(this, FuelActivity::class.java)) }, u.chevron()))
         u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_apps), tr("Permissions"), tr("Location, car data, phone videos and more, one at a time"),
             { startActivity(Intent(this, WelcomeActivity::class.java).putExtra(WelcomeActivity.EXTRA_PAGE, WelcomeActivity.P_PERMS)) }, u.chevron()))
         u.addRow(yc, u.row(u.icon(res = app.layby.R.drawable.ms_apps), tr("Notifications"), tr("Which ones Layby sends"),

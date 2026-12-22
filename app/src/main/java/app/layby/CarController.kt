@@ -284,6 +284,8 @@ object CarController {
 
     /** Set by the car screen: opens the Android Auto keyboard (used by the sidebar's keyboard icon). */
     var openKeyboard: (() -> Unit)? = null
+    /** Hands a place to the driver's navigation app (set by the car screen); false if that failed. */
+    @Volatile var navigate: ((Double, Double, String) -> Boolean)? = null
 
     /** Set by the car screen: closes CarHub so Android Auto shows the app that's now playing. */
     var leaveApp: (() -> Unit)? = null

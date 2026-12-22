@@ -47,6 +47,7 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
             Family.RELAX to listOf(
                 Entry("b:spaceship", tr("Cockpit"), tr("Painted dashboards with live gauges"), R.drawable.ms_rocket) { go(CockpitPickerActivity::class.java) },
                 Entry("b:pause", tr("Break"), tr("A break timer, ambience and your photos; charging in EV mode"), R.drawable.ms_timer) { go(PauseActivity::class.java) },
+                Entry("b:pause", tr("Fuel prices"), tr("The cheapest stations near you, in Italy"), R.drawable.ms_local_gas) { go(FuelActivity::class.java) },
                 Entry("b:saver", tr("Screensaver"), tr("Aerial videos while you wait"), R.drawable.ms_landscape) { go(ScreensaverSettingsActivity::class.java) },
             ),
             Family.HOME to listOf(
@@ -56,7 +57,7 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
         )
         val names = mapOf(Family.WATCH to tr("Watch"), Family.LISTEN to tr("Listen"), Family.PLAY to tr("Play"), Family.RELAX to tr("Relax"), Family.HOME to tr("More"))
         all.forEach { (f, entries) ->
-            val on = entries.filter { Tiles.on(c, it.section) }
+            val on = entries.filter { Tiles.on(c, it.section) && (it.title != tr("Fuel prices") || Pause.kind(c).fuelPrices) }
             if (on.isEmpty()) return@forEach
             list.addView(u.section(names[f] ?: ""))
             val card = u.card()

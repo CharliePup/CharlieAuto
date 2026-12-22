@@ -111,6 +111,11 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
     private fun renderRight() {
         rightCol.removeAllViews()
         val c = context
+        if (Pause.kind(c).fuelPrices) {
+            rightCol.addView(head(tr("Cheapest fuel nearby")))
+            rightCol.addView(LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; tag = "fuel" })
+            loadFuel()
+        }
         rightCol.addView(head(tr("Ambience")))
         val amb = LinearLayout(c)
         Ambience.SOUNDS.forEachIndexed { i, id ->
@@ -189,6 +194,47 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
                         addView(label(tr("%1\$s min", fit.minutesLeft.toString()), 14f, color = 0xFFCFD6E6.toInt()).apply { setPadding(dp(10), 0, 0, 0) })
                         setOnClickListener { Listen.play(context, listOf(item)); CarController.ui?.listenStarted() }
                     }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(8) })
+                }
+            }
+        }
+    }
+
+    /** Fuel prices (Italy, MIMIT open data) from the phone's position rounded to about 1 km. */
+    private fun loadFuel() {
+        val c = context.applicationContext
+        val box = rightCol.findViewWithTag<LinearLayout>("fuel") ?: return
+        box.removeAllViews()
+        val loc = Fuel.here(c)
+        if (loc == null) { box.addView(label(tr("Allow location on the phone to see prices near you."), 14f, color = 0xFFCFD6E6.toInt())); return }
+        box.addView(label(tr("Loading…"), 14f, color = 0xFFCFD6E6.toInt()))
+        val kind = Fuel.kind(c); val self = Fuel.self(c)
+        Net.io.execute {
+            val r = try { Fuel.nearby(loc.latitude, loc.longitude, kind, self) } catch (_: Exception) { null }
+            post {
+                val b = rightCol.findViewWithTag<LinearLayout>("fuel") ?: return@post
+                b.removeAllViews()
+                when {
+                    r == null -> b.addView(label(tr("Fuel prices aren't reachable right now."), 14f, color = 0xFFCFD6E6.toInt()))
+                    r.stations.isEmpty() -> b.addView(label(tr("No prices within 10 km for this fuel.") + " " + tr("Prices are for Italy only."), 14f, color = 0xFFCFD6E6.toInt()))
+                    else -> {
+                        r.stations.take(4).forEach { st ->
+                            b.addView(LinearLayout(context).apply {
+                                gravity = Gravity.CENTER_VERTICAL
+                                background = rounded(0x33FFFFFF, 14); setPadding(dp(12), dp(8), dp(8), dp(8))
+                                addView(LinearLayout(context).apply {
+                                    orientation = LinearLayout.VERTICAL
+                                    addView(label(Fuel.title(st), 15f, bold = true).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+                                    addView(label(listOfNotNull(st.comune.takeIf { it.isNotBlank() }, "%.1f km".format(st.km), Fuel.day(st)?.let { tr("price of %1\$s", it) }).joinToString(" · "), 13f, color = 0xFFCFD6E6.toInt()).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+                                }, LinearLayout.LayoutParams(0, WRAP, 1f))
+                                addView(label(Fuel.price(st.price) + " " + Fuel.unit(kind), 16f, bold = true, color = 0xFF7DDE92.toInt()).apply { setPadding(dp(8), 0, dp(8), 0) })
+                                if (CarController.navigate != null) addView(chip(tr("Go"), false, small = true) {
+                                    if (CarController.navigate?.invoke(st.lat, st.lon, Fuel.title(st)) != true)
+                                        android.widget.Toast.makeText(context, tr("No navigation app answered."), android.widget.Toast.LENGTH_SHORT).show()
+                                })
+                            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(8) })
+                        }
+                        b.addView(label(tr("%1\$s · %2\$s · MIMIT open data, prices as reported", Fuel.names()[kind] ?: kind, if (self) tr("Self-service") else tr("Served")), 12f, color = 0xFF9AA4B8.toInt()))
+                    }
                 }
             }
         }

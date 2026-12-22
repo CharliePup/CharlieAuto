@@ -50,4 +50,8 @@ class RssTest {
         assertThat(Rss.finished(30_000, 100_000)).isFalse()
         assertThat(Rss.finished(30_000, null)).isFalse()
     }
+
+    @Test fun sameFeedOnce() {
+        assertThat(Rss.feedKey("https://www.Example.com/feed/")).isEqualTo(Rss.feedKey("http://example.com/feed"))
+    }
 }

@@ -75,6 +75,13 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
         try { carContext.getCarService(AppManager::class.java).setSurfaceCallback(this); CarLog.add(carContext, "car screen opened") } catch (e: Exception) { CarLog.error(carContext, "setSurfaceCallback", e) }
         CarController.leaveApp = { carContext.finishCarApp() }
         CarController.openKeyboard = { try { screenManager.push(TypeScreen(carContext)) } catch (e: Exception) { CarLog.error(carContext, "open keyboard", e) } }
+        // 5.0 fuel prices: "Go" hands the station to the driver's navigation app, the Android Auto way.
+        CarController.navigate = { lat, lon, label ->
+            try {
+                carContext.startCarApp(Intent(androidx.car.app.CarContext.ACTION_NAVIGATE,
+                    android.net.Uri.parse("geo:$lat,$lon?q=" + android.net.Uri.encode("$lat,$lon($label)")))); true
+            } catch (e: Exception) { CarLog.error(carContext, "navigate", e); false }
+        }
         carContext.onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { CarController.back() }
         })
@@ -91,6 +98,7 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
                 if (!CarController.isOwner(this@BrowserScreen)) return
                 CarController.leaveApp = null
                 CarController.openKeyboard = null
+                CarController.navigate = null
                 CarController.requestLocation = null
                 if (simple) CarController.onPhoneOpen = null
                 CarController.releaseBy(this@BrowserScreen)
@@ -238,6 +246,11 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
                 val electric = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_ELECTRIC in types
                 val combustion = types.any { it != androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_ELECTRIC && it != androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_UNKNOWN }
                 app.layby.core.CarKind.suggest(electric, combustion)?.let { Prefs.sp(carContext).edit().putString(app.layby.core.CarKind.HINT, it.id).apply() }
+                app.layby.core.FuelKinds.fromCar(
+                    diesel = types.any { it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_DIESEL_1 || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_DIESEL_2 || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_BIODIESEL },
+                    lpg = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_LPG in types, cng = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_CNG in types, lng = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_LNG in types,
+                    petrol = types.any { it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_UNLEADED || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_LEADED || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_E85 },
+                )?.let { Prefs.sp(carContext).edit().putString("fuel_kind_hint", it).apply() }
             }
         } catch (_: Exception) {}
     }

@@ -80,7 +80,7 @@ class PodcastsActivity : AppCompatActivity() {
         subs.forEach { f -> u.addRow(sc, u.row(u.icon(url = f.art.ifBlank { null }, res = R.drawable.ms_mic), f.title, f.author.ifBlank { null }, { openFeed(f) }, u.chevron())) }
         u.addRow(sc, u.row(u.icon(res = R.drawable.ms_link), tr("Add by RSS address"), tr("A podcast's feed address, from its website"), { addRss() }, u.chevron()))
         col.addView(sc)
-        col.addView(u.note(tr("Search uses Apple's free podcast directory; the episodes come straight from each podcast. What you follow stays on this phone.")))
+        col.addView(u.note(tr("Search uses Apple's free podcast directory and Podcast Index (through Layby's server); the episodes come straight from each podcast. What you follow stays on this phone.")))
         col.addView(u.space(24))
     }
 

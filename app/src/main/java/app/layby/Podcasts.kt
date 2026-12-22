@@ -22,8 +22,26 @@ object Podcasts {
     class Found(val title: String, val author: String, val art: String, val feedUrl: String)
 
     /** Apple's directory: title search, in your country's store. */
+    /** Podcast Index through Layby's server function; the key lives only on the server (503 until it's set). */
+    private const val INDEX_FN = "https://lbxoiugztewxuozsrwda.supabase.co/functions/v1/podcast-search"
+
+    /**
+     * Searches Apple's free directory and Podcast Index, Apple first, the same show only once. Either can be down:
+     * this fails only when both do.
+     */
     fun search(query: String, country: String = Radio.homeCountry()): List<Found> {
         val q = URLEncoder.encode(query.trim(), "UTF-8")
+        var failed = 0
+        val apple = try { apple(q, country) } catch (_: Exception) { failed++; emptyList() }
+        val index = try { index(q) } catch (_: Exception) { failed++; emptyList() }
+        if (failed == 2) throw java.io.IOException("no directory")
+        val seen = HashSet<String>()
+        return (apple + index).filter { f ->
+            seen.add("u:" + app.layby.core.Rss.feedKey(f.feedUrl)) and seen.add("t:" + (f.title + "|" + f.author).lowercase().trim())
+        }.take(40)
+    }
+
+    private fun apple(q: String, country: String): List<Found> {
         val url = "https://itunes.apple.com/search?media=podcast&entity=podcast&limit=30&country=${country.lowercase()}&term=$q"
         val o = JSONObject(Net.getText(url))
         val a = o.optJSONArray("results") ?: return emptyList()
@@ -31,6 +49,15 @@ object Podcasts {
             val r = a.getJSONObject(i)
             val feed = r.optString("feedUrl").takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
             Found(r.optString("collectionName"), r.optString("artistName"), r.optString("artworkUrl600").ifBlank { r.optString("artworkUrl100") }, feed)
+        }
+    }
+
+    private fun index(q: String): List<Found> {
+        val a = JSONObject(Net.getText("$INDEX_FN?q=$q")).optJSONArray("feeds") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { i ->
+            val r = a.getJSONObject(i)
+            val feed = r.optString("feedUrl").takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
+            Found(r.optString("title"), r.optString("author"), r.optString("art").takeIf { it.startsWith("https://") }.orEmpty(), feed)
         }
     }
 

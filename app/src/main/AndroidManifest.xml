@@ -176,6 +176,7 @@
         <activity android:name=".PodcastsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MusicActivity" android:exported="false" />
         <activity android:name=".PauseActivity" android:exported="false" />
+        <activity android:name=".FuelActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".PauseAlarm" android:exported="false" />
         <activity android:name=".TeamsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".TilesActivity" android:exported="false" />
