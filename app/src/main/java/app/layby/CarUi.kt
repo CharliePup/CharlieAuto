@@ -875,11 +875,17 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // Starting to drive: the screen chosen last time (music bar, cockpit or clock).
         if (driving && ship.visibility != VISIBLE && driveMode() == "cockpit" && !sectionOff("b:spaceship")) { showShip(); ship.setDriving(true) }
         setCover((driving && ship.visibility != VISIBLE) || (!driving && musicOpen))
+        // Parked again with nothing left under the driving screen (e.g. the cockpit was closed while moving): the home.
+        if (!driving && !musicOpen && nothingShown()) showHome()
         // A link sent from the phone while moving opens once parked.
         if (!driving) CarController.pendingLink?.let { (u, d) -> CarController.pendingLink = null; post { open(u, d) } }
     }
 
     private var bannerShown = false
+
+    private fun nothingShown(): Boolean =
+        listOf(home, tv, saver, pause, lyrics, books, radio, videos, media, ship, games, mirror).none { it.visibility == VISIBLE } &&
+            fullscreen.visibility != VISIBLE && web.url.let { it.isNullOrBlank() || it == "about:blank" }
 
     /** Shows the "speed not available" note once for 8 seconds, instead of covering the page. */
     /** Neither the car nor the phone gives a speed now: the home says so instead of "Parked". */
@@ -962,7 +968,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         Stats.track(context, "feature_open", mapOf("feature" to "drive_$m"))
         refreshModeSwitches()
         if (m == "cockpit") { showShip(); setDriving(isDriving); return }
-        if (ship.visibility == VISIBLE && isDriving) hideShip() // back to the driving screen, in the chosen mode
+        // Leaving the cockpit: the home goes back underneath, so parking shows it (not an empty page).
+        if (ship.visibility == VISIBLE) showHome()
         setCover(cover.visibility == VISIBLE || isDriving)
     }
 
@@ -1425,8 +1432,22 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     private fun homePlayPause() = soundSource { own, ext ->
         if (own == null && ext != null) {
-            if (ext.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING) ext.transportControls.pause() else ext.transportControls.play()
+            val playing = ext.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING
+            if (playing) ext.transportControls.pause() else ext.transportControls.play()
+            // Some apps (Spotify after a pause, for one) ignore play() from another app: if nothing changed, the
+            // same press as a media button, which they do answer.
+            postDelayed({
+                if ((ext.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING) == playing) {
+                    val code = if (playing) android.view.KeyEvent.KEYCODE_MEDIA_PAUSE else android.view.KeyEvent.KEYCODE_MEDIA_PLAY
+                    try {
+                        ext.dispatchMediaButtonEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code))
+                        ext.dispatchMediaButtonEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code))
+                    } catch (_: Exception) {}
+                }
+                postDelayed({ updateHomeNow() }, 500)
+            }, 700)
         } else mediaPlayPause(null)
+        updateHomeNow()
     }
 
     private fun homeSkip(forward: Boolean) = soundSource { own, ext ->
