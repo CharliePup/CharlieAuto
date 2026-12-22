@@ -42,9 +42,16 @@ class ClockDriveView(
     private val sky = SkyGlyph(ctx)
     private val temp = TextView(ctx).apply { setTextColor(0xFFCFD6E6.toInt()); textSize = 18f }
     private val weatherRow = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+    // While a navigation app guides: a card on the right with the next turn and the trip (left stays "here").
     private val navIcon = ImageView(ctx)
-    private val navText = TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 17f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
-    private val navRow = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+    private val navDist = TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 34f; setTypeface(typeface, Typeface.BOLD); maxLines = 1 }
+    private val navText = TextView(ctx).apply { setTextColor(0xFFE6E9F2.toInt()); textSize = 18f; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+    private val tripLabel = TextView(ctx).apply { setTextColor(0xFF8FB8FF.toInt()); textSize = 13f; setTypeface(typeface, Typeface.BOLD) }
+    private val tripMain = TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 24f; setTypeface(typeface, Typeface.BOLD); maxLines = 1 }
+    private val tripEta = TextView(ctx).apply { setTextColor(0xFFCFD6E6.toInt()); textSize = 16f; maxLines = 1 }
+    private val tripBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    private val navCard = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; visibility = GONE }
+    private var navigating = false
     private val battery = TextView(ctx).apply { setTextColor(0xFF9BE3B0.toInt()); textSize = 16f; gravity = Gravity.CENTER }
     private val musicText = TextView(ctx).apply { setTextColor(0xFFE6E9F2.toInt()); textSize = 15f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     private val musicBtn = ImageView(ctx).apply { setPadding(dp(8), dp(8), dp(8), dp(8)) }
@@ -59,19 +66,29 @@ class ClockDriveView(
         addView(ambient, LayoutParams(MATCH, MATCH))
         addView(photo, LayoutParams(MATCH, MATCH))
         addView(shade, LayoutParams(MATCH, MATCH))
+        val row = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(24), 0, dp(24), 0) }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         col.addView(clock, LinearLayout.LayoutParams(WRAP, WRAP))
         col.addView(date, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(2) })
         weatherRow.addView(sky, LinearLayout.LayoutParams(dp(26), dp(26)))
         weatherRow.addView(temp, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(8) })
         col.addView(weatherRow, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(12) })
-        navRow.addView(navIcon, LinearLayout.LayoutParams(dp(28), dp(28)))
-        navRow.addView(navText, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(10) })
-        navRow.setPadding(dp(14), dp(6), dp(16), dp(6))
-        navRow.background = android.graphics.drawable.GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(18).toFloat() }
-        col.addView(navRow, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(12) })
         col.addView(battery, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(10) })
-        addView(col, LayoutParams(MATCH, MATCH).apply { bottomMargin = dp(48) })
+        row.addView(col, LinearLayout.LayoutParams(0, MATCH, 1f))
+        navCard.apply {
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(0x40000000); cornerRadius = dp(22).toFloat() }
+            val head = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            head.addView(navIcon, LinearLayout.LayoutParams(dp(48), dp(48)))
+            head.addView(navDist, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(12) })
+            addView(head)
+            addView(navText, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(6) })
+            tripBox.addView(View(ctx).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(MATCH, dp(1)).apply { topMargin = dp(12); bottomMargin = dp(10) })
+            tripBox.addView(tripLabel); tripBox.addView(tripMain, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(2) }); tripBox.addView(tripEta)
+            addView(tripBox, LinearLayout.LayoutParams(MATCH, WRAP))
+        }
+        row.addView(navCard, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = dp(16) })
+        addView(row, LayoutParams(MATCH, MATCH).apply { bottomMargin = dp(48) })
         musicBar.addView(musicText, LinearLayout.LayoutParams(0, WRAP, 1f))
         musicBar.addView(musicBtn, LinearLayout.LayoutParams(dp(40), dp(40)))
         musicBar.setPadding(dp(16), dp(2), dp(6), dp(2))
@@ -87,9 +104,10 @@ class ClockDriveView(
     private var sizedFor = -1
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val h = MeasureSpec.getSize(heightMeasureSpec)
-        if (h > 0 && h != sizedFor) {
-            sizedFor = h
-            clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.30f)
+        val key = h * 2 + (if (navigating) 1 else 0)
+        if (h > 0 && key != sizedFor) {
+            sizedFor = key
+            clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, h * (if (navigating) 0.22f else 0.30f))
             date.setTextSize(TypedValue.COMPLEX_UNIT_PX, (h * 0.065f).coerceAtLeast(dp(16).toFloat()))
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -157,13 +175,25 @@ class ClockDriveView(
             temp.text = if (Prefs.miles(c)) "%d°F".format((w.tempC * 9 / 5 + 32).toInt()) else "%d°C".format(Math.round(w.tempC).toInt())
             weatherRow.visibility = VISIBLE
         } else weatherRow.visibility = GONE
-        // The next turn from the navigation app on the phone (needs notification access).
+        // The navigation app on the phone (Google Maps, Waze; needs notification access): next turn and trip.
         val step = if (widget("nav")) NavInfo.current else null
-        if (step != null && (step.title.isNotBlank() || step.text.isNotBlank())) {
-            navText.text = listOf(step.title, step.text).filter { it.isNotBlank() }.joinToString(" · ")
+        val nowNav = step != null && (step.title.isNotBlank() || step.text.isNotBlank())
+        if (nowNav != navigating) { navigating = nowNav; requestLayout() }
+        if (step != null && nowNav) {
+            val t = step.trip
+            navDist.text = t.nextDistance ?: step.title
+            navText.text = t.instruction ?: step.text.takeIf { t.nextDistance == null || it != step.title }.orEmpty()
+            navText.visibility = if (navText.text.isNullOrBlank()) GONE else VISIBLE
             if (step.icon != null) { navIcon.setImageBitmap(step.icon); navIcon.visibility = VISIBLE } else navIcon.visibility = GONE
-            navRow.visibility = VISIBLE
-        } else navRow.visibility = GONE
+            if (t.hasTrip) {
+                tripLabel.text = tr("To destination")
+                tripMain.text = listOfNotNull(t.timeLeft, t.distanceLeft).joinToString(" · ").ifBlank { "—" }
+                tripEta.text = t.arrival?.let { tr("Arrival %1\$s", it) }.orEmpty()
+                tripEta.visibility = if (t.arrival != null) VISIBLE else GONE
+                tripBox.visibility = VISIBLE
+            } else tripBox.visibility = GONE
+            navCard.visibility = VISIBLE
+        } else navCard.visibility = GONE
         // The battery, on cars that charge.
         val pct = if (widget("battery") && Pause.kind(c).charging) Pause.card(c).percent else null
         battery.text = pct?.let { tr("Battery %1\$s%%", it.toInt().toString()) }.orEmpty()

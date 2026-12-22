@@ -39,22 +39,40 @@ import java.util.Locale
 object NavInfo {
     private val APPS = setOf("com.google.android.apps.maps", "com.waze", "com.here.app.maps", "com.sygic.aura")
 
-    class Step(val pkg: String, val title: String, val text: String, val icon: Bitmap?)
+    class Step(val pkg: String, val title: String, val text: String, val icon: Bitmap?,
+               /** 5.0: the same lines read as next turn / time and distance left / arrival (core.NavText). */
+               val trip: app.layby.core.NavText.Trip = app.layby.core.NavText.Trip(null, null, null, null, null))
 
     @Volatile var current: Step? = null; private set
+    private val seen = HashSet<String>()
 
     fun posted(c: Context, sbn: StatusBarNotification) {
-        if (sbn.packageName !in APPS) return
+        if (sbn.packageName !in APPS && sbn.packageName != GEARHEAD) return
         val n = sbn.notification ?: return
-        val nav = n.category == Notification.CATEGORY_NAVIGATION || (sbn.isOngoing && sbn.packageName == "com.google.android.apps.maps")
-        if (!nav) return
         val e = n.extras
+        // Diary (shape only, never the words): what the navigation apps post while Android Auto runs, so a report
+        // shows why the next turn is or isn't there. Once per kind per run.
+        val shape = "${short(sbn.packageName)} cat=${n.category ?: "-"} ongoing=${sbn.isOngoing} has=" +
+            listOf(Notification.EXTRA_TITLE to "title", Notification.EXTRA_TEXT to "text", Notification.EXTRA_SUB_TEXT to "sub",
+                Notification.EXTRA_INFO_TEXT to "info", Notification.EXTRA_BIG_TEXT to "big", Notification.EXTRA_TEXT_LINES to "lines")
+                .filter { e.get(it.first) != null }.joinToString(",") { it.second }
+        if (seen.add(shape)) CarLog.add(c, "nav notification: $shape")
+        if (sbn.packageName == GEARHEAD) return
+        val nav = n.category == Notification.CATEGORY_NAVIGATION || sbn.isOngoing
+        if (!nav) return
         val title = e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val text = (e.getCharSequence(Notification.EXTRA_TEXT) ?: e.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty()
         if (title.isBlank() && text.isBlank()) return
+        val extra = listOf(e.getCharSequence(Notification.EXTRA_SUB_TEXT), e.getCharSequence(Notification.EXTRA_INFO_TEXT),
+            e.getCharSequence(Notification.EXTRA_SUMMARY_TEXT)).map { it?.toString() } +
+            (e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.map { it?.toString() } ?: emptyList())
+        val trip = app.layby.core.NavText.parse(listOf(title, text) + extra)
         val icon = try { n.getLargeIcon()?.loadDrawable(c)?.let { toBitmap(it) } } catch (_: Exception) { null }
-        current = Step(sbn.packageName, title, text, icon)
+        current = Step(sbn.packageName, title, text, icon, trip)
     }
+
+    private const val GEARHEAD = "com.google.android.projection.gearhead"
+    private fun short(p: String) = when (p) { "com.google.android.apps.maps" -> "maps"; "com.waze" -> "waze"; GEARHEAD -> "androidauto"; else -> p.substringAfterLast('.') }
 
     fun removed(sbn: StatusBarNotification) {
         if (current?.pkg == sbn.packageName && (sbn.isOngoing || sbn.notification?.category == Notification.CATEGORY_NAVIGATION)) current = null
