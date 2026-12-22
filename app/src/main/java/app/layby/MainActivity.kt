@@ -210,8 +210,11 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (::ui.isInitialized) renderTab() // favourites or history may have changed
         // First time: the welcome and set-up wizard (it marks the first run as done, even if skipped).
+        // Back from "allow installing apps" with the Android Auto fix still to do: the fix carries on and the guide
+        // waits, so it doesn't open behind the reinstall; it opens when Layby comes back reinstalled.
+        val fixPending = getSharedPreferences("ui", MODE_PRIVATE).getString("aa_pending", null) != null
         if (carUi == null && installCheckFirst()) Unit // the wizard follows when this is closed
-        else if (carUi == null && WelcomeActivity.shouldShow(this)) startActivity(Intent(this, WelcomeActivity::class.java))
+        else if (carUi == null && !fixPending && WelcomeActivity.shouldShow(this)) startActivity(Intent(this, WelcomeActivity::class.java))
         else if (carUi == null && Sites.isFirstRun(this)) Sites.save(this, Sites.load(this))
         if (carUi == null) AaInstall.resumePending(this)
         if (carUi == null) render()
