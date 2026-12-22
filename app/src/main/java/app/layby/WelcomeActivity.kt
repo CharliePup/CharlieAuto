@@ -47,7 +47,7 @@ class WelcomeActivity : AppCompatActivity() {
         picked = savedInstanceState?.getString("picked")?.let { try { Class.forName(it) } catch (_: Exception) { null } }
         // From now on Layby opens on its normal home page, even if the set-up is skipped.
         Sites.save(this, Sites.load(this))
-        Prefs.sp(this).edit().putBoolean(DONE, true).apply()
+        Prefs.sp(this).edit().putBoolean(DONE, true).putBoolean(DONE_5, true).apply()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (page > 0 && !alone) show(page - 1) else finish() }
         })
@@ -321,7 +321,9 @@ class WelcomeActivity : AppCompatActivity() {
         const val NOTIFY_SEEN = "notify_step_seen"
         const val P_WELCOME = 0; const val P_SAFETY = 1; const val P_YOU = 2; const val P_CHOOSE = 3
         const val P_CHECK = 4; const val P_PERMS = 5; const val P_NOTIFY = 6; const val P_READY = 7
-        fun shouldShow(c: Context) = Sites.isFirstRun(c) && !Prefs.sp(c).getBoolean(DONE, false)
+        /** 5.0: the guide opens once for everyone, new or updating from 4.x, to set the car, the permissions and the rest. */
+        const val DONE_5 = "welcome_done_5"
+        fun shouldShow(c: Context) = !Prefs.sp(c).getBoolean(DONE_5, false)
         private const val NAVY = 0xFF0F1B3D.toInt()
         private const val CREAM = 0xFFF6EBD3.toInt()
         private const val POPCORN = 0xFFFFC94A.toInt()

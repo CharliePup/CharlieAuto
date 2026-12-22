@@ -36,7 +36,7 @@ class HelpActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = if (advanced) tr("Advanced settings and help") else tr("Help & settings")
+        title = if (faq) tr("Questions and answers") else tr("Advanced")
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = PhoneUi(this)
         page = ui.page()
@@ -62,7 +62,9 @@ class HelpActivity : AppCompatActivity() {
     override fun onSupportNavigateUp(): Boolean { finish(); return true }
 
     /** The second page: technical settings, the setup check, questions and answers, diagnostics and backup. */
-    private val advanced by lazy { intent.getBooleanExtra("advanced", false) }
+    private val faq by lazy { intent.getBooleanExtra("faq", false) }
+    /** 5.0: everything else moved to the Settings tab; this page is Advanced, or the questions and answers. */
+    private val advanced by lazy { !faq }
 
     /** Whether the phone is connected to Android Auto now (null = not known yet). */
     private var carConnected: Boolean? = null
@@ -72,6 +74,30 @@ class HelpActivity : AppCompatActivity() {
         if (!watchingCar) { watchingCar = true; SetupCheck.watchCar(this, this) { c -> if (c != carConnected) { carConnected = c; window.decorView.post { render() } } } }
         page.removeAllViews()
         val u = ui
+
+        if (faq) {
+        // ---- FAQ ----
+        val steps = u.card()
+        listOf(
+            "1. Install with the right app" to "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.",
+            "2. Is \"Unknown sources\" needed?" to "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.",
+            "3. Still not on the car?" to "Uninstall Layby, clear Android Auto's storage (Settings › Apps › Android Auto › Storage › Clear cache), then install again with step 1.",
+            "\"Android could not parse this APK\"" to "The file was incomplete or the wrong one. Download it again, wait until it's finished (about 8 MB), and pick it from Downloads.",
+            "Sound but no picture?" to "Layby draws with Android Auto's own screen, so it works on Android 15 and 16. If the screen stays black, open Layby on the phone once, then reconnect the car.",
+            "Picture hidden while driving" to "That's on purpose: the picture only shows when the car is parked. Sound and the steering-wheel buttons keep working.",
+            "The notification access switch is grey" to "Android protects that setting for apps installed from outside a store (\"Controlled by restricted setting\"). Open Settings › Apps › Layby › ⋮ › Allow restricted settings, then turn notification access on.",
+            "A panel covers part of the car screen" to "On wide screens Android Auto can show a side panel (music, widgets) next to Layby: Layby moves beside it. Some cars show Android Auto in a window instead of the whole screen: that's the car's choice.",
+            "Web pages black on the car, but Layby's buttons work" to "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, set Screen behind the steering wheel to \"Ask the car: off\", turn off the moving background in Preferences, then reconnect the car.",
+            "The skip button jumps in the video instead of the next one" to "In Settings › Car screen › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.",
+            "A Live TV channel doesn't play" to "Playlists change often. If a source stops working, the next one takes over by itself; check your playlists in Sources & folders. Some channels only work in their own country.",
+            "A streaming service doesn't play" to "Some services limit playback inside apps like Layby. In Your services, tap the service › Reset sign-in, then sign in again.",
+            "How do I get Layby Premium?" to "Buy it once for €5 in Layby's Ko-fi shop: the code arrives by email; enter it in Layby Premium. Or get it free: share your invite code from Layby Premium, and when 2 friends have used it and opened Layby on their car, Premium unlocks.",
+        ).forEach { (t, d) -> u.addRow(steps, u.row(null, tr(t), tr(d))) }
+        page.addView(steps)
+
+            page.addView(u.note(tr("More on GitHub: the install guide and the issues other people reported.")))
+            return
+        }
 
         if (advanced) {
         // ---- Technical settings ----
@@ -117,26 +143,6 @@ class HelpActivity : AppCompatActivity() {
             u.addRow(check, u.row(u.icon(res = R.drawable.ms_shield, bg = color), it.title, it.detail, null, *right))
         }
         page.addView(check)
-        // ---- FAQ ----
-        page.addView(u.section(tr("Questions and answers")))
-        val steps = u.card()
-        listOf(
-            "1. Install with the right app" to "Tap Fix now on Layby's home page, or install the Layby APK with AAAI, UnknownAuto or KingInstaller. Installing it by tapping the file isn't enough: Android Auto hides it.",
-            "2. Is \"Unknown sources\" needed?" to "Not for Layby: Google says Android Auto's Unknown sources option doesn't apply to apps built like Layby (with the Car App Library). It only matters for the test media card next to navigation.",
-            "3. Still not on the car?" to "Uninstall Layby, clear Android Auto's storage (Settings › Apps › Android Auto › Storage › Clear cache), then install again with step 1.",
-            "\"Android could not parse this APK\"" to "The file was incomplete or the wrong one. Download it again, wait until it's finished (about 8 MB), and pick it from Downloads.",
-            "Sound but no picture?" to "Layby draws with Android Auto's own screen, so it works on Android 15 and 16. If the screen stays black, open Layby on the phone once, then reconnect the car.",
-            "Picture hidden while driving" to "That's on purpose: the picture only shows when the car is parked. Sound and the steering-wheel buttons keep working.",
-            "The notification access switch is grey" to "Android protects that setting for apps installed from outside a store (\"Controlled by restricted setting\"). Open Settings › Apps › Layby › ⋮ › Allow restricted settings, then turn notification access on.",
-            "A panel covers part of the car screen" to "On wide screens Android Auto can show a side panel (music, widgets) next to Layby: Layby moves beside it. Some cars show Android Auto in a window instead of the whole screen: that's the car's choice.",
-            "Web pages black on the car, but Layby's buttons work" to "On some phones the screen behind the steering wheel takes what the web page needs. In Help & settings, set Screen behind the steering wheel to \"Ask the car: off\" and turn off the animated background, then reconnect the car.",
-            "The skip button jumps in the video instead of the next one" to "In Help & settings › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.",
-            "A Live TV channel doesn't play" to "Playlists change often. If a source stops working, the next one takes over by itself; check your playlists in Sources & folders. Some channels only work in their own country.",
-            "A streaming service doesn't play" to "Some services limit playback inside apps like Layby. In Your services, tap the service › Reset sign-in, then sign in again.",
-            "How do I get Layby Premium?" to "Buy it once for €5 in Layby's Ko-fi shop: the code arrives by email; enter it in Layby Premium. Or get it free: share your invite code from Layby Premium, and when 2 friends have used it and opened Layby on their car, Premium unlocks.",
-        ).forEach { (t, d) -> u.addRow(steps, u.row(null, tr(t), tr(d))) }
-        page.addView(steps)
-
         // ---- Diagnostics ----
         page.addView(u.section(tr("Diagnostics")))
         val diag = u.card()
@@ -158,15 +164,14 @@ class HelpActivity : AppCompatActivity() {
             { AaInstall.start(this) }, u.chevron()))
         page.addView(fixCard, u.lp(12))
 
-        // ---- Backup ----
-        page.addView(u.section(tr("Backup")))
-        val bk = u.card()
-        u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Back up everything"),
-            tr("Settings, services, tiles, teams, TV sources, retro games and their saves, game progress and records, in one file. Sign-ins aren't included."),
-            { saveBackup.launch("Layby-backup.zip") }, u.chevron()))
-        u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Restore a backup"), tr("From a backup file. Layby restarts afterwards."),
-            { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }, u.chevron()))
-        page.addView(bk)
+        page.addView(u.note(tr("Layby %1\$s · Android %2\$s · %3\$s %4\$s", Updates.current(this), Build.VERSION.RELEASE, Build.MANUFACTURER, Build.MODEL)).apply {
+            // Hidden developer menu: tap the version 5 times
+            setOnClickListener {
+                val now = android.os.SystemClock.elapsedRealtime()
+                devTaps = if (now - devTapAt < 1500) devTaps + 1 else 1; devTapAt = now
+                if (devTaps >= 5) { devTaps = 0; developerMenu() }
+            }
+        })
             return
         }
 

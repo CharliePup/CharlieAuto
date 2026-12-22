@@ -127,7 +127,6 @@ object Premium {
     }
 
     fun maybeRemind(a: android.app.Activity) {
-        if (showCard(a)) return // the card on the Settings page asks already: no pop-up on top
         if (unlocked(a)) return
         if (CarController.ui != null) return // on the car: not the moment
         val sp = Prefs.sp(a); val now = System.currentTimeMillis()
@@ -135,7 +134,7 @@ object Premium {
         val first = sp.getLong("premium_first_open", 0).takeIf { it > 0 } ?: now
         sp.edit().putInt("premium_opens", opens).putLong("premium_first_open", first).apply()
         val last = sp.getLong("premium_reminded", 0)
-        if (opens < 5 || now - first < 3 * 86_400_000L || now - last < 14 * 86_400_000L) return
+        if (opens < 5 || now - first < 3 * 86_400_000L || now - last < 7 * 86_400_000L) return
         sp.edit().putLong("premium_reminded", now).apply()
         android.app.AlertDialog.Builder(a)
             .setTitle(tr("Enjoying Layby?"))

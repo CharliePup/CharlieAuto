@@ -19,6 +19,14 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
 
     fun explore(list: LinearLayout) {
         list.removeAllViews()
+        // Premium: a slim banner that stays until it's on (Settings › Layby Premium has the details).
+        if (!Premium.unlocked(a)) {
+            val pc = u.card()
+            u.addRow(pc, u.row(u.icon(res = R.drawable.ms_rocket, bg = PhoneUi.GREEN), tr("Layby Premium"), Premium.cardLine() + " · " + tr("€5 once, or free with 2 friends"),
+                { a.startActivity(android.content.Intent(a, PremiumActivity::class.java)) },
+                u.pill(tr("Get it"), PhoneUi.GREEN, filled = true) { a.startActivity(android.content.Intent(a, PremiumActivity::class.java)) }))
+            list.addView(pc, u.lp(8))
+        }
         // Someone who used 4.x: one card saying what's new, until they close it.
         if (Prefs.sp(a).getBoolean(Migrate5.WHATS_NEW, false)) {
             val card = u.card()
@@ -30,10 +38,15 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
         val c = a
         val all = listOf(
             Family.WATCH to listOf(
-                Entry("b:tv", tr("Live TV"), tr("Your playlists, the guide and recordings"), R.drawable.ic_tv) { go(app.layby.tv.PhoneTvActivity::class.java) },
-                Entry("x:streaming", tr("Streaming services"), tr("Your services' websites"), R.drawable.ms_video) { go(ServicesActivity::class.java) },
+                Entry("b:tv", tr("Live TV"), tr("Channels, the guide, favourites and recordings"), R.drawable.ic_tv) { go(app.layby.tv.PhoneLiveTvActivity::class.java) },
+                Entry("b:tv", tr("Live TV sources"), tr("Playlists, backup order, expiry, folders"), R.drawable.ms_folder) { go(app.layby.tv.PhoneTvActivity::class.java) },
+                Entry("x:streaming", tr("Streaming services"), tr("Sign in once, send a service to the car"), R.drawable.ms_video) { go(StreamingActivity::class.java) },
                 Entry("x:streaming", tr("Find a film or series"), tr("Where it's streaming in your country"), R.drawable.ms_web) { go(FindActivity::class.java) },
                 Entry("b:media", tr("My media"), tr("Plex, Jellyfin, Emby and Kodi"), R.drawable.ms_folder) { go(MediaServersActivity::class.java) },
+                Entry("b:videos", tr("Phone videos"), tr("The videos saved on this phone, on the car"), R.drawable.ms_video) {
+                    if (VideosView.hasAccess(a)) android.widget.Toast.makeText(a, tr("On · the Phone videos tile plays the videos saved on this phone"), android.widget.Toast.LENGTH_LONG).show()
+                    else a.startActivity(android.content.Intent(a, WelcomeActivity::class.java).putExtra(WelcomeActivity.EXTRA_PAGE, WelcomeActivity.P_PERMS))
+                },
             ),
             Family.LISTEN to listOf(
                 Entry("b:radio", tr("Radio"), tr("Internet radio stations from around the world"), R.drawable.ms_radio) { go(RadioActivity::class.java) },
