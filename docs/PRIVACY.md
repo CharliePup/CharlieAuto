@@ -67,12 +67,15 @@ Layby never asks for location just for this; it uses it only if you've already a
   server (a Supabase function), which asks [Open-Meteo](https://open-meteo.com). The answer is kept for about
   a day under the rounded position only, so phones in the same area share it; nothing says who asked. This
   happens at most every 15 minutes, or once a minute at most after you've moved more than 10 km.
+- **Weather on the Clock screen** (5.0), only while that screen is up while driving and its "Weather" piece is
+  on (Settings › Car screen › Clock screen): the same request as above, the same rounding, only the picture and
+  the temperature are shown. Turn the piece off and Layby doesn't ask.
 
 ## Screen behind the steering wheel (3.2)
 
 On cars that let apps use the screen behind the steering wheel, Layby shows what plays and the next turn from
 Google Maps, Waze, HERE or Sygic. It reads that turn from the navigation app's own notification on the phone,
-using the same "notification access" as Music on the car. The turn is only drawn on the car's screen: it isn't
+using the same "notification access" as Music on the car. The Clock screen while driving (5.0) shows the same turn, the same way. The turn is only drawn on the car's screen: it isn't
 stored or sent anywhere.
 
 ## Where to watch (3.2)
