@@ -39,6 +39,35 @@ object Js {
      * filled, otherwise "fixed" stays stuck inside them and the header and side space stay visible.
      * Keeps following the site if it swaps the video element. Returns "on", "off" or "none".
      */
+    /**
+     * 5.0: how the full-screen video fits: "fit" (whole picture), "fill" (edges cut) or "stretch". Applied inline on the
+     * biggest video, also inside open shadow roots, and while the site's own full screen is on the video is sized to it.
+     * Kept while the site rewrites its styles (resize, fullscreenchange, a light check every 1.5 s). Written from scratch.
+     */
+    fun videoFit(mode: String, label: String): String = """
+(function(mode,label){
+ var W=window, D=document, of=mode=='fill'?'cover':mode=='stretch'?'fill':'contain';
+ function all(root,out){ root.querySelectorAll('video').forEach(function(v){ out.push(v); });
+  root.querySelectorAll('*').forEach(function(e){ if(e.shadowRoot) all(e.shadowRoot,out); }); return out; }
+ function pick(){ var vs=all(D,[]); if(!vs.length) return null;
+  vs.sort(function(a,b){ return (b.clientWidth*b.clientHeight+(b.paused?0:1e7)) - (a.clientWidth*a.clientHeight+(a.paused?0:1e7)); }); return vs[0]; }
+ function apply(){ var v=pick(); if(!v) return;
+  if(W.__chFitV && W.__chFitV!==v){ ['object-fit','width','height','max-width','max-height'].forEach(function(k){ W.__chFitV.style.removeProperty(k); }); }
+  W.__chFitV=v; v.style.setProperty('object-fit',W.__chFitMode,'important');
+  var fs=D.fullscreenElement||D.webkitFullscreenElement;
+  if(fs && fs!==v){ ['width','height'].forEach(function(k){ v.style.setProperty(k,'100%','important'); });
+   ['max-width','max-height'].forEach(function(k){ v.style.setProperty(k,'none','important'); }); } }
+ W.__chFitMode=of; apply();
+ if(!W.__chFitOn){ W.__chFitOn=1; W.addEventListener('resize',function(){ setTimeout(apply,50); });
+  D.addEventListener('fullscreenchange',function(){ setTimeout(apply,50); }); D.addEventListener('webkitfullscreenchange',function(){ setTimeout(apply,50); });
+  setInterval(function(){ var v=W.__chFitV; if(!v||!v.isConnected||v.style.getPropertyValue('object-fit')!=W.__chFitMode) apply(); },1500); }
+ if(label){ var t=D.getElementById('__chFillTip'); if(!t){ t=D.createElement('div'); t.id='__chFillTip'; (D.fullscreenElement||D.documentElement).appendChild(t); }
+  t.textContent=label; t.style.cssText='position:fixed;left:50%;bottom:8%;transform:translateX(-50%);z-index:2147483647;background:rgba(0,0,0,.75);color:#fff;font:600 22px sans-serif;padding:10px 18px;border-radius:24px;pointer-events:none;transition:opacity .4s;opacity:1';
+  clearTimeout(W.__chTipT); W.__chTipT=setTimeout(function(){ t.style.opacity='0'; },1800); }
+ return of;
+})(${JSONObject.quote(mode)},${JSONObject.quote(label)});
+"""
+
     fun fillVideo(op: String, pos: String, label: String): String = """
 (function(op,pos,label){
  var W=window, D=document, s=D.getElementById('__chFill');

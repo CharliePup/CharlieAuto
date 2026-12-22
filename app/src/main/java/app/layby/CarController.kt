@@ -65,6 +65,7 @@ object CarController {
         val p = paddingFor(w, h, v.resources.displayMetrics.density, Prefs.carMargins(v.context), visibleArea)
         if (v.paddingLeft != p.left || v.paddingTop != p.top || v.paddingRight != p.right || v.paddingBottom != p.bottom) {
             v.setPadding(p.left, p.top, p.right, p.bottom)
+            v.post { v.refreshVideoArea() } // a full-screen video follows what Android Auto covers now
         }
     }
 

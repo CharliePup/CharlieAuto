@@ -85,6 +85,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     init {
         setBackgroundColor(BG)
+        clipToPadding = false // a full-screen video may reach under thin bands of Android Auto's buttons (refreshVideoArea)
         // 5.0: when something outside this screen takes the sound (the radio from Android Auto's media list), the car
         // screen's own players pause, as they do when the radio starts here.
         app.layby.core.Playback.register("car") { post { web.evaluateJavascript(Js.PAUSE_ALL, null); books.pause(); videos.pause(); media.pause() } }
@@ -502,31 +503,75 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         android.widget.ImageView(context).apply {
             setImageResource(R.drawable.ic_fill); setPadding(dp(10), dp(10), dp(10), dp(10)); alpha = 0.45f; visibility = GONE
             background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
-            contentDescription = tr("Zoom to fill the screen")
-            setOnClickListener {
-                val z = !Prefs.sp(context).getBoolean("fill_zoom", false)
-                Prefs.sp(context).edit().putBoolean("fill_zoom", z).apply()
-                applyZoom(z)
-            }
+            contentDescription = tr("How the video fits the screen")
+            setOnClickListener { nextFit() }
         }.also { addView(it, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { leftMargin = dp(62); topMargin = dp(10) }) }
-    }
-
-    /** Zoomed: the button turns blue, so it's clear which way a press goes. */
-    private fun applyZoom(z: Boolean) {
-        fillZoom.setColorFilter(if (z) 0xFF4EA3FF.toInt() else Color.WHITE)
-        web.evaluateJavascript("(function(){var s=document.getElementById('__chFill');if(!s)return 'none';s.textContent=s.textContent.replace(/object-fit:(contain|cover)/,'object-fit:${if (z) "cover" else "contain"}');return 'ok'})()", null)
     }
 
     private fun webFill(on: Boolean) {
         if (on == webFull) return
         webFull = on
         if (!on) web.evaluateJavascript(Js.fillVideo("off", fillPos(), ""), null)
-        (web.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = if (on) 0 else dp(SIDEBAR_DP); it.topMargin = if (on) 0 else dp(WEB_BAR_DP); web.layoutParams = it }
+        (web.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = if (on) 0 else dp(SIDEBAR_DP); it.topMargin = if (on) 0 else dp(WEB_BAR_DP); it.rightMargin = 0; it.bottomMargin = 0; web.layoutParams = it }
         sidebar.visibility = if (on) GONE else VISIBLE
         webBar.visibility = if (on) GONE else VISIBLE
         fillExit.visibility = if (on) VISIBLE else GONE
         fillZoom.visibility = if (on) VISIBLE else GONE
-        if (on) { fillExit.bringToFront(); fillZoom.bringToFront(); applyZoom(Prefs.sp(context).getBoolean("fill_zoom", false)) }
+        if (on) { fillExit.bringToFront(); fillZoom.bringToFront(); applyFit(fitMode(), label = false) }
+        refreshVideoArea()
+    }
+
+    /**
+     * 5.0: a full-screen video (the site's own, Layby's fill, Live TV) uses the whole car screen on big screens: it
+     * goes under thin bands of Android Auto's buttons, but never under its rail, a side panel or the user's margins
+     * (core.VideoArea). Called when a video goes full screen and when Android Auto changes what it covers.
+     */
+    fun refreshVideoArea() {
+        val pad = intArrayOf(paddingLeft, paddingTop, paddingRight, paddingBottom)
+        val d = resources.displayMetrics.density
+        val user = Prefs.carMargins(context).map { (it * d).toInt() }.toIntArray()
+        val ins = app.layby.core.VideoArea.insets(width, height, d, pad, user)
+        fun place(v: View, on: Boolean, left: Int) {
+            val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+            if (on) { lp.leftMargin = ins[0] - pad[0]; lp.topMargin = ins[1] - pad[1]; lp.rightMargin = ins[2] - pad[2]; lp.bottomMargin = ins[3] - pad[3] }
+            else { lp.leftMargin = left; lp.rightMargin = 0; lp.bottomMargin = 0 }
+            v.layoutParams = lp
+        }
+        if (fullscreen.visibility == VISIBLE) place(fullscreen, true, 0)
+        if (webFull) place(web, true, 0)
+        if (tvIsFull) place(tv, true, 0)
+    }
+
+    // ---- 5.0: how the full-screen video fits, chosen per site: Fit (whole picture), Fill (edges cut), Stretch ----
+
+    private fun fitHost(): String = try { android.net.Uri.parse(web.url ?: "").host?.removePrefix("www.") ?: "" } catch (_: Exception) { "" }
+
+    private fun fitMode(): String {
+        val sp = Prefs.sp(context)
+        return sp.getString("video_fit:" + fitHost(), null)
+            ?: if (sp.getBoolean("fill_zoom", false)) "fill" else "fit" // 4.x's one zoom switch, for every site
+    }
+
+    /** Applies [mode] to the page's video (the site's own full screen and Layby's fill) and shows its name. */
+    private fun applyFit(mode: String, label: Boolean) {
+        fillZoom.setColorFilter(if (mode == "fit") Color.WHITE else 0xFF4EA3FF.toInt())
+        val name = when (mode) { "fill" -> tr("Fill · edges cut"); "stretch" -> tr("Stretch"); else -> tr("Fit · whole picture") }
+        web.evaluateJavascript(Js.videoFit(mode, if (label) name else ""), null)
+    }
+
+    /** Fit → Fill → Stretch → Fit, remembered for this site. */
+    private fun nextFit() {
+        val next = when (fitMode()) { "fit" -> "fill"; "fill" -> "stretch"; else -> "fit" }
+        Prefs.sp(context).edit().putString("video_fit:" + fitHost(), next).apply()
+        applyFit(next, label = true)
+    }
+
+    private fun fitButton() = android.widget.ImageView(context).apply {
+        setImageResource(R.drawable.ic_fill); setPadding(dp(10), dp(10), dp(10), dp(10)); alpha = 0.55f
+        background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
+        contentDescription = tr("How the video fits the screen")
+        setColorFilter(if (fitMode() == "fit") Color.WHITE else 0xFF4EA3FF.toInt())
+        setOnClickListener { nextFit(); setColorFilter(if (fitMode() == "fit") Color.WHITE else 0xFF4EA3FF.toInt()) }
     }
 
     /** Hold the fill button: the filled video moves centre → left → right (for a passenger in the back). */
@@ -706,6 +751,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         sidebar.visibility = GONE
         fullscreen.visibility = VISIBLE
         fsCallback = cb
+        fullscreen.addView(fitButton(), FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { leftMargin = dp(62); topMargin = dp(10) })
+        applyFit(fitMode(), label = false)
+        refreshVideoArea()
     }
 
     /** Leave Live TV: close its stream and bring the sidebar back if a channel had it hidden. */
@@ -720,14 +768,15 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private fun tvFull(on: Boolean) {
         if (on == tvIsFull) return
         tvIsFull = on
-        (tv.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = if (on) 0 else dp(SIDEBAR_DP); tv.layoutParams = it }
+        (tv.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = if (on) 0 else dp(SIDEBAR_DP); it.topMargin = 0; it.rightMargin = 0; it.bottomMargin = 0; tv.layoutParams = it }
         if (fullscreen.visibility != VISIBLE) sidebar.visibility = if (on) GONE else VISIBLE
+        refreshVideoArea()
     }
 
     private fun hideFullscreen() {
         fullscreen.removeAllViews()
         fullscreen.visibility = GONE
-        (fullscreen.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = dp(SIDEBAR_DP); fullscreen.layoutParams = it }
+        (fullscreen.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = dp(SIDEBAR_DP); it.topMargin = 0; it.rightMargin = 0; it.bottomMargin = 0; fullscreen.layoutParams = it }
         sidebar.visibility = VISIBLE
         fsCallback = null
     }
