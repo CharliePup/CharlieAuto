@@ -326,7 +326,7 @@ class WelcomeActivity : AppCompatActivity() {
         const val P_WELCOME = 0; const val P_SAFETY = 1; const val P_YOU = 2; const val P_CHOOSE = 3
         const val P_CHECK = 4; const val P_PERMS = 5; const val P_NOTIFY = 6; const val P_READY = 7
         /** 5.0: the guide opens once for everyone, new or updating from 4.x, to set the car, the permissions and the rest. */
-        const val DONE_5 = "welcome_done_5"
+        const val DONE_5 = "welcome_done_5b" // "b": beta2 marked it done as soon as it opened, so beta testers see it once more
         private const val AT = "welcome_page_5"
         fun shouldShow(c: Context) = !Prefs.sp(c).getBoolean(DONE_5, false)
         private const val NAVY = 0xFF0F1B3D.toInt()
