@@ -1,0 +1,107 @@
+package app.layby
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.LinearLayout
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import app.layby.core.DriveModes
+
+/** Settings › Car screen › Clock screen: the calm clock shown while driving — its style, pieces and background. */
+class ClockScreenActivity : AppCompatActivity() {
+    private lateinit var ui: PhoneUi
+    private lateinit var col: LinearLayout
+
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
+        Prefs.sp(this).edit().putString(DriveModes.PHOTO, uri.toString()).putString(DriveModes.BG, "photo").apply()
+        render()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = tr("Clock screen")
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        ui = PhoneUi(this)
+        col = ui.page()
+        render()
+    }
+
+    override fun onSupportNavigateUp(): Boolean { finish(); return true }
+
+    private fun render() {
+        col.removeAllViews()
+        val u = ui
+        val sp = Prefs.sp(this)
+        col.addView(u.note(tr("While driving, the car screen can show the music bar, the cockpit or this calm clock. Switch with the three buttons at the top of the car screen.")))
+
+        // Which screen opens when you start driving
+        col.addView(u.section(tr("When you start driving")))
+        val mc = u.card()
+        val cockpit = Tiles.on(this, "b:spaceship")
+        val cur = DriveModes.valid(sp.getString(DriveModes.PREF, null), cockpit)
+        for (m in DriveModes.modes(cockpit)) {
+            val name = when (m) { "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }
+            u.addRow(mc, u.row(null, name, null, { sp.edit().putString(DriveModes.PREF, m).apply(); render() },
+                u.pill(if (m == cur) "✓" else tr("Choose"), if (m == cur) PhoneUi.GREEN else PhoneUi.BLUE, filled = m == cur) { sp.edit().putString(DriveModes.PREF, m).apply(); render() }))
+        }
+        col.addView(mc)
+
+        // Clock style
+        col.addView(u.section(tr("Clock style")))
+        val sc = u.card()
+        val style = DriveModes.style(sp.getString(DriveModes.STYLE, null))
+        for (s in DriveModes.STYLES) {
+            val name = when (s) { "bold" -> tr("Bold"); "mono" -> tr("Digital"); "serif" -> tr("Classic"); else -> tr("Light") }
+            u.addRow(sc, u.row(null, name, null, { sp.edit().putString(DriveModes.STYLE, s).apply(); render() },
+                u.pill(if (s == style) "✓" else tr("Choose"), if (s == style) PhoneUi.GREEN else PhoneUi.BLUE, filled = s == style) { sp.edit().putString(DriveModes.STYLE, s).apply(); render() }))
+        }
+        col.addView(sc)
+
+        // Pieces under the clock
+        col.addView(u.section(tr("What it shows")))
+        val wc = u.card()
+        for (w in DriveModes.WIDGETS) {
+            val key = DriveModes.widgetKey(w)
+            val on = sp.getBoolean(key, w in DriveModes.DEFAULT_ON)
+            val (name, sub) = when (w) {
+                "date" -> tr("Date") to null
+                "weather" -> tr("Weather") to tr("A small picture and the temperature where you are (Open-Meteo, uses your location)")
+                "nav" -> tr("Next direction") to tr("From Google Maps or Waze on the phone (needs notification access)")
+                "music" -> tr("What's playing") to tr("Song and artist, in a small bar")
+                else -> tr("Battery") to tr("Electric and plug-in cars")
+            }
+            u.addRow(wc, u.row(null, name, sub, null,
+                u.pill(if (on) tr("On") else tr("Off"), if (on) PhoneUi.GREEN else PhoneUi.MUTED, filled = on) { sp.edit().putBoolean(key, !on).apply(); render() }))
+        }
+        col.addView(wc)
+
+        // Background
+        col.addView(u.section(tr("Background")))
+        val bc = u.card()
+        val photo = sp.getString(DriveModes.PHOTO, null)
+        val bg = DriveModes.bg(sp.getString(DriveModes.BG, null), photo != null)
+        fun pick(b: String) { sp.edit().putString(DriveModes.BG, b).apply(); render() }
+        u.addRow(bc, u.row(null, tr("Layby's moving background"), null, { pick("animated") },
+            u.pill(if (bg == "animated") "✓" else tr("Choose"), if (bg == "animated") PhoneUi.GREEN else PhoneUi.BLUE, filled = bg == "animated") { pick("animated") }))
+        u.addRow(bc, u.row(null, tr("A plain colour"), null, { pick("color") },
+            u.pill(if (bg == "color") "✓" else tr("Choose"), if (bg == "color") PhoneUi.GREEN else PhoneUi.BLUE, filled = bg == "color") { pick("color") }))
+        if (bg == "color") {
+            val chosen = sp.getInt(DriveModes.COLOR, DriveModes.COLORS[0])
+            val row = LinearLayout(this).apply { setPadding(ui.dp(12), ui.dp(4), ui.dp(12), ui.dp(12)) }
+            for (c in DriveModes.COLORS) row.addView(View(this).apply {
+                background = ui.rounded(c, 18, stroke = if (c == chosen) 0xFFFFFFFF.toInt() else 0xFF444A5A.toInt())
+                setOnClickListener { sp.edit().putInt(DriveModes.COLOR, c).apply(); render() }
+                contentDescription = tr("Colour")
+            }, LinearLayout.LayoutParams(ui.dp(36), ui.dp(36)).apply { marginEnd = ui.dp(10) })
+            bc.addView(row)
+        }
+        u.addRow(bc, u.row(null, tr("Your photo"), if (photo == null) tr("Choose a picture from the phone") else null,
+            { pickPhoto.launch(arrayOf("image/*")) },
+            u.pill(if (bg == "photo") "✓" else tr("Choose"), if (bg == "photo") PhoneUi.GREEN else PhoneUi.BLUE, filled = bg == "photo") { pickPhoto.launch(arrayOf("image/*")) }))
+        col.addView(bc)
+        col.addView(u.note(tr("Your photo stays on the phone: Layby only reads it to draw the car screen.")))
+    }
+}

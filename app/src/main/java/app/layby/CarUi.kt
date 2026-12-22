@@ -42,11 +42,18 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val fullscreen = FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = GONE }
     private val nowPlaying = TextView(ctx)
     /** The music apps row on the driving screen (filled in when driving starts). */
+    /** 5.0: the calm clock screen, the third screen while driving (music bar, cockpit, clock). */
+    private val clockDrive = ClockDriveView(ctx, now = { nowLine(it) }, playPause = { homePlayPause() }).apply { visibility = GONE }
+    private val modeSwitches = ArrayList<LinearLayout>()
+    private var coverTopNote: View? = null
+    private var coverTopClock: View? = null
+    private var musicRowBox: View? = null
     private val musicRow = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
     /** The music player on the driving screen (created before the screen that holds it). */
     private val driveMusic = DriveMusicView(ctx, this)
     /** The driving screen's "Drive view" button (set while the cover below is built, so declared first). */
-    private var driveViewButton: View? = null
+    /** The same three buttons over the cockpit's drive view, to go back to the music bar or the clock. */
+    private val shipSwitch: LinearLayout by lazy { modeSwitch().apply { visibility = GONE } }
     private val cover = buildDrivingCover()
     private val banner = TextView(ctx)
     /**
@@ -77,16 +84,18 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val ship = SpaceshipView(ctx).apply { visibility = GONE }
     private val games = GamesView(ctx).apply { visibility = GONE }
     /** 5.0 MultiView: Layby's own panel beside the main area (what's playing, clock and break, charging). */
+    /** What is playing, as one line (title, artist or show, playing) for the side panel and the clock screen. */
+    private fun nowLine(cb: (String, String, Boolean) -> Unit) = soundSource { own, ext ->
+        when {
+            own != null -> cb(own.title, own.subtitle, own.playing)
+            ext != null -> cb(ext.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).orEmpty(),
+                ext.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST).orEmpty(),
+                ext.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING)
+            else -> cb("", "", false)
+        }
+    }
     private val dock = SideDock(ctx,
-        now = { cb -> soundSource { own, ext ->
-            when {
-                own != null -> cb(own.title, own.subtitle, own.playing)
-                ext != null -> cb(ext.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).orEmpty(),
-                    ext.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST).orEmpty(),
-                    ext.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING)
-                else -> cb("", "", false)
-            }
-        } },
+        now = { nowLine(it) },
         playPause = { homePlayPause() }, skip = { homeSkip(it) },
         onRatio = { val sp = Prefs.sp(context); sp.edit().putInt("split_ratio", app.layby.core.Split.nextRatio(sp.getInt("split_ratio", 70))).apply(); applySplit() },
         onClose = { setSplit(false) }).apply { visibility = GONE }
@@ -153,6 +162,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         addView(ship, content())
         addView(games, content())
         addView(dock, FrameLayout.LayoutParams(0, MATCH, Gravity.END))
+        addView(shipSwitch, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); marginEnd = dp(MODE_SWITCH_END_DP) })
         dock.onTitle = {
             val sp = Prefs.sp(context); val ch = Pause.kind(context).charging
             val next = app.layby.core.Split.nextPanel(app.layby.core.Split.valid(sp.getString("split_panel", null), ch), ch)
@@ -229,7 +239,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         WebViews.dispose(web)
         removeCallbacks(signInWatch)
         app.layby.core.Playback.unregister("car")
-        books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy(); pause.stop(); dock.stop()
+        books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy(); pause.stop(); dock.stop(); clockDrive.setActive(false)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -862,6 +872,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (!driving && ship.visibility == VISIBLE && !Premium.shipIncluded(context)) showShip()
         if (driving) hideGames() // games are for when you're parked
         if (driving && pause.visibility == VISIBLE) showHome() // the break screen is for when you're parked; the timer keeps running
+        // Starting to drive: the screen chosen last time (music bar, cockpit or clock).
+        if (driving && ship.visibility != VISIBLE && driveMode() == "cockpit" && !sectionOff("b:spaceship")) { showShip(); ship.setDriving(true) }
         setCover((driving && ship.visibility != VISIBLE) || (!driving && musicOpen))
         // A link sent from the phone while moving opens once parked.
         if (!driving) CarController.pendingLink?.let { (u, d) -> CarController.pendingLink = null; post { open(u, d) } }
@@ -898,32 +910,75 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(TextClock(context).apply {
+                coverTopClock = this
                 format24Hour = "HH:mm"; format12Hour = "HH:mm"
                 textSize = 26f; setTextColor(Color.WHITE)
             })
             addView(TextView(context).apply {
+                coverTopNote = this
                 text = tr("Picture hidden while driving — sound keeps playing")
                 textSize = 12f; setTextColor(0xFF888888.toInt()); setPadding(dp(16), 0, dp(8), 0)
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             }, LinearLayout.LayoutParams(0, WRAP, 1f))
-            addView(Button(context).apply {
-                driveViewButton = this
-                visibility = if (Tiles.on(context, "b:spaceship")) VISIBLE else GONE // the drive view is part of Cockpit
-                text = tr("Drive view"); textSize = 15f; isAllCaps = false
-                setTextColor(Color.WHITE)
-                background = rounded(0xFF26304A.toInt(), dp(14).toFloat())
-                setPadding(dp(20), dp(6), dp(20), dp(6))
-                setOnClickListener { showShip(); setDriving(isDriving) }
-            })
+            // Music · Cockpit · Clock, kept clear of the top-right corner, where Android Auto puts its own home button.
+            addView(modeSwitch(), LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(MODE_SWITCH_END_DP) })
         })
-        addView(driveMusic, LinearLayout.LayoutParams(MATCH, 0, 1f).apply { topMargin = dp(8); bottomMargin = dp(8) })
-        addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(musicRow) }, LinearLayout.LayoutParams(MATCH, WRAP))
+        addView(FrameLayout(context).apply {
+            addView(driveMusic, FrameLayout.LayoutParams(MATCH, MATCH))
+            addView(clockDrive, FrameLayout.LayoutParams(MATCH, MATCH))
+        }, LinearLayout.LayoutParams(MATCH, 0, 1f).apply { topMargin = dp(8); bottomMargin = dp(8) })
+        addView(HorizontalScrollView(context).apply { musicRowBox = this; isHorizontalScrollBarEnabled = false; addView(musicRow) }, LinearLayout.LayoutParams(MATCH, WRAP))
+    }
+
+    // ---- 5.0: the three screens while driving (core.DriveModes) ----
+
+    private fun driveMode() = app.layby.core.DriveModes.valid(Prefs.sp(context).getString(app.layby.core.DriveModes.PREF, null), !sectionOff("b:spaceship"))
+
+    /** Three buttons: the music bar, the cockpit's drive view, the calm clock. The chosen one is filled. */
+    private fun modeSwitch(): LinearLayout = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        background = rounded(0xFF1C2233.toInt(), dp(18).toFloat())
+        setPadding(dp(3), dp(3), dp(3), dp(3))
+        modeSwitches += this
+        refreshModeSwitch(this)
+    }
+
+    private fun refreshModeSwitch(box: LinearLayout) {
+        box.removeAllViews()
+        val cur = driveMode()
+        for (m in app.layby.core.DriveModes.modes(!sectionOff("b:spaceship"))) box.addView(TextView(context).apply {
+            text = when (m) { "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }
+            textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            setPadding(dp(16), dp(7), dp(16), dp(7))
+            background = if (m == cur) rounded(0xFF3D7BFF.toInt(), dp(15).toFloat()) else null
+            setOnClickListener { setDriveMode(m) }
+        })
+    }
+
+    private fun refreshModeSwitches() = modeSwitches.forEach { refreshModeSwitch(it) }
+
+    private fun setDriveMode(m: String) {
+        Prefs.sp(context).edit().putString(app.layby.core.DriveModes.PREF, m).apply()
+        Stats.track(context, "feature_open", mapOf("feature" to "drive_$m"))
+        refreshModeSwitches()
+        if (m == "cockpit") { showShip(); setDriving(isDriving); return }
+        if (ship.visibility == VISIBLE && isDriving) hideShip() // back to the driving screen, in the chosen mode
+        setCover(cover.visibility == VISIBLE || isDriving)
     }
 
     /** Shows or hides the driving screen, and lets its player follow the music only while it's up. */
     private fun setCover(on: Boolean) {
         cover.visibility = if (on) VISIBLE else GONE
-        driveMusic.setActive(on)
+        // While driving, the chosen screen: the calm clock, or the music bar (the cockpit replaces the cover).
+        val calm = on && isDriving && !musicOpen && driveMode() == "clock"
+        driveMusic.setActive(on && !calm)
+        driveMusic.visibility = if (calm) INVISIBLE else VISIBLE
+        clockDrive.visibility = if (calm) VISIBLE else GONE
+        clockDrive.setActive(calm)
+        coverTopNote?.visibility = if (calm) INVISIBLE else VISIBLE
+        coverTopClock?.visibility = if (calm) INVISIBLE else VISIBLE
+        musicRowBox?.visibility = if (calm) GONE else VISIBLE
+        shipSwitch.visibility = if (isDriving && ship.visibility == VISIBLE) VISIBLE else GONE
         // Opened from the home's music card while parked, it leaves the side buttons free (Home, Back…).
         (cover.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
             val left = if (musicOpen && !isDriving) dp(SIDEBAR_DP) else 0
@@ -1598,7 +1653,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     fun refreshSections() {
         refreshSideButton()
         driveMusic.setLyricsAllowed(!sectionOff("b:spotify"))
-        driveViewButton?.visibility = if (sectionOff("b:spaceship")) GONE else VISIBLE
+        refreshModeSwitches()
         val open = listOf(tv to "b:tv", radio to "b:radio", lyrics to "b:spotify", books to "b:books", videos to "b:videos", media to "b:media",
             ship to "b:spaceship", saver to "b:saver", pause to "b:pause", mirror to "b:remoteplay")
         val game = GameInput.current
@@ -1678,6 +1733,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         ambient.visibility = GONE
         ship.visibility = VISIBLE
         ship.setActive(true)
+        shipSwitch.visibility = if (isDriving) VISIBLE else GONE; refreshModeSwitches()
         if (isDriving) setCover(false) // the drive view replaces the driving screen (as its own "Drive view" button does)
     }
 
@@ -1685,6 +1741,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (ship.visibility != VISIBLE) return
         ship.setActive(false)
         ship.visibility = GONE
+        shipSwitch.visibility = GONE
         if (isDriving) setCover(true) // leaving the drive view while moving: back to the driving screen
     }
 
@@ -2075,6 +2132,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     companion object {
         private const val BG = 0xFF101018.toInt()
         private const val SIDEBAR_DP = 76
+        /** About 2 cm on most car screens: Android Auto's own home button can sit in the top-right corner. */
+        private const val MODE_SWITCH_END_DP = 120
         private const val WEB_BAR_DP = 52
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
