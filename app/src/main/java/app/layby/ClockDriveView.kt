@@ -80,12 +80,19 @@ class ClockDriveView(
         addView(musicBar, LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply { setMargins(dp(80), 0, dp(80), dp(8)) })
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        if (h > 0) {
+    /**
+     * The clock's size follows the screen's height. Set before the children are measured: set later (after the size
+     * was known) the change could miss the layout pass, leaving the clock measured small and drawn big, so cut off.
+     */
+    private var sizedFor = -1
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        if (h > 0 && h != sizedFor) {
+            sizedFor = h
             clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, h * 0.30f)
             date.setTextSize(TypedValue.COMPLEX_UNIT_PX, (h * 0.065f).coerceAtLeast(dp(16).toFloat()))
         }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     fun setActive(on: Boolean) {
