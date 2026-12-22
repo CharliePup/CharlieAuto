@@ -537,7 +537,7 @@ class MainActivity : AppCompatActivity() {
         list.addView(u.section(tr("Backup and export")))
         val bk = u.card()
         u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder, bg = PhoneUi.GREEN), tr("Export everything"),
-            tr("Settings, services, tiles, teams, TV sources, retro games and their saves, game progress and records, in one file. Sign-ins aren't included."), null,
+            tr("Settings, services, tiles, teams, TV sources, the podcasts you follow and where you stopped, retro games and their saves, game progress and records, in one file. Sign-ins aren't included; on another phone, pick your music and photo folders again."), null,
             u.pill(tr("Export"), PhoneUi.GREEN, filled = true) { saveBackup.launch("Layby-backup.zip") }))
         u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Restore a backup"), tr("From a backup file. Layby restarts afterwards."),
             { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }, u.chevron()))

@@ -513,6 +513,12 @@ object Backup {
                     }
                 }
                 stores.forEach { (k, v) -> zip.putNextEntry(ZipEntry("storage/$k.json")); zip.write(v.toByteArray(Charsets.UTF_8)); zip.closeEntry() }
+                // 5.0: the podcasts you follow and where you stopped (the episode lists come back from each feed).
+                try {
+                    val dao = app.layby.core.db.LaybyDb.get(c).podcasts()
+                    val json = app.layby.core.db.PodcastBackup.toJson(dao.subscriptions(), dao.withProgress())
+                    zip.putNextEntry(ZipEntry("podcasts/podcasts.json")); zip.write(json.toByteArray(Charsets.UTF_8)); zip.closeEntry()
+                } catch (_: Exception) {}
                 dir(c).listFiles { f -> keep(f.name) }?.forEach { f ->
                     zip.putNextEntry(ZipEntry("prefs/" + f.name))
                     // My media sign-ins (tokens, Kodi's password) stay on the phone, like the VPN logins.
@@ -558,6 +564,7 @@ object Backup {
         val files = HashMap<String, ByteArray>()
         val staged = ArrayList<Pair<File, File>>()   // temporary file -> its final place
         var marked = false
+        var podcasts: Pair<List<app.layby.core.db.Feed>, List<app.layby.core.db.Episode>>? = null
         val total = LongArray(1)
         var entries = 0
         c.contentResolver.openInputStream(uri)!!.use { inp ->
@@ -573,6 +580,11 @@ object Backup {
                         val t = File(tmp, "$d-${staged.size}")
                         t.outputStream().use { readLimited(zip, MAX_GAME_BYTES, total, it) }
                         staged += t to File(File(c.filesDir, d), n)
+                        continue
+                    }
+                    if (e.name == "podcasts/podcasts.json") {
+                        val b = java.io.ByteArrayOutputStream(); readLimited(zip, 16L * 1024 * 1024, total, b)
+                        podcasts = try { app.layby.core.db.PodcastBackup.fromJson(b.toString("UTF-8")) } catch (_: Exception) { null }
                         continue
                     }
                     if (d == "storage" && n.endsWith(".json") && safeName(n) && n.removeSuffix(".json") in STORES) {
@@ -593,7 +605,7 @@ object Backup {
                 }
             }
         }
-        if (!marked || (files.isEmpty() && stores.isEmpty() && staged.isEmpty())) return false
+        if (!marked || (files.isEmpty() && stores.isEmpty() && staged.isEmpty() && podcasts == null)) return false
         // Enough room for the games? They are already unpacked on the same storage and only moved, so they need no
         // second copy's room (counting it refused restores on nearly full phones); a margin is still kept.
         val sameStorage = try { android.system.Os.stat(c.cacheDir.path).st_dev == android.system.Os.stat(c.filesDir.path).st_dev } catch (_: Exception) { false }
@@ -628,6 +640,17 @@ object Backup {
                     bytes = cleaned.toByteArray(Charsets.UTF_8)
                 }
                 File(dir(c), n).writeBytes(bytes)
+            }
+            // Podcasts: followed again, progress put back; podcasts already on this phone are kept.
+            podcasts?.let { (feeds, eps) ->
+                try {
+                    val db = app.layby.core.db.LaybyDb.get(c); val dao = db.podcasts()
+                    db.runInTransaction {
+                        feeds.forEach { f -> val old = dao.feed(f.id); if (old == null) dao.saveFeed(f) else dao.setSubscribed(f.id, true) }
+                        dao.addEpisodes(eps)
+                        eps.forEach { e -> dao.setProgress(e.id, e.positionMs, e.played) }
+                    }
+                } catch (_: Exception) {}
             }
             true
         }

@@ -71,6 +71,8 @@ interface PodcastDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) fun addEpisodes(e: List<Episode>)
     @Query("UPDATE Episode SET title = :title, audioUrl = :url, durationMs = COALESCE(:dur, durationMs) WHERE id = :id") fun updateEpisode(id: String, title: String, url: String, dur: Long?)
     @Query("UPDATE Episode SET positionMs = :pos, played = :played WHERE id = :id") fun setProgress(id: String, pos: Long, played: Boolean)
+    /** For the backup: what can't be fetched again (where you stopped, what you played). */
+    @Query("SELECT * FROM Episode WHERE positionMs > 0 OR played = 1") fun withProgress(): List<Episode>
 }
 
 @Dao
