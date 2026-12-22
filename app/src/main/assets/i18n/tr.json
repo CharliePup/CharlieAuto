@@ -1561,5 +1561,16 @@
  "Fill · edges cut": "Doldur · kenarlar kırpılır",
  "Stretch": "Uzat",
  "Fit · whole picture": "Sığdır · tüm görüntü",
- "How the video fits the screen": "Videonun ekrana nasıl sığacağı"
+ "How the video fits the screen": "Videonun ekrana nasıl sığacağı",
+ "Side panel": "Yan panel",
+ "Change what the side panel shows": "Yan panelin gösterdiğini değiştir",
+ "Change the size of the side panel": "Yan panelin boyutunu değiştir",
+ "Close the side panel": "Yan paneli kapat",
+ "Now playing": "Şimdi çalıyor",
+ "Clock and break": "Saat ve mola",
+ "No break timer running": "Çalışan mola zamanlayıcısı yok",
+ "Break: %1$s left": "Mola: %1$s kaldı",
+ "Waiting for the car's battery reading": "Aracın batarya okuması bekleniyor",
+ "Range: %1$s": "Menzil: %1$s",
+ "Pause": "Duraklat"
 }

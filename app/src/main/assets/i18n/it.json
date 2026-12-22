@@ -1561,5 +1561,16 @@
  "Fill · edges cut": "Riempi · bordi tagliati",
  "Stretch": "Estendi",
  "Fit · whole picture": "Adatta · immagine intera",
- "How the video fits the screen": "Come il video riempie lo schermo"
+ "How the video fits the screen": "Come il video riempie lo schermo",
+ "Side panel": "Pannello laterale",
+ "Change what the side panel shows": "Cambia cosa mostra il pannello laterale",
+ "Change the size of the side panel": "Cambia la dimensione del pannello laterale",
+ "Close the side panel": "Chiudi il pannello laterale",
+ "Now playing": "In riproduzione",
+ "Clock and break": "Orologio e sosta",
+ "No break timer running": "Nessun timer di sosta attivo",
+ "Break: %1$s left": "Sosta: mancano %1$s",
+ "Waiting for the car's battery reading": "In attesa della lettura della batteria dall'auto",
+ "Range: %1$s": "Autonomia: %1$s",
+ "Pause": "Pausa"
 }

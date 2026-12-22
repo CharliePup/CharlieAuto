@@ -1561,5 +1561,16 @@
  "Fill · edges cut": "填充 · 裁去边缘",
  "Stretch": "拉伸",
  "Fit · whole picture": "适应 · 完整画面",
- "How the video fits the screen": "视频如何适应屏幕"
+ "How the video fits the screen": "视频如何适应屏幕",
+ "Side panel": "侧边面板",
+ "Change what the side panel shows": "更改侧边面板显示的内容",
+ "Change the size of the side panel": "更改侧边面板大小",
+ "Close the side panel": "关闭侧边面板",
+ "Now playing": "正在播放",
+ "Clock and break": "时钟和休息",
+ "No break timer running": "没有正在运行的休息计时器",
+ "Break: %1$s left": "休息：还剩 %1$s",
+ "Waiting for the car's battery reading": "正在等待车辆的电量读数",
+ "Range: %1$s": "续航：%1$s",
+ "Pause": "暂停"
 }

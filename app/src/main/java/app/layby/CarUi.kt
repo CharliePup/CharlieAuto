@@ -76,6 +76,21 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val media = MediaView(ctx).apply { visibility = GONE }
     private val ship = SpaceshipView(ctx).apply { visibility = GONE }
     private val games = GamesView(ctx).apply { visibility = GONE }
+    /** 5.0 MultiView: Layby's own panel beside the main area (what's playing, clock and break, charging). */
+    private val dock = SideDock(ctx,
+        now = { cb -> soundSource { own, ext ->
+            when {
+                own != null -> cb(own.title, own.subtitle, own.playing)
+                ext != null -> cb(ext.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).orEmpty(),
+                    ext.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST).orEmpty(),
+                    ext.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING)
+                else -> cb("", "", false)
+            }
+        } },
+        playPause = { homePlayPause() }, skip = { homeSkip(it) },
+        onRatio = { val sp = Prefs.sp(context); sp.edit().putInt("split_ratio", app.layby.core.Split.nextRatio(sp.getInt("split_ratio", 70))).apply(); applySplit() },
+        onClose = { setSplit(false) }).apply { visibility = GONE }
+    private var splitBtn: View? = null
     private val expanded = HashSet<String>()
     private lateinit var sidebar: View
 
@@ -137,6 +152,12 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         addView(media, content())
         addView(ship, content())
         addView(games, content())
+        addView(dock, FrameLayout.LayoutParams(0, MATCH, Gravity.END))
+        dock.onTitle = {
+            val sp = Prefs.sp(context); val ch = Pause.kind(context).charging
+            val next = app.layby.core.Split.nextPanel(app.layby.core.Split.valid(sp.getString("split_panel", null), ch), ch)
+            sp.edit().putString("split_panel", next).apply(); dock.setPanel(next)
+        }
         sidebar = buildSidebar()
         addView(sidebar, FrameLayout.LayoutParams(dp(SIDEBAR_DP), MATCH, Gravity.START))
         // A playing channel fills the whole car screen: the sidebar steps aside (issue #11).
@@ -208,12 +229,13 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         WebViews.dispose(web)
         removeCallbacks(signInWatch)
         app.layby.core.Playback.unregister("car")
-        books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy(); pause.stop()
+        books.destroy(); radio.destroy(); games.destroy(); lyrics.destroy(); ship.destroy(); pause.stop(); dock.stop()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w != lastWidth) { lastWidth = w; post { rebuildHome() } }
+        post { applySplit() }
     }
 
     // ---------- knob navigation (see CarFocus) ----------
@@ -465,6 +487,43 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         add(icon(R.drawable.ic_keyboard) { CarController.openKeyboard?.invoke() })
         add(icon(R.drawable.ic_fill) { toggleFill() }.apply { setOnLongClickListener { moveFill(); true } })
         add(icon(R.drawable.ic_reload) { if (home.visibility != VISIBLE) web.reload() })
+        splitBtn = icon(R.drawable.ic_split) { setSplit(!Prefs.sp(context).getBoolean("split_on", false)) }.apply {
+            contentDescription = tr("Side panel"); visibility = GONE
+        }
+        add(splitBtn!!)
+    }
+
+    // ---- 5.0 MultiView: a Layby panel beside the main area, on wide screens only (core.Split) ----
+
+    private fun setSplit(on: Boolean) {
+        Prefs.sp(context).edit().putBoolean("split_on", on).apply()
+        if (on) Stats.track(context, "feature_open", mapOf("feature" to "split"))
+        applySplit()
+    }
+
+    /**
+     * Sizes the side panel and moves the main area's right edge. Hidden while something fills the whole screen
+     * (a full-screen video, Live TV playing, the phone's screen, the screensaver); called again when those end.
+     */
+    fun applySplit() {
+        val d = resources.displayMetrics.density
+        val contentW = width - paddingLeft - paddingRight - dp(SIDEBAR_DP)
+        val fits = app.layby.core.Split.fits(width, height, contentW, d)
+        splitBtn?.visibility = if (fits) VISIBLE else GONE
+        val sp = Prefs.sp(context)
+        val ratio = sp.getInt("split_ratio", 70)
+        val full = fullscreen.visibility == VISIBLE || webFull || tvIsFull || mirror.visibility == VISIBLE || saver.visibility == VISIBLE
+        val side = if (fits && !full && sp.getBoolean("split_on", false)) app.layby.core.Split.sideWidth(contentW, ratio, d) ?: 0 else 0
+        val views = mutableListOf<View>(webBar, ambient, home, pause, lyrics, books, radio, videos, media, ship, games)
+        if (!webFull) views += web
+        if (!tvIsFull) views += tv
+        for (v in views) (v.layoutParams as? FrameLayout.LayoutParams)?.let { if (it.rightMargin != side) { it.rightMargin = side; v.layoutParams = it } }
+        (dock.layoutParams as? FrameLayout.LayoutParams)?.let { if (it.width != side.coerceAtLeast(1)) { it.width = side.coerceAtLeast(1); dock.layoutParams = it } }
+        if (side > 0) {
+            dock.setRatio(ratio)
+            dock.setPanel(app.layby.core.Split.valid(sp.getString("split_panel", null), Pause.kind(context).charging))
+            dock.visibility = VISIBLE; dock.start()
+        } else { dock.visibility = GONE; dock.stop() }
     }
 
     /**
@@ -509,6 +568,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     private fun webFill(on: Boolean) {
+        post { applySplit() }
         if (on == webFull) return
         webFull = on
         if (!on) web.evaluateJavascript(Js.fillVideo("off", fillPos(), ""), null)
@@ -739,6 +799,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     // A site's own full screen (YouTube's ⛶ button…) really fills the car screen: the sidebar steps aside and
     // a small faint button in the corner brings it back (the car's back button does too).
     private fun showFullscreen(view: View, cb: WebChromeClient.CustomViewCallback) {
+        post { applySplit() }
         fullscreen.removeAllViews()
         fullscreen.addView(view, FrameLayout.LayoutParams(MATCH, MATCH))
         fullscreen.addView(TextView(context).apply {
@@ -766,6 +827,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     // own close button and the car's back button stop it, and the sidebar comes back.
     private var tvIsFull = false
     private fun tvFull(on: Boolean) {
+        post { applySplit() }
         if (on == tvIsFull) return
         tvIsFull = on
         (tv.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = if (on) 0 else dp(SIDEBAR_DP); it.topMargin = 0; it.rightMargin = 0; it.bottomMargin = 0; tv.layoutParams = it }
@@ -774,6 +836,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     private fun hideFullscreen() {
+        post { applySplit() }
         fullscreen.removeAllViews()
         fullscreen.visibility = GONE
         (fullscreen.layoutParams as? FrameLayout.LayoutParams)?.let { it.leftMargin = dp(SIDEBAR_DP); it.topMargin = 0; it.rightMargin = 0; it.bottomMargin = 0; fullscreen.layoutParams = it }
@@ -1765,6 +1828,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** Aerial videos, day or night by the clock. Tap anywhere to come back. */
     fun showSaver() {
+        post { applySplit() }
         if (sectionOff("b:saver")) { showHome(); return } // turned off in Sections
         if (isDriving) { showHome(); return } // moving pictures are for when you're parked
         Stats.track(context, "feature_open", mapOf("feature" to "screensaver"))
@@ -1822,6 +1886,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     fun listenStarted() { lastOwn = "listen"; books.pause(); videos.pause(); media.pause() }
 
     private fun hideSaver() {
+        post { applySplit() }
         if (saver.visibility != VISIBLE) return
         saver.stop()
         saver.visibility = GONE
@@ -1933,6 +1998,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     fun showMirror(openApp: String? = null) {
+        post { applySplit() }
         if (sectionOff(if (openApp == null) "b:remoteplay" else "a:$openApp")) { showHome(); return } // turned off in Sections
         Stats.track(context, "feature_open", mapOf("feature" to "phone_screen"))
         exitFullscreen()
@@ -1956,6 +2022,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     private fun hideMirror() {
+        post { applySplit() }
         if (mirror.visibility != VISIBLE) return
         mirror.visibility = GONE
         Mirror.stop()

@@ -1561,5 +1561,16 @@
  "Fill · edges cut": "ملء · قص الحواف",
  "Stretch": "تمديد",
  "Fit · whole picture": "ملاءمة · الصورة كاملة",
- "How the video fits the screen": "كيف يملأ الفيديو الشاشة"
+ "How the video fits the screen": "كيف يملأ الفيديو الشاشة",
+ "Side panel": "اللوحة الجانبية",
+ "Change what the side panel shows": "تغيير ما تعرضه اللوحة الجانبية",
+ "Change the size of the side panel": "تغيير حجم اللوحة الجانبية",
+ "Close the side panel": "إغلاق اللوحة الجانبية",
+ "Now playing": "قيد التشغيل",
+ "Clock and break": "الساعة والاستراحة",
+ "No break timer running": "لا يوجد مؤقت استراحة يعمل",
+ "Break: %1$s left": "الاستراحة: يتبقى %1$s",
+ "Waiting for the car's battery reading": "في انتظار قراءة بطارية السيارة",
+ "Range: %1$s": "المدى: %1$s",
+ "Pause": "إيقاف مؤقت"
 }
