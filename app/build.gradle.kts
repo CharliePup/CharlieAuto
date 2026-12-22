@@ -77,6 +77,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("com.willowtreeapps.assertk:assertk:0.28.1")
     testImplementation("net.sf.kxml:kxml2:2.3.0") // a real XML parser for the podcast feed tests
+    testImplementation("org.json:json:20231013") // the real org.json for the backup tests (Android's is a stub there)
 }
 
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
