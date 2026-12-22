@@ -30,4 +30,11 @@ class PlaybackTest {
         assertThat(l).hasSize(History.MAX)
         assertThat(l.first().id).isEqualTo("149")
     }
+
+    @Test fun sleepTimerFollowsThePlayerNotEachClaim() {
+        SleepTimer.setOwnerForTest("radio")
+        assertThat(SleepTimer.holds("radio")).isEqualTo(true)   // next station or resume: still the radio
+        assertThat(SleepTimer.holds("listen")).isEqualTo(false) // a podcast started: timer no longer applies
+        SleepTimer.setOwnerForTest(null)
+    }
 }

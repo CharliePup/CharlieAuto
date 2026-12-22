@@ -1391,7 +1391,6 @@
  "A podcast's feed address, from its website": "播客的订阅地址，来自其网站",
  "Add a folder": "添加文件夹",
  "Add by RSS address": "通过 RSS 地址添加",
- "All your songs are on the car screen: Listen › My music.": "所有歌曲都在车机屏幕上：收听 › 我的音乐。",
  "Episodes": "单集",
  "Folder": "文件夹",
  "Follow": "关注",
@@ -1515,5 +1514,9 @@
  "Town not found.": "未找到该城镇。",
  "Your fuel, self or served, the cheapest stations near you (Italy)": "你的燃油、自助或人工、附近最便宜的加油站（意大利）",
  "price of %1$s": "%1$s 的价格",
- "The sound is busy, for example with a call.": "声音正被占用，例如通话中。"
+ "The sound is busy, for example with a call.": "声音正被占用，例如通话中。",
+ "Show prices": "显示价格",
+ "The first 300 are listed here; all of them are on the car screen: Listen › My music.": "这里列出前 300 首；全部都在车机屏幕上：收听 › 我的音乐。",
+ "This episode or song can't be played right now.": "这一集或这首歌暂时无法播放。",
+ "Type a town in Italy.": "输入一个意大利城镇。"
 }

@@ -61,7 +61,12 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
     }
 
     fun start() { over = false; fitsFor = -1; render(); removeCallbacks(tick); post(tick) }
-    fun stop() { removeCallbacks(tick); removeCallbacks(nextPhoto); photo.setImageDrawable(null) }
+    /** The screen closes (back, home, driving off): the ambience stops with it and the photo frame resets. */
+    fun stop() {
+        removeCallbacks(tick); removeCallbacks(nextPhoto)
+        photosOn = false; photo.visibility = GONE; shade.visibility = GONE; photo.setImageDrawable(null)
+        Ambience.stop()
+    }
 
     /** The break ended (alarm): the screen says so; the photos stay. */
     fun overNow() { over = true; render() }
@@ -113,8 +118,11 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
         val c = context
         if (Pause.kind(c).fuelPrices) {
             rightCol.addView(head(tr("Cheapest fuel nearby")))
-            rightCol.addView(LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; tag = "fuel" })
-            loadFuel()
+            // Nothing is sent until asked: one tap per visit.
+            rightCol.addView(LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL; tag = "fuel"
+                addView(chip(tr("Show prices"), false) { loadFuel() })
+            })
         }
         rightCol.addView(head(tr("Ambience")))
         val amb = LinearLayout(c)
@@ -134,6 +142,8 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
     private fun update() {
         val c = context
         val ms = Pause.remainingMs(c)
+        // The alarm can be late (no exact alarms on Android 14+): the screen ends the break on time itself.
+        if (Pause.endsAt(c) > 0 && ms == 0L) { Pause.over(c); over = true }
         clock.text = when {
             Pause.running(c) -> BreakTimer.clock(ms)
             over -> tr("Break over")
@@ -206,6 +216,7 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
         box.removeAllViews()
         val loc = Fuel.here(c)
         if (loc == null) { box.addView(label(tr("Allow location on the phone to see prices near you."), 14f, color = 0xFFCFD6E6.toInt())); return }
+        if (!app.layby.core.FuelKinds.inItaly(loc.latitude, loc.longitude)) { box.addView(label(tr("Prices are for Italy only."), 14f, color = 0xFFCFD6E6.toInt())); return }
         box.addView(label(tr("Loading…"), 14f, color = 0xFFCFD6E6.toInt()))
         val kind = Fuel.kind(c); val self = Fuel.self(c)
         Net.io.execute {
@@ -264,7 +275,7 @@ class PauseView(ctx: Context) : FrameLayout(ctx) {
         Net.io.execute {
             val bm = Photos.decode(c, u, w, h)
             post {
-                if (!photosOn || bm == null) return@post
+                if (!photosOn || bm == null || !isAttachedToWindow || visibility != VISIBLE) { bm?.recycle(); return@post }
                 photo.alpha = 0f; photo.setImageBitmap(bm); photo.visibility = VISIBLE; shade.visibility = VISIBLE
                 photo.animate().alpha(1f).setDuration(900).start()
             }

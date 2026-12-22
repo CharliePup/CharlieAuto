@@ -47,18 +47,27 @@ object Listen {
             changed()
         }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // The one before finished by itself: mark it played. Then the new one starts where it was left.
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) queue.getOrNull(index)?.let { markPlayed(it) }
             index = p?.currentMediaItemIndex ?: 0
+            if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)
+                current?.startMs?.takeIf { it > 0 }?.let { p?.seekTo(it) }
             current?.let { History.add(app, if (it.id.startsWith(PODCAST)) "podcast" else "music", it.id, it.title) }
             changed()
         }
         override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) saveProgress(ended = true); changed() }
-        override fun onPlayerError(error: PlaybackException) { changed() }
+        override fun onPlayerError(error: PlaybackException) {
+            changed()
+            CarController.ui?.let { u -> u.post { android.widget.Toast.makeText(u.context, tr("This episode or song can't be played right now."), android.widget.Toast.LENGTH_SHORT).show() } }
+        }
     }
 
     private fun player(c: Context): ExoPlayer = p ?: run {
         app = c.applicationContext
         Playback.register("listen") { pause() }
-        MediaAudio.speech(ExoPlayer.Builder(app)).setSeekBackIncrementMs(15_000).setSeekForwardIncrementMs(30_000)
+        val http = androidx.media3.datasource.DefaultHttpDataSource.Factory().setUserAgent("Layby (+https://getlayby.com)").setAllowCrossProtocolRedirects(true)
+        val source = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(androidx.media3.datasource.DefaultDataSource.Factory(app, http))
+        MediaAudio.speech(ExoPlayer.Builder(app).setMediaSourceFactory(source)).setSeekBackIncrementMs(15_000).setSeekForwardIncrementMs(30_000)
             .build().also { it.addListener(listener); p = it }
     }
 
@@ -99,6 +108,12 @@ object Listen {
         val it = current ?: return null
         val pl = p ?: return null
         return NowInfo(isOn, it.title, it.subtitle, it.art, positionMs = pl.currentPosition.coerceAtLeast(0), durationMs = durationMs)
+    }
+
+    private fun markPlayed(it: Item) {
+        if (!it.id.startsWith(PODCAST)) return
+        val id = it.id.removePrefix(PODCAST); val d = it.durationMs ?: 0L
+        Net.io.execute { try { LaybyDb.get(app).podcasts().setProgress(id, d, true) } catch (_: Exception) {} }
     }
 
     /** Saves where you are in a podcast (music needs no position). */

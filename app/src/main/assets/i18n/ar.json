@@ -1391,7 +1391,6 @@
  "A podcast's feed address, from its website": "عنوان خلاصة البودكاست من موقعه",
  "Add a folder": "إضافة مجلد",
  "Add by RSS address": "إضافة عبر عنوان RSS",
- "All your songs are on the car screen: Listen › My music.": "كل أغانيك على شاشة السيارة: استماع › موسيقاي.",
  "Episodes": "الحلقات",
  "Folder": "مجلد",
  "Follow": "متابعة",
@@ -1515,5 +1514,9 @@
  "Town not found.": "لم يُعثر على البلدة.",
  "Your fuel, self or served, the cheapest stations near you (Italy)": "وقودك، خدمة ذاتية أو مع خدمة، وأرخص المحطات القريبة (إيطاليا)",
  "price of %1$s": "سعر %1$s",
- "The sound is busy, for example with a call.": "الصوت مشغول، مثلًا بمكالمة."
+ "The sound is busy, for example with a call.": "الصوت مشغول، مثلًا بمكالمة.",
+ "Show prices": "عرض الأسعار",
+ "The first 300 are listed here; all of them are on the car screen: Listen › My music.": "تظهر هنا أول 300؛ وكلها على شاشة السيارة: استماع › موسيقاي.",
+ "This episode or song can't be played right now.": "لا يمكن تشغيل هذه الحلقة أو الأغنية الآن.",
+ "Type a town in Italy.": "اكتب اسم بلدة في إيطاليا."
 }

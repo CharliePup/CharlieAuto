@@ -75,7 +75,7 @@ interface PodcastDao {
 
 @Dao
 interface MusicDao {
-    @Query("SELECT * FROM Track ORDER BY artist COLLATE NOCASE, album COLLATE NOCASE, title COLLATE NOCASE LIMIT :limit OFFSET :offset") fun all(limit: Int = 500, offset: Int = 0): List<Track>
+    @Query("SELECT * FROM Track ORDER BY artist COLLATE NOCASE, album COLLATE NOCASE, title COLLATE NOCASE LIMIT :limit OFFSET :offset") fun all(limit: Int = 5000, offset: Int = 0): List<Track>
     @Query("SELECT COUNT(*) FROM Track") fun count(): Int
     @Query("SELECT DISTINCT folder FROM Track") fun folders(): List<String>
     @Upsert fun save(t: List<Track>)

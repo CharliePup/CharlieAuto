@@ -22,6 +22,9 @@ class LaybyMediaService : MediaBrowserService() {
         @Volatile var running = false
         const val PREF = "media_card"
         private const val ROOT = "root"; private const val FAV = "fav"; private const val RECENT = "recent"; private const val TOP = "top"
+        private const val EMPTY = "__empty"
+        private val TRUSTED = setOf("com.google.android.projection.gearhead", "com.google.android.gms", "com.google.android.googlequicksearchbox",
+            "com.google.android.carassistant", "com.android.systemui", "com.android.bluetooth", "com.google.android.bluetooth", "com.google.android.wearable.app")
         private const val PODS = "pods"; private const val MUSIC = "music"; private const val FEED = "feed:"
 
         /** A podcast episode or song picked in the media list: the list it's in becomes the queue. Off the main thread. */
@@ -79,23 +82,35 @@ class LaybyMediaService : MediaBrowserService() {
 
     override fun onDestroy() {
         running = false
-        if (CarController.ui == null) RadioPlayer.release() // nothing left to control it
+        if (CarController.ui == null) { RadioPlayer.release(); Listen.release() } // nothing left to control them
         super.onDestroy()
     }
 
-    override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?) = BrowserRoot(ROOT, null)
+    /**
+     * Android Auto, the phone's own media controls and Bluetooth get the full list; any other app that binds sees an
+     * empty one, so your favourites, podcasts and song titles aren't handed to it.
+     */
+    override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot =
+        if (clientPackageName in TRUSTED || clientPackageName == packageName || clientUid == android.os.Process.SYSTEM_UID) BrowserRoot(ROOT, null)
+        else BrowserRoot(EMPTY, null)
 
     /**
      * 5.0: Android Auto's media list shows the radio, so it works with only the media list too (the car's own media
      * screen, also while driving: Android Auto draws it). The car screen's other features stay on Layby's screen.
      */
     override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaBrowser.MediaItem>>) {
+        if (parentId == EMPTY) { result.sendResult(mutableListOf()); return }
         when (parentId) {
-            ROOT -> result.sendResult(mutableListOf(
-                folder(FAV, tr("Favourite stations")), folder(RECENT, tr("Recent stations")),
-                folder(TOP, tr("Top in %1\$s", Radio.countryName(Radio.homeCountry()))),
-                folder(PODS, tr("Podcasts")), folder(MUSIC, tr("My music")),
-                playable("now", tr("What's playing in Layby"), tr("Choose what to play on Layby's car screen"))))
+            ROOT -> result.sendResult(mutableListOf<MediaBrowser.MediaItem>().apply {
+                // Each part follows its own switch in Sections.
+                if (Tiles.on(this@LaybyMediaService, "b:radio")) {
+                    add(folder(FAV, tr("Favourite stations"))); add(folder(RECENT, tr("Recent stations")))
+                    add(folder(TOP, tr("Top in %1\$s", Radio.countryName(Radio.homeCountry()))))
+                }
+                if (Tiles.on(this@LaybyMediaService, "b:podcasts")) add(folder(PODS, tr("Podcasts")))
+                if (Tiles.on(this@LaybyMediaService, "b:music")) add(folder(MUSIC, tr("My music")))
+                add(playable("now", tr("What's playing in Layby"), tr("Choose what to play on Layby's car screen")))
+            })
             FAV -> result.sendResult(stations(Radio.favourites(this)))
             RECENT -> result.sendResult(stations(Radio.recent(this)))
             TOP -> {

@@ -1391,7 +1391,6 @@
  "A podcast's feed address, from its website": "L'indirizzo del feed di un podcast, dal suo sito",
  "Add a folder": "Aggiungi una cartella",
  "Add by RSS address": "Aggiungi con indirizzo RSS",
- "All your songs are on the car screen: Listen › My music.": "Tutti i brani sono sullo schermo dell'auto: Ascolta › La mia musica.",
  "Episodes": "Episodi",
  "Folder": "Cartella",
  "Follow": "Segui",
@@ -1515,5 +1514,9 @@
  "Town not found.": "Comune non trovato.",
  "Your fuel, self or served, the cheapest stations near you (Italy)": "Il tuo carburante, self o servito, i distributori più economici vicino a te (Italia)",
  "price of %1$s": "prezzo del %1$s",
- "The sound is busy, for example with a call.": "Il suono è occupato, per esempio da una chiamata."
+ "The sound is busy, for example with a call.": "Il suono è occupato, per esempio da una chiamata.",
+ "Show prices": "Mostra prezzi",
+ "The first 300 are listed here; all of them are on the car screen: Listen › My music.": "Qui sono elencati i primi 300; tutti sono sullo schermo dell'auto: Ascolta › La mia musica.",
+ "This episode or song can't be played right now.": "Questo episodio o brano non si può riprodurre ora.",
+ "Type a town in Italy.": "Scrivi un comune in Italia."
 }

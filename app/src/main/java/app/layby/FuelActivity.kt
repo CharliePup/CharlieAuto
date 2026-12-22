@@ -87,6 +87,7 @@ class FuelActivity : AppCompatActivity() {
             if (!quiet) Permissions.all().firstOrNull { it.id == "location" }?.let { Permissions.ask(this, it) }
             error = tr("Allow location, or type a town."); render(); return
         }
+        if (!FuelKinds.inItaly(loc.latitude, loc.longitude)) { error = tr("Prices are for Italy only.") + " " + tr("Type a town in Italy."); result = null; render(); return }
         where = null; load(loc.latitude, loc.longitude)
     }
 

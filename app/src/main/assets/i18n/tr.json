@@ -1391,7 +1391,6 @@
  "A podcast's feed address, from its website": "Bir podcast'in besleme adresi, web sitesinden",
  "Add a folder": "Klasör ekle",
  "Add by RSS address": "RSS adresiyle ekle",
- "All your songs are on the car screen: Listen › My music.": "Tüm şarkıların araç ekranında: Dinle › Müziğim.",
  "Episodes": "Bölümler",
  "Folder": "Klasör",
  "Follow": "Takip et",
@@ -1515,5 +1514,9 @@
  "Town not found.": "Şehir bulunamadı.",
  "Your fuel, self or served, the cheapest stations near you (Italy)": "Yakıtın, self ya da servisli, yakınındaki en ucuz istasyonlar (İtalya)",
  "price of %1$s": "%1$s fiyatı",
- "The sound is busy, for example with a call.": "Ses meşgul, örneğin bir arama yüzünden."
+ "The sound is busy, for example with a call.": "Ses meşgul, örneğin bir arama yüzünden.",
+ "Show prices": "Fiyatları göster",
+ "The first 300 are listed here; all of them are on the car screen: Listen › My music.": "Burada ilk 300 listelenir; hepsi araç ekranında: Dinle › Müziğim.",
+ "This episode or song can't be played right now.": "Bu bölüm ya da şarkı şu an çalınamıyor.",
+ "Type a town in Italy.": "İtalya'da bir şehir yaz."
 }

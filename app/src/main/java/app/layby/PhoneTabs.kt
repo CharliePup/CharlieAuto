@@ -90,7 +90,7 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
         when {
             !History.isOn(c) -> u.addRow(hc, u.row(null, tr("History is off"), tr("Layby doesn't keep what you play.")))
             h.isEmpty() -> u.addRow(hc, u.row(null, tr("Nothing yet"), tr("What you play shows up here.")))
-            else -> h.take(20).forEach { e -> u.addRow(hc, u.row(u.icon(res = if (e.type == "radio") R.drawable.ms_radio else R.drawable.ms_book), e.title, typeLabel(e.type))) }
+            else -> h.take(20).forEach { e -> u.addRow(hc, u.row(u.icon(res = when (e.type) { "radio" -> R.drawable.ms_radio; "podcast" -> R.drawable.ms_mic; "music" -> R.drawable.ms_music; else -> R.drawable.ms_book }), e.title, typeLabel(e.type))) }
         }
         list.addView(hc)
         val on = History.isOn(c)
@@ -113,5 +113,5 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
         }
     }
 
-    private fun typeLabel(t: String) = when (t) { "radio" -> tr("Radio"); "book" -> tr("Books"); else -> t }
+    private fun typeLabel(t: String) = when (t) { "radio" -> tr("Radio"); "book" -> tr("Books"); "podcast" -> tr("Podcasts"); "music" -> tr("My music"); else -> t }
 }

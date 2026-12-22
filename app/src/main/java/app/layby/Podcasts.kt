@@ -53,7 +53,15 @@ object Podcasts {
     }
 
     private fun index(q: String): List<Found> {
-        val a = JSONObject(Net.getText("$INDEX_FN?q=$q")).optJSONArray("feeds") ?: return emptyList()
+        val conn = (URL("$INDEX_FN?q=$q").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000; readTimeout = 15_000
+            setRequestProperty("apikey", Premium.KEY) // the public app key: the server answers only Layby
+        }
+        val body = try {
+            if (conn.responseCode !in 200..299) throw java.io.IOException("index ${conn.responseCode}")
+            conn.inputStream.bufferedReader().use { it.readText() }
+        } finally { conn.disconnect() }
+        val a = JSONObject(body).optJSONArray("feeds") ?: return emptyList()
         return (0 until a.length()).mapNotNull { i ->
             val r = a.getJSONObject(i)
             val feed = r.optString("feedUrl").takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
@@ -71,11 +79,26 @@ object Podcasts {
         val dao = LaybyDb.get(c).podcasts()
         val id = idFor(url)
         val old = dao.feed(id)
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Layby (+https://getlayby.com)")
-            old?.etag?.let { setRequestProperty("If-None-Match", it) }
-            old?.lastModified?.let { setRequestProperty("If-Modified-Since", it) }
+        // Redirects followed by hand, so an http:// address moved to https:// (common in Apple's list) still works.
+        var target = url
+        var conn: HttpURLConnection
+        var hops = 0
+        while (true) {
+            conn = (URL(target).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "Layby (+https://getlayby.com)")
+                old?.etag?.let { setRequestProperty("If-None-Match", it) }
+                old?.lastModified?.let { setRequestProperty("If-Modified-Since", it) }
+            }
+            val code = conn.responseCode
+            val next = conn.getHeaderField("Location")
+            if (code in listOf(301, 302, 303, 307, 308) && next != null && hops < 5) {
+                conn.disconnect(); hops++
+                target = URL(URL(target), next).toString()
+                if (!target.startsWith("https://") && !target.startsWith("http://")) throw java.io.IOException("Bad redirect")
+                continue
+            }
+            break
         }
         try {
             if (conn.responseCode == 304 && old != null) {
@@ -90,10 +113,12 @@ object Podcasts {
             val ch = Rss.parse(p)
             val f = Feed(id, url, ch.title, ch.author, ch.art, ch.description, conn.getHeaderField("ETag"), conn.getHeaderField("Last-Modified"),
                 System.currentTimeMillis(), subscribe ?: old?.subscribed ?: false, ch.explicit)
-            dao.saveFeed(f)
             val eps = ch.items.map { Episode("$id|${it.guid}", id, it.guid, it.title, it.url, it.mime, it.pubDate, it.durationMs, it.description, it.explicit) }
-            dao.addEpisodes(eps)
-            eps.forEach { dao.updateEpisode(it.id, it.title, it.audioUrl, it.durationMs) } // a moved file or new title, progress kept
+            LaybyDb.get(c).runInTransaction {
+                dao.saveFeed(f)
+                dao.addEpisodes(eps)
+                eps.forEach { dao.updateEpisode(it.id, it.title, it.audioUrl, it.durationMs) } // a moved file or new title, progress kept
+            }
             return f
         } finally { conn.disconnect() }
     }

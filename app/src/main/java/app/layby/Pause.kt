@@ -14,6 +14,7 @@ import app.layby.core.BreakTimer
 import app.layby.core.CarKind
 import app.layby.core.Charging
 import app.layby.core.Permissions
+import app.layby.core.Playback
 
 /**
  * The break (5.0): a timer the user sets on the car or the phone, a notification on the phone when it's over,
@@ -31,6 +32,12 @@ object Pause {
     fun endsAt(c: Context) = Prefs.sp(c).getLong(ENDS, 0L)
     fun running(c: Context) = BreakTimer.running(endsAt(c), System.currentTimeMillis())
     fun remainingMs(c: Context) = BreakTimer.remainingMs(endsAt(c), System.currentTimeMillis())
+
+    /** On app start: an alarm lost to a reboot is set again; a break that ended meanwhile is closed. */
+    fun restore(c: Context) {
+        val at = endsAt(c); if (at <= 0) return
+        if (at <= System.currentTimeMillis()) over(c, notify = System.currentTimeMillis() - at < 30 * 60_000L) else alarm(c, at)
+    }
 
     fun start(c: Context, minutes: Int) = set(c, System.currentTimeMillis() + minutes * 60_000L)
     fun extend(c: Context) = set(c, BreakTimer.extend(endsAt(c), System.currentTimeMillis()))
@@ -53,12 +60,12 @@ object Pause {
         } catch (_: SecurityException) { am.set(AlarmManager.RTC_WAKEUP, at, pi) }
     }
 
-    internal fun over(c: Context) {
+    internal fun over(c: Context, notify: Boolean = true) {
         if (endsAt(c) == 0L) return
         Prefs.sp(c).edit().remove(ENDS).apply()
         Ambience.stop()
         CarController.ui?.let { u -> u.post { u.pauseOver() } }
-        if (Permissions.kindOn(c, "pause")) notify(c, 52, tr("Your break is over"), tr("Time to get going. Drive safely."))
+        if (notify && Permissions.kindOn(c, "pause")) notify(c, 52, tr("Your break is over"), tr("Time to get going. Drive safely."))
     }
 
     private fun notify(c: Context, id: Int, title: String, text: String) {
@@ -92,7 +99,7 @@ object Pause {
         lastPercent = percent
         session.add(now, percent)
         if (!kind(c).charging || notifiedThisStop) return
-        if (Charging.reached(prev, percent, target(c)) && plugged != false) {
+        if (Charging.reached(prev, percent, target(c)) && plugged != false && !CarController.isDriving) {
             notifiedThisStop = true
             if (Permissions.kindOn(c, "charging")) notify(c, 53, tr("Battery at %1\$s%%", percent.toInt().toString()), tr("Your charging target is reached."))
         }
@@ -121,19 +128,38 @@ class PauseAlarm : BroadcastReceiver() {
 
 /** Original ambience loops (assets/ambience, made by tools/ambience): rain, waves, forest. Plays under other sound. */
 object Ambience {
+    init { Playback.register("ambience") { stop() } }
     val SOUNDS = listOf("rain", "waves", "forest")
     private var player: android.media.MediaPlayer? = null
+    private var focus: android.media.AudioFocusRequest? = null
+    private var am: android.media.AudioManager? = null
     var current: String? = null; private set
 
     fun name(id: String) = when (id) { "rain" -> tr("Rain"); "waves" -> tr("Waves"); else -> tr("Forest") }
 
+    /** Takes the sound like any player (so Layby's radio or podcast pauses, and a call or a nav prompt stops or lowers it). */
     fun play(c: Context, id: String) {
         stop()
+        val app = c.applicationContext
+        val attrs = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build()
+        val m = app.getSystemService(android.media.AudioManager::class.java) ?: return
+        val f = android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attrs)
+            .setOnAudioFocusChangeListener { ch ->
+                when (ch) {
+                    android.media.AudioManager.AUDIOFOCUS_LOSS -> stop()
+                    android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> try { player?.pause() } catch (_: Exception) {}
+                    android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> try { player?.setVolume(0.15f, 0.15f) } catch (_: Exception) {}
+                    android.media.AudioManager.AUDIOFOCUS_GAIN -> try { player?.setVolume(0.55f, 0.55f); player?.start() } catch (_: Exception) {}
+                }
+            }.build()
+        if (m.requestAudioFocus(f) != android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        focus = f; am = m
+        Playback.claim("ambience")
         try {
-            val fd = c.assets.openFd("ambience/$id.ogg")
+            val fd = app.assets.openFd("ambience/$id.ogg")
             player = android.media.MediaPlayer().apply {
-                setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                setAudioAttributes(attrs)
                 setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close()
                 isLooping = true; setVolume(0.55f, 0.55f)
                 setOnPreparedListener { it.start() }
@@ -148,5 +174,7 @@ object Ambience {
     fun stop() {
         try { player?.release() } catch (_: Exception) {}
         player = null; current = null
+        focus?.let { f -> try { am?.abandonAudioFocusRequest(f) } catch (_: Exception) {} }
+        focus = null
     }
 }

@@ -18,7 +18,16 @@ import app.layby.core.Charging
 class PauseActivity : AppCompatActivity() {
     private lateinit var u: PhoneUi
     private lateinit var col: LinearLayout
-    private val tick = object : Runnable { override fun run() { if (Pause.running(this@PauseActivity)) render(); col.postDelayed(this, 1000) } }
+    private var clock: android.widget.TextView? = null
+    private var wasRunning = false
+    /** Every second only the clock changes; the page is rebuilt when the break starts or ends, so taps aren't lost. */
+    private val tick = object : Runnable { override fun run() {
+        val c = this@PauseActivity
+        if (Pause.endsAt(c) > 0 && Pause.remainingMs(c) == 0L) Pause.over(c)
+        val running = Pause.running(c)
+        if (running != wasRunning) render() else if (running) clock?.text = BreakTimer.clock(Pause.remainingMs(c))
+        col.postDelayed(this, 1000)
+    } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,8 +48,13 @@ class PauseActivity : AppCompatActivity() {
 
         col.addView(u.section(tr("Break timer")))
         val tc = u.card()
-        if (Pause.running(this)) {
-            u.addRow(tc, u.row(u.icon(res = R.drawable.ms_timer), BreakTimer.clock(Pause.remainingMs(this)), tr("left of your break"), null,
+        wasRunning = Pause.running(this)
+        clock = null
+        if (wasRunning) {
+            val big = u.text(BreakTimer.clock(Pause.remainingMs(this)), 34f, bold = true).apply { setPadding(u.dp(16), u.dp(12), u.dp(16), 0) }
+            clock = big
+            tc.addView(big)
+            u.addRow(tc, u.row(u.icon(res = R.drawable.ms_timer), tr("left of your break"), null, null,
                 u.pill("+${BreakTimer.EXTEND} min", PhoneUi.BLUE) { Pause.extend(this); render() },
                 u.pill(tr("End"), PhoneUi.RED) { Pause.stop(this); render() }))
         } else {

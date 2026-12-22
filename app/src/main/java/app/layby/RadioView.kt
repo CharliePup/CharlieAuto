@@ -101,6 +101,17 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
     }
     fun stop() { removeCallbacks(tick) }
 
+    private fun allowed(t: Tab) = when (t) {
+        Tab.PODCASTS -> Tiles.on(context, "b:podcasts")
+        Tab.MUSIC -> Tiles.on(context, "b:music")
+        else -> Tiles.on(context, "b:radio")
+    }
+    private fun firstTab() = when {
+        Tiles.on(context, "b:radio") -> if (Radio.favourites(context).isNotEmpty()) Tab.FAVOURITES else Tab.TOP
+        Tiles.on(context, "b:podcasts") -> Tab.PODCASTS
+        else -> Tab.MUSIC
+    }
+
     /** Back: from a search or a genre to where you were. False when there's nothing to go back to. */
     fun back(): Boolean {
         if (tab == Tab.PODCASTS && feed != null) { feed = null; render(); return true }
@@ -271,12 +282,15 @@ class RadioView(ctx: Context) : FrameLayout(ctx) {
         val home = Radio.homeCountry()
         val chips = LinearLayout(c)
         fun chip(t: String, on: Boolean, click: () -> Unit) = chips.addView(chipView(t, on, click), LinearLayout.LayoutParams(WRAP, WRAP).apply { rightMargin = dp(8) })
-        chip(tr("Favourites"), tab == Tab.FAVOURITES) { tab = Tab.FAVOURITES; render() }
-        chip(tr("Recent"), tab == Tab.RECENT) { tab = Tab.RECENT; render() }
-        chip(tr("Podcasts"), tab == Tab.PODCASTS) { tab = Tab.PODCASTS; feed = null; loadedFor = ""; render() }
-        chip(tr("My music"), tab == Tab.MUSIC) { tab = Tab.MUSIC; loadedFor = ""; render() }
-        chip(tr("Top in %1\$s", Radio.countryName(home)), tab == Tab.TOP) { tab = Tab.TOP; render() }
-        Radio.GENRES.forEach { g -> chip(g, tab == Tab.GENRE && genre == g) { tab = Tab.GENRE; genre = g; render() } }
+        // Each part follows its own switch in Sections.
+        val radioOn = Tiles.on(c, "b:radio")
+        if (!allowed(tab)) tab = firstTab()
+        if (radioOn) chip(tr("Favourites"), tab == Tab.FAVOURITES) { tab = Tab.FAVOURITES; render() }
+        if (radioOn) chip(tr("Recent"), tab == Tab.RECENT) { tab = Tab.RECENT; render() }
+        if (Tiles.on(c, "b:podcasts")) chip(tr("Podcasts"), tab == Tab.PODCASTS) { tab = Tab.PODCASTS; feed = null; loadedFor = ""; render() }
+        if (Tiles.on(c, "b:music")) chip(tr("My music"), tab == Tab.MUSIC) { tab = Tab.MUSIC; loadedFor = ""; render() }
+        if (radioOn) chip(tr("Top in %1\$s", Radio.countryName(home)), tab == Tab.TOP) { tab = Tab.TOP; render() }
+        if (radioOn) Radio.GENRES.forEach { g -> chip(g, tab == Tab.GENRE && genre == g) { tab = Tab.GENRE; genre = g; render() } }
         if (tab == Tab.SEARCH) chip("“$query”", true) {}
         listBox.addView(HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(chips) }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(8) })
 

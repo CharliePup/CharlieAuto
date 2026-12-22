@@ -229,7 +229,7 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/apk_paths" />
         </provider>
-        <!-- Test, off until switched on in Settings: Layby as a media app, for Android Auto's media card. -->
+        <!-- 5.0: Layby as a media app (radio, podcasts, your music) in Android Auto's media list, on unless turned off in Settings. -->
         <service
             android:name=".LaybyMediaService"
             android:enabled="true"

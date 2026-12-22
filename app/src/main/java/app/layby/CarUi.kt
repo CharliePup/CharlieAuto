@@ -303,8 +303,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             key == "b:spotify" -> showLyrics()
             key == "b:books" -> showBooks()
             key == "b:radio" -> showRadio()
-            key == "b:podcasts" -> { showRadio(); if (radio.visibility == VISIBLE) radio.showTab("podcasts") }
-            key == "b:music" -> { showRadio(); if (radio.visibility == VISIBLE) radio.showTab("music") }
+            key == "b:podcasts" -> { showRadio(tab = "podcasts") }
+            key == "b:music" -> { showRadio(tab = "music") }
             key == "b:videos" -> showVideos()
             key == "b:remoteplay" -> showMirror()
             key.startsWith("a:") -> showMirror(key.removePrefix("a:"))
@@ -1498,10 +1498,12 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         val pageShown = pageOff && listOf(games, ship, media, videos, books, radio, lyrics, saver, pause, mirror, tv, home).none { it.visibility == VISIBLE }
         if (sectionOff("b:books")) books.pause() // an audiobook stops with its section
         if (sectionOff("b:radio")) radio.pause()
+        if ((Listen.current?.id?.startsWith(Listen.PODCAST) == true && sectionOff("b:podcasts")) ||
+            (Listen.current?.id?.startsWith(Listen.MUSIC) == true && sectionOff("b:music"))) Listen.pause()
         if (sectionOff("b:videos")) videos.pause()
         if (sectionOff("b:media")) media.pause()
         // play/pause and the media card no longer pick up something whose section is off
-        if ((lastOwn == "books" && sectionOff("b:books")) || (lastOwn == "radio" && sectionOff("b:radio")) || (lastOwn == "videos" && sectionOff("b:videos")) || (lastOwn == "media" && sectionOff("b:media"))) lastOwn = null
+        if ((lastOwn == "books" && sectionOff("b:books")) || (lastOwn == "radio" && sectionOff("b:radio")) || (lastOwn == "listen" && !Listen.isOn) || (lastOwn == "videos" && sectionOff("b:videos")) || (lastOwn == "media" && sectionOff("b:media"))) lastOwn = null
         lyrics.allowSpotifyApp(!sectionOff("x:phone"))
         val closing = open.any { (v, k) -> v.visibility == VISIBLE && sectionOff(k) } ||
             (games.visibility == VISIBLE && sectionOff(gameKey)) || pageShown
@@ -1663,8 +1665,11 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     }
 
     /** Internet radio (parked: the station lists). The sound itself carries on while driving, like music. */
-    fun showRadio() {
-        if (sectionOff("b:radio")) { showHome(); return } // turned off in Sections
+    /** The Listen panel: radio, and from 5.0 podcasts and your music. [tab] opens one of those directly. */
+    fun showRadio(tab: String? = null) {
+        // Each part follows its own switch in Sections: Podcasts or My music work with the Radio turned off.
+        val need = when (tab) { "podcasts" -> "b:podcasts"; "music" -> "b:music"; else -> "b:radio" }
+        if (sectionOff(need)) { showHome(); return }
         if (isDriving) { showHome(); return } // choosing a station is for when you're parked; the driving screen has a Radio button
         exitFullscreen()
         hideShip()
@@ -1680,6 +1685,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         ambient.visibility = GONE
         radio.visibility = VISIBLE
         radio.start()
+        tab?.let { radio.showTab(it) }
     }
 
     private fun hideRadio(pause: Boolean) {

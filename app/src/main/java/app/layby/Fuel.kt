@@ -38,6 +38,7 @@ object Fuel {
         val lm = c.getSystemService(LocationManager::class.java) ?: return null
         return listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
             .mapNotNull { try { lm.getLastKnownLocation(it) } catch (_: Exception) { null } }.maxByOrNull { it.time }
+            ?.takeIf { System.currentTimeMillis() - it.time < 2 * 3_600_000L } // an old position would show another town's prices
     }
 
     /** A town typed by the user, found with the phone's own geocoder. Off the main thread. */
@@ -60,8 +61,10 @@ object Fuel {
         conn.outputStream.use {
             it.write(JSONObject().put("p_lat", la).put("p_lon", lo).put("p_kind", kind).put("p_self", self).put("p_radius_km", radiusKm).toString().toByteArray())
         }
-        if (conn.responseCode !in 200..299) throw java.io.IOException("fuel ${conn.responseCode}")
-        val a = JSONArray(conn.inputStream.bufferedReader().readText())
+        val a = try {
+            if (conn.responseCode !in 200..299) throw java.io.IOException("fuel ${conn.responseCode}")
+            JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
+        } finally { conn.disconnect() }
         var extracted: String? = null
         val list = (0 until a.length()).map { i ->
             val o = a.getJSONObject(i)

@@ -51,7 +51,7 @@ object RadioPlayer {
         override fun onPlayerError(error: PlaybackException) {
             // A dropped stream (tunnel, weak signal): try again twice, a few seconds apart, then say so.
             val p = playerOrNull ?: return
-            if (retries < 2 && station != null) { retries++; main.postDelayed({ if (playerOrNull === p && station != null) { p.prepare(); p.play() } }, 4000L * retries); return }
+            if (retries < 2 && station != null) { retries++; main.postDelayed({ if (playerOrNull === p && station != null && Playback.owner == "radio") { p.prepare(); p.play() } }, 4000L * retries); return }
             p.stop(); p.playWhenReady = false
             errorText = tr("This station isn't answering right now. Try another one.")
             changed()

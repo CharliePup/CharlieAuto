@@ -39,22 +39,23 @@ object Playback {
 }
 
 /**
- * Sleep timer: pauses the sound after 15, 30, 45 or 60 minutes. Tied to what was playing when it was set: if something
- * else starts in the meantime, the timer is dropped rather than stopping the new sound by surprise.
+ * Sleep timer: pauses the sound after 15, 30, 45 or 60 minutes. Tied to the player that had the sound when it was set
+ * (radio, podcasts…): changing station or resuming keeps it; if another player starts, the timer is dropped rather
+ * than stopping the new sound by surprise.
  */
 object SleepTimer {
     val CHOICES = listOf(0, 15, 30, 45, 60)
     private val handler = Handler(Looper.getMainLooper())
     private var deadline = 0L
-    private var gen = -1L
+    private var who: String? = null
     var minutes = 0; private set
-    private val fire = Runnable { if (Playback.generation == gen) Playback.pauseCurrent(); clear() }
+    private val fire = Runnable { if (holds(Playback.owner)) Playback.pauseCurrent(); clear() }
 
     fun set(min: Int) {
         handler.removeCallbacks(fire)
         minutes = min
         if (min <= 0) { clear(); return }
-        gen = Playback.generation
+        who = Playback.owner
         deadline = SystemClock.elapsedRealtime() + min * 60_000L
         handler.postAtTime(fire, SystemClock.uptimeMillis() + min * 60_000L)
     }
@@ -64,10 +65,14 @@ object SleepTimer {
 
     /** Minutes left, rounded up; 0 when off or no longer valid. */
     fun minutesLeft(): Int {
-        if (minutes == 0 || Playback.generation != gen) return 0
+        if (minutes == 0 || !holds(Playback.owner)) return 0
         val ms = deadline - SystemClock.elapsedRealtime()
         return if (ms <= 0) 0 else ((ms + 59_999) / 60_000).toInt()
     }
 
-    fun clear() { handler.removeCallbacks(fire); minutes = 0; deadline = 0; gen = -1 }
+    fun clear() { handler.removeCallbacks(fire); minutes = 0; deadline = 0; who = null }
+
+    /** Still the same player as when the timer was set (pure, for tests). */
+    internal fun holds(owner: String?) = who != null && who == owner
+    internal fun setOwnerForTest(o: String?) { who = o }
 }
