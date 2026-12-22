@@ -611,12 +611,14 @@ class MainActivity : AppCompatActivity() {
         if (sp.getString("install_warned_version", null) == v) return false
         sp.edit().putString("install_warned_version", v).apply()
         val risk = AaInstall.brandRisk()
+        var fixing = false
         AlertDialog.Builder(this).setTitle(tr("Android Auto is hiding Layby"))
             .setMessage(tr("This version was installed in a way Android Auto doesn't accept, so Layby won't show up in the car. Fix it now: Layby reinstalls itself the way Android Auto expects, and nothing is lost."))
-            .setPositiveButton(if (risk == 2) tr("Fix with Shizuku") else tr("Fix now")) { _, _ -> if (risk == 2) ShizukuInstall.start(this) else AaInstall.start(this) }
+            .setPositiveButton(if (risk == 2) tr("Fix with Shizuku") else tr("Fix now")) { _, _ -> fixing = true; if (risk == 2) ShizukuInstall.start(this) else AaInstall.start(this) }
             .setNeutralButton(tr("See the options")) { _, _ -> showTab(false); settingsScroll?.scrollTo(0, 0) }
             .setNegativeButton(tr("Later"), null)
-            .setOnDismissListener { if (WelcomeActivity.shouldShow(this)) startActivity(Intent(this, WelcomeActivity::class.java)) }
+            // After Fix the guide waits: Layby reinstalls itself and opens again, and the guide then starts.
+            .setOnDismissListener { if (!fixing && WelcomeActivity.shouldShow(this)) startActivity(Intent(this, WelcomeActivity::class.java)) }
             .show()
         return true
     }

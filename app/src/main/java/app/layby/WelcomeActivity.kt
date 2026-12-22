@@ -42,12 +42,12 @@ class WelcomeActivity : AppCompatActivity() {
         content = FrameLayout(this)
         window.decorView.setBackgroundColor(NAVY)
         setContentView(content)
-        page = savedInstanceState?.getInt("page") ?: intent.getIntExtra(EXTRA_PAGE, 0)
+        page = savedInstanceState?.getInt("page") ?: if (intent.hasExtra(EXTRA_PAGE)) intent.getIntExtra(EXTRA_PAGE, 0) else Prefs.sp(this).getInt(AT, 0)
         alone = intent.hasExtra(EXTRA_PAGE)
         picked = savedInstanceState?.getString("picked")?.let { try { Class.forName(it) } catch (_: Exception) { null } }
-        // From now on Layby opens on its normal home page, even if the set-up is skipped.
+        // From now on Layby opens on its normal home page. The guide counts as done only once it's finished or
+        // skipped: if Layby is reinstalled or closed half way (the Android Auto fix does that), it opens again.
         Sites.save(this, Sites.load(this))
-        Prefs.sp(this).edit().putBoolean(DONE, true).putBoolean(DONE_5, true).apply()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (page > 0 && !alone) show(page - 1) else finish() }
         })
@@ -74,6 +74,7 @@ class WelcomeActivity : AppCompatActivity() {
 
     private fun show(p: Int) {
         page = p
+        if (!alone) Prefs.sp(this).edit().putInt(AT, p).apply() // a reinstall half way comes back to this page
         content.removeAllViews()
         when (p) {
             P_WELCOME -> welcome()
@@ -87,7 +88,10 @@ class WelcomeActivity : AppCompatActivity() {
         }
     }
 
+    private fun markDone() { if (!alone) Prefs.sp(this).edit().putBoolean(DONE, true).putBoolean(DONE_5, true).apply() }
+
     private fun finishWizard() {
+        markDone()
         picked?.let { startActivity(Intent(this, it)) }
         finish()
     }
@@ -191,7 +195,7 @@ class WelcomeActivity : AppCompatActivity() {
         col.addView(card)
         col.addView(u.bigButton(tr("Get Premium · €5, forever")) {
             picked?.let { startActivity(Intent(this, it)) } // the set-up waits underneath Premium
-            startActivity(Intent(this, PremiumActivity::class.java)); finish()
+            markDone(); startActivity(Intent(this, PremiumActivity::class.java)); finish()
         }, u.lp(16))
         col.addView(u.note(tr("One payment, no subscription. Or get it free when 2 friends join with your invite code.")))
         col.addView(u.bigButton(if (picked != null) tr("Not now · start setting up") else tr("Not now · open Layby"), PhoneUi.BLUE, filled = false) { finishWizard() }, u.lp(12))
@@ -311,7 +315,7 @@ class WelcomeActivity : AppCompatActivity() {
 
     private fun skip() = u.text(tr("Skip"), 15f, PhoneUi.MUTED, bold = true).apply {
         gravity = Gravity.CENTER; setPadding(0, u.dp(12), 0, u.dp(12))
-        setOnClickListener { finish() }
+        setOnClickListener { markDone(); finish() }
     }
 
     companion object {
@@ -323,6 +327,7 @@ class WelcomeActivity : AppCompatActivity() {
         const val P_CHECK = 4; const val P_PERMS = 5; const val P_NOTIFY = 6; const val P_READY = 7
         /** 5.0: the guide opens once for everyone, new or updating from 4.x, to set the car, the permissions and the rest. */
         const val DONE_5 = "welcome_done_5"
+        private const val AT = "welcome_page_5"
         fun shouldShow(c: Context) = !Prefs.sp(c).getBoolean(DONE_5, false)
         private const val NAVY = 0xFF0F1B3D.toInt()
         private const val CREAM = 0xFFF6EBD3.toInt()
