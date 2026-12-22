@@ -24,7 +24,7 @@ object Split {
     fun fits(screenW: Int, screenH: Int, contentW: Int, density: Float): Boolean =
         screenH > 0 && screenW.toFloat() / screenH >= MIN_ASPECT && sideWidth(contentW, RATIOS[0], density) != null
 
-    fun nextRatio(r: Int): Int = RATIOS[(RATIOS.indexOf(r).coerceAtLeast(0) + 1) % RATIOS.size]
+    fun nextRatio(r: Int): Int { val i = RATIOS.indexOf(r); return if (i < 0) RATIOS[0] else RATIOS[(i + 1) % RATIOS.size] }
 
     /** The side panels this car offers: the charging one only for cars that charge. */
     fun panels(charges: Boolean): List<String> = if (charges) PANELS else PANELS - "charge"
