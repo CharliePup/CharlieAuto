@@ -328,6 +328,12 @@ class WelcomeActivity : AppCompatActivity() {
         /** 5.0: the guide opens once for everyone, new or updating from 4.x, to set the car, the permissions and the rest. */
         const val DONE_5 = "welcome_done_5b" // "b": beta2 marked it done as soon as it opened, so beta testers see it once more
         private const val AT = "welcome_page_5"
+
+        /** Settings › Advanced: the whole guide again, from the first page. Nothing already set is lost. */
+        fun runAgain(c: Context) {
+            Prefs.sp(c).edit().remove(DONE_5).remove(AT).apply()
+            c.startActivity(Intent(c, WelcomeActivity::class.java))
+        }
         fun shouldShow(c: Context) = !Prefs.sp(c).getBoolean(DONE_5, false)
         private const val NAVY = 0xFF0F1B3D.toInt()
         private const val CREAM = 0xFFF6EBD3.toInt()

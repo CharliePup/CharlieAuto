@@ -133,6 +133,11 @@ class HelpActivity : AppCompatActivity() {
         page.addView(st)
 
         // ---- Setting up ----
+        val again = u.card()
+        u.addRow(again, u.row(u.icon(res = R.drawable.ms_update, bg = PhoneUi.ACCENT), tr("Run the set-up guide again"),
+            tr("Your car, what you'd like to do, permissions and notifications, from the first step. Nothing already set is lost."),
+            { WelcomeActivity.runAgain(this) }, u.chevron()))
+        page.addView(again, u.lp(12))
         page.addView(u.section(tr("Setup check")))
         // Setup check: one row per thing Layby can see, green / red / grey, with a button to fix the red ones.
         val check = u.card()
