@@ -76,6 +76,21 @@ class CockpitPickerActivity : AppCompatActivity() {
         nameView = TextView(this).apply { textSize = 15f; setTextColor(PhoneUi.MUTED); setPadding(dp(20), 0, dp(20), dp(8)) }
         root.addView(nameView)
 
+        // F1 team radio (moved here from Settings): only with an F1 look
+        radioRow = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(20), 0, dp(16), dp(8))
+            addView(TextView(context).apply {
+                text = "🎧  " + tr("F1 team radio"); textSize = 15f; setTextColor(Color.WHITE)
+                setOnClickListener { sendRadio() }
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(radioPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        radioPill.apply {
+            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE); setPadding(dp(16), dp(8), dp(16), dp(8))
+            setOnClickListener { TeamRadio.setMode(context, (TeamRadio.mode(context) + 2) % 3); refreshRadio() } // Auto → Buttons → Off
+        }
+        root.addView(radioRow)
+
         // Kinds of look, as tabs
         val tabRow = LinearLayout(this).apply { setPadding(dp(12), dp(4), dp(12), dp(8)) }
         looks.map { it.cat }.distinct().forEach { c ->
@@ -108,10 +123,32 @@ class CockpitPickerActivity : AppCompatActivity() {
 
         setContentView(root)
         fill(looks)
+        refreshRadio()
+    }
+
+    private lateinit var radioRow: LinearLayout
+    private val radioPill by lazy { TextView(this) }
+
+    /** The team radio line shows with an F1 look (the one shown here or the one in use); tap the name to send one. */
+    private fun refreshRadio() {
+        if (!::radioRow.isInitialized) return
+        radioRow.visibility = if (shown.startsWith("f1_") || TeamRadio.f1Look(this)) android.view.View.VISIBLE else android.view.View.GONE
+        val m = TeamRadio.mode(this)
+        radioPill.text = when (m) { TeamRadio.AUTO -> tr("Auto"); TeamRadio.BUTTONS -> tr("Buttons"); else -> tr("Off") }
+        radioPill.background = GradientDrawable().apply { setColor(if (m == TeamRadio.OFF) 0x33FFFFFF else PhoneUi.BLUE); cornerRadius = dp(18).toFloat() }
+    }
+
+    private fun sendRadio() {
+        if (TeamRadio.mode(this) == TeamRadio.OFF) return
+        val board = TeamRadio.BOARD
+        android.app.AlertDialog.Builder(this).setTitle(tr("F1 team radio"))
+            .setItems(board.map { "▶  " + it.text }.toTypedArray()) { _, i -> TeamRadio.press(this, board[i])?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() } }
+            .setNegativeButton(tr("Close"), null).show()
     }
 
     private fun show(l: CockpitLooks.Look) {
         shown = l.id
+        refreshRadio()
         preview.evaluateJavascript("window.C&&C.setTheme('${l.id}')", null)
     }
 

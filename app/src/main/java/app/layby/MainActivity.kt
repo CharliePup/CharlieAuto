@@ -188,18 +188,6 @@ class MainActivity : AppCompatActivity() {
 
     /** The cockpit's look: grouped like on the car; the car's cockpit switches to it at once if it's open. */
     /** The team radio messages: tap one to play it on the car. */
-    private fun pickTeamRadio() {
-        val board = TeamRadio.BOARD
-        android.app.AlertDialog.Builder(this).setTitle(tr("F1 team radio"))
-            .setItems(board.map { "▶  " + it.text }.toTypedArray()) { _, i -> TeamRadio.press(this, board[i])?.let { toast(it) } }
-            .setNegativeButton(tr("Close"), null).show()
-    }
-
-    private fun pickCockpit() {
-        if (CockpitLooks.all(this).isEmpty()) return
-        startActivity(Intent(this, CockpitPickerActivity::class.java))
-    }
-
     @Deprecated("Android's installer answers here")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
@@ -464,25 +452,6 @@ class MainActivity : AppCompatActivity() {
                 Prefs.sp(this).edit().putBoolean("cluster_claim", !claim).apply(); render()
             }))
         list.addView(scr)
-
-        // Cockpit (experimental): its look and the F1 team radio
-        if (Tiles.on(this, "b:spaceship")) {
-            list.addView(u.section(tr("Cockpit · experimental")))
-            val ck = u.card()
-            u.addRow(ck, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF5A1050.toInt()), tr("Cockpit look"),
-                tr("%1\$s · speed, G-force, weather and more on the car screen. Tap to choose; open it on the car with the Cockpit tile.", CockpitLooks.chosenName(this)),
-                { pickCockpit() }, u.chevron()))
-            if (TeamRadio.f1Look(this)) {
-                val m = TeamRadio.mode(this)
-                u.addRow(ck, u.row(u.icon(emoji = "🎧"), tr("F1 team radio"),
-                    when (m) { TeamRadio.AUTO -> tr("Messages now and then on the car. Tap here to send one."); TeamRadio.BUTTONS -> tr("Only the ones you send: tap here."); else -> tr("Off") },
-                    { if (TeamRadio.mode(this) != TeamRadio.OFF) pickTeamRadio() },
-                    u.pill(when (m) { TeamRadio.AUTO -> tr("Auto"); TeamRadio.BUTTONS -> tr("Buttons"); else -> tr("Off") }, PhoneUi.BLUE, filled = m != TeamRadio.OFF) {
-                        TeamRadio.setMode(this, (m + 2) % 3); render() // Auto → Buttons → Off
-                    }))
-            }
-            list.addView(ck)
-        }
 
         // ---- Preferences: how Layby looks and talks to you ----
         list.addView(u.section(tr("Preferences")))
