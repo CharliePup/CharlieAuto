@@ -438,6 +438,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             web.canGoBack() -> web.goBack()
             else -> showHome()
         }
+        refreshModeSwitches()
     }
 
     /**

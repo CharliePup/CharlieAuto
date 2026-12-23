@@ -229,7 +229,13 @@ class SkyGlyph(ctx: Context) : View(ctx) {
                 c.drawCircle(cx, cy, rad, p)
                 for (i in 0 until 8) { val a = Math.toRadians(i * 45.0); val c1 = Math.cos(a).toFloat(); val s1 = Math.sin(a).toFloat()
                     c.drawLine(cx + c1 * rad * 1.45f, cy + s1 * rad * 1.45f, cx + c1 * rad * 1.9f, cy + s1 * rad * 1.9f, p) }
-            } else { r.set(cx - rad, cy - rad, cx + rad, cy + rad); c.drawArc(r, 60f, 240f, false, p) }
+            } else {
+                // A crescent moon: the full circle with a second one cut out of its upper right.
+                val path = android.graphics.Path().apply { addCircle(cx, cy, rad * 1.1f, android.graphics.Path.Direction.CW) }
+                val cut = android.graphics.Path().apply { addCircle(cx + rad * 0.55f, cy - rad * 0.35f, rad * 0.95f, android.graphics.Path.Direction.CW) }
+                path.op(cut, android.graphics.Path.Op.DIFFERENCE)
+                p.style = Paint.Style.FILL; c.drawPath(path, p); p.style = Paint.Style.STROKE
+            }
         }
         fun cloud(top: Float) {
             r.set(w * 0.12f, top, w * 0.88f, top + h * 0.38f); c.drawRoundRect(r, h * 0.19f, h * 0.19f, p)
