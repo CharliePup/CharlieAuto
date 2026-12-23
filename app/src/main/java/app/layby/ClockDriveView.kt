@@ -258,14 +258,19 @@ class ClockDriveView(
         battery.text = pct?.let { tr("Battery %1\$s%%", it.toInt().toString()) }.orEmpty()
         battery.visibility = if (pct != null) VISIBLE else GONE
         // What is playing: one small line, title and artist.
+        val show: (String, String, Boolean) -> Unit = { t, s, playing ->
+            if (t.isBlank()) musicBar.visibility = GONE
+            else {
+                musicText.text = if (s.isBlank()) t else "$t — $s"
+                musicBtn.setImageResource(if (playing) R.drawable.ms_pause else R.drawable.ms_play)
+                musicBtn.contentDescription = if (playing) tr("Pause") else tr("Play")
+                musicBar.visibility = VISIBLE
+            }
+        }
         val demo = demoNow
-        if (widget("music")) (if (demo != null) { cb: (String, String, Boolean) -> Unit -> cb(demo.first, demo.second, true) } else now) { t, s, playing ->
-            if (t.isBlank()) { musicBar.visibility = GONE; return@now }
-            musicText.text = if (s.isBlank()) t else "$t — $s"
-            musicBtn.setImageResource(if (playing) R.drawable.ms_pause else R.drawable.ms_play)
-            musicBtn.contentDescription = if (playing) tr("Pause") else tr("Play")
-            musicBar.visibility = VISIBLE
-        } else musicBar.visibility = GONE
+        if (!widget("music")) musicBar.visibility = GONE
+        else if (demo != null) show(demo.first, demo.second, true)
+        else now(show)
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
