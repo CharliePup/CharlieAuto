@@ -1607,5 +1607,6 @@
  "Fuel station": "محطة وقود",
  "Stops ahead": "التوقفات القادمة",
  "The next fuel station and motorway service area in your direction, with the price, in Italy. Sends Layby's server your position rounded to about 1 km and your direction; nothing is kept.": "محطة الوقود واستراحة الطريق السريع التالية في اتجاهك مع السعر، في إيطاليا. يرسل إلى خادم Layby موقعك مقرّبًا إلى نحو 1 كم واتجاهك؛ ولا يُحفظ شيء.",
- "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "يعرض: %1$s · شريط الموسيقى أو قمرة القيادة أو الساعة، مع التوقفات القادمة والطقس وأزرار الموسيقى"
+ "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "يعرض: %1$s · شريط الموسيقى أو قمرة القيادة أو الساعة، مع التوقفات القادمة والطقس وأزرار الموسيقى",
+ "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "لديك %1$s. المس للتثبيت: يبقى Layby ظاهرًا في Android Auto."
 }

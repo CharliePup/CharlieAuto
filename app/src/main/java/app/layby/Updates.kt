@@ -71,12 +71,14 @@ object Updates {
         if (android.os.Build.VERSION.SDK_INT >= 26)
             nm.createNotificationChannel(android.app.NotificationChannel("updates", tr("Layby updates"), android.app.NotificationManager.IMPORTANCE_DEFAULT))
         val pi = android.app.PendingIntent.getActivity(c, 8,
-            android.content.Intent(c, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            // Straight to the install, the way Android Auto expects (as if from Google Play): no fix needed after it.
+            android.content.Intent(c, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(MainActivity.EXTRA_INSTALL_UPDATE, true),
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
         val n = androidx.core.app.NotificationCompat.Builder(c, "updates")
             .setSmallIcon(R.drawable.ms_update)
             .setContentTitle(tr("Layby %1\$s is out", r.version))
-            .setContentText(tr("You have %1\$s. Tap to see what's new and download it.", current(c)))
+            .setContentText(tr("You have %1\$s. Tap to install it: Layby stays visible in Android Auto.", current(c)))
             .setContentIntent(pi).setAutoCancel(true)
             .build()
         try { nm.notify(42, n) } catch (_: SecurityException) {}

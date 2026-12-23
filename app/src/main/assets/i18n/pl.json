@@ -1607,5 +1607,6 @@
  "Fuel station": "Stacja paliw",
  "Stops ahead": "Postoje przed tobą",
  "The next fuel station and motorway service area in your direction, with the price, in Italy. Sends Layby's server your position rounded to about 1 km and your direction; nothing is kept.": "Najbliższa stacja paliw i MOP na autostradzie w twoim kierunku, z ceną, we Włoszech. Wysyła serwerowi Layby pozycję zaokrągloną do ok. 1 km i kierunek; nic nie jest przechowywane.",
- "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "Pokazuje: %1$s · pasek muzyki, kokpit lub zegar, z postojami, pogodą i sterowaniem muzyką"
+ "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "Pokazuje: %1$s · pasek muzyki, kokpit lub zegar, z postojami, pogodą i sterowaniem muzyką",
+ "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "Masz %1$s. Dotknij, aby zainstalować: Layby pozostanie widoczny w Android Auto."
 }

@@ -1607,5 +1607,6 @@
  "Fuel station": "加油站",
  "Stops ahead": "前方停靠点",
  "The next fuel station and motorway service area in your direction, with the price, in Italy. Sends Layby's server your position rounded to about 1 km and your direction; nothing is kept.": "在意大利，显示你行驶方向上的下一个加油站和高速服务区及价格。会向 Layby 服务器发送约 1 公里精度的位置和方向；不保存任何数据。",
- "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "显示：%1$s · 音乐栏、驾驶舱或时钟，含前方停靠点、天气和音乐控制"
+ "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "显示：%1$s · 音乐栏、驾驶舱或时钟，含前方停靠点、天气和音乐控制",
+ "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "你使用的是 %1$s。点按即可安装：Layby 会继续显示在 Android Auto 中。"
 }

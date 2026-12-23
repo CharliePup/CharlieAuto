@@ -19,7 +19,11 @@ import androidx.appcompat.app.AppCompatActivity
 
 /** Phone screen: the launchpad for the car, and the settings (sign in to each service, send pages to the car, manage the list). */
 class MainActivity : AppCompatActivity() {
-    private companion object { const val KOFI = "https://ko-fi.com/macchinina" }
+    companion object {
+        private const val KOFI = "https://ko-fi.com/macchinina"
+        /** On the update notification: install straight away (AaInstall, as if from Google Play). */
+        const val EXTRA_INSTALL_UPDATE = "install_update"
+    }
     private lateinit var list: LinearLayout
     private var pad: LaunchpadView? = null
     private var padScroll: ScrollView? = null
@@ -93,6 +97,7 @@ class MainActivity : AppCompatActivity() {
         if (CarController.ui == null && !intent.getBooleanExtra("launchpad", false) && Prefs.sp(this).getBoolean(app.layby.core.Migrate5.WHATS_NEW, false)) showTabN(1)
         else showTab(CarController.ui != null || intent.getBooleanExtra("launchpad", false))
         intent.getIntExtra("tab", -1).takeIf { it in 0..3 }?.let { showTabN(it) } // a tab to open on (guide pictures, links)
+        installFromNotification(intent)
     }
 
     private fun renderTab() {
@@ -103,6 +108,13 @@ class MainActivity : AppCompatActivity() {
 
     /** Hidden only when the user taps "It works, hide" (per installer, so it comes back if Layby is reinstalled badly). */
     private fun installerHideKey() = "installer_warn_hidden_" + (Diagnostics.installer(this) ?: "none")
+
+    /** The update notification's tap: install the new version at once, the way Android Auto expects. Once per tap. */
+    private fun installFromNotification(i: Intent?) {
+        if (i?.getBooleanExtra(EXTRA_INSTALL_UPDATE, false) != true) return
+        i.removeExtra(EXTRA_INSTALL_UPDATE)
+        if (Updates.available(this) != null) AaInstall.start(this, isFix = false)
+    }
 
     private fun installerWarning() = !XposedState.active() && !Diagnostics.installerLooksOk(Diagnostics.installer(this)) &&
         !getSharedPreferences("ui", MODE_PRIVATE).getBoolean(installerHideKey(), false)
@@ -147,6 +159,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent); setIntent(intent)
         if (intent.getBooleanExtra("launchpad", false)) showTab(true)
+        installFromNotification(intent)
     }
 
     private fun showTab(launchpad: Boolean) = showTabN(if (launchpad) 0 else 3)
