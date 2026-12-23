@@ -53,6 +53,11 @@ class ClockDriveView(
     private val tripBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val navCard = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; visibility = GONE }
     private var navigating = false
+    private val row = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(24), 0, dp(24), 0) }
+    /** The right-hand column (next turn or stops ahead), with the music line under them when it's there. */
+    private val rightCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; visibility = GONE }
+    private var musicRight: Boolean? = null
+
     // Stops ahead (next fuel station, next motorway service area), when no navigation card shows.
     private val stopsCard = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; visibility = GONE }
     private val stopRows = List(2) { TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 18f; maxLines = 2; ellipsize = TextUtils.TruncateAt.END } }
@@ -72,7 +77,6 @@ class ClockDriveView(
         addView(ambient, LayoutParams(MATCH, MATCH))
         addView(photo, LayoutParams(MATCH, MATCH))
         addView(shade, LayoutParams(MATCH, MATCH))
-        val row = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(24), 0, dp(24), 0) }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         col.addView(clock, LinearLayout.LayoutParams(WRAP, WRAP))
         col.addView(date, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(2) })
@@ -93,14 +97,15 @@ class ClockDriveView(
             tripBox.addView(tripLabel); tripBox.addView(tripMain, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(2) }); tripBox.addView(tripEta)
             addView(tripBox, LinearLayout.LayoutParams(MATCH, WRAP))
         }
-        row.addView(navCard, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = dp(16) })
+        rightCol.addView(navCard, LinearLayout.LayoutParams(MATCH, WRAP))
         stopsCard.apply {
             setPadding(dp(20), dp(16), dp(20), dp(16))
             background = android.graphics.drawable.GradientDrawable().apply { setColor(0x40000000); cornerRadius = dp(22).toFloat() }
             addView(stopsLabel)
             stopRows.forEach { addView(it, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) }) }
         }
-        row.addView(stopsCard, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = dp(16) })
+        rightCol.addView(stopsCard, LinearLayout.LayoutParams(MATCH, WRAP))
+        row.addView(rightCol, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = dp(16) })
         addView(row, LayoutParams(MATCH, MATCH).apply { bottomMargin = dp(48) })
         musicBar.addView(musicText, LinearLayout.LayoutParams(0, WRAP, 1f))
         // Previous · play/pause · next, big enough to hit while parked or for a passenger.
@@ -112,7 +117,18 @@ class ClockDriveView(
         musicBar.setPadding(dp(16), dp(2), dp(6), dp(2))
         musicBar.background = android.graphics.drawable.GradientDrawable().apply { setColor(0x40000000); cornerRadius = dp(22).toFloat() }
         musicBtn.setOnClickListener { playPause(); postDelayed({ refresh() }, 400) }
-        addView(musicBar, LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply { setMargins(dp(80), 0, dp(80), dp(8)) })
+        placeMusic(false)
+    }
+
+
+    /** Two columns: the music line goes under the card on the right; one column: along the bottom. */
+    private fun placeMusic(right: Boolean) {
+        if (musicRight == right) return
+        musicRight = right
+        (musicBar.parent as? android.view.ViewGroup)?.removeView(musicBar)
+        if (right) rightCol.addView(musicBar, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
+        else addView(musicBar, LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply { setMargins(dp(80), 0, dp(80), dp(8)) })
+        (row.layoutParams as? LayoutParams)?.let { it.bottomMargin = if (right) 0 else dp(48); row.layoutParams = it }
     }
 
     /**
@@ -130,6 +146,9 @@ class ClockDriveView(
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
+
+    /** For the guide pictures on the emulator only: a made-up song on the music line. */
+    internal var demoNow: Pair<String, String>? = null
 
     fun setActive(on: Boolean) {
         if (on == active) { if (on) applyChoices(); return }
@@ -204,6 +223,8 @@ class ClockDriveView(
         val stopsList = if (!nowNav && widget("stops")) { AheadFeed.tick(c); AheadFeed.shown() } else emptyList()
         val twoCols = nowNav || stopsList.isNotEmpty()
         if (twoCols != navigating) { navigating = twoCols; requestLayout() }
+        rightCol.visibility = if (twoCols) VISIBLE else GONE
+        placeMusic(twoCols)
         if (stopsList.isNotEmpty()) {
             stopsLabel.text = tr("Ahead")
             stopRows.forEachIndexed { i, tv ->
@@ -237,7 +258,8 @@ class ClockDriveView(
         battery.text = pct?.let { tr("Battery %1\$s%%", it.toInt().toString()) }.orEmpty()
         battery.visibility = if (pct != null) VISIBLE else GONE
         // What is playing: one small line, title and artist.
-        if (widget("music")) now { t, s, playing ->
+        val demo = demoNow
+        if (widget("music")) (if (demo != null) { cb: (String, String, Boolean) -> Unit -> cb(demo.first, demo.second, true) } else now) { t, s, playing ->
             if (t.isBlank()) { musicBar.visibility = GONE; return@now }
             musicText.text = if (s.isBlank()) t else "$t — $s"
             musicBtn.setImageResource(if (playing) R.drawable.ms_pause else R.drawable.ms_play)

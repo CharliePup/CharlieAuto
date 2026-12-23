@@ -43,11 +43,18 @@ object AheadFeed {
     /** What to show now: live distances from the car, passed stops dropped. */
     fun shown(): List<Ahead.Shown> {
         demoShown?.let { return it }
-        val (lat, lon, heading) = CockpitData.course() ?: return emptyList()
-        val fast = (CockpitData.freshGpsSpeed() ?: 0f) > 25f // over ~90 km/h: on the motorway
-        return Ahead.shown(stops, lat, lon, heading, fast)
+        val now = System.currentTimeMillis()
+        // No course for a moment (slow traffic, a tunnel, a GPS gap): keep what was on screen for a minute rather
+        // than making the card blink away and back.
+        val (lat, lon, heading) = CockpitData.course() ?: return if (now - lastAt < 60_000) last else emptyList()
+        fast = Ahead.fast(fast, CockpitData.freshGpsSpeed() ?: 0f) // motorway speed, with some slack
+        val r = Ahead.shown(stops, lat, lon, heading, fast, last.map { it.stop }.toSet())
+        last = r; lastAt = now
+        return r
     }
-
+    @Volatile private var last: List<Ahead.Shown> = emptyList()
+    @Volatile private var lastAt = 0L
+    @Volatile private var fast = false
     private fun fetch(lat: Double, lon: Double, heading: Double, kind: String, self: Boolean): List<Ahead.Stop> {
         val conn = URL(FN).openConnection() as HttpURLConnection
         conn.requestMethod = "POST"; conn.doOutput = true; conn.connectTimeout = 10_000; conn.readTimeout = 12_000

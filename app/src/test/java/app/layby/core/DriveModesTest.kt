@@ -8,7 +8,9 @@ class DriveModesTest {
     @Test fun cyclesModes() {
         assertThat(DriveModes.next("music", true)).isEqualTo("cockpit")
         assertThat(DriveModes.next("cockpit", true)).isEqualTo("clock")
-        assertThat(DriveModes.next("clock", true)).isEqualTo("music")
+        assertThat(DriveModes.next("clock", true)).isEqualTo("home")
+        assertThat(DriveModes.next("home", true)).isEqualTo("music")
+        assertThat(DriveModes.valid("home", false)).isEqualTo("home")
         assertThat(DriveModes.next("music", false)).isEqualTo("clock")
         assertThat(DriveModes.valid("cockpit", false)).isEqualTo("music")
         assertThat(DriveModes.valid(null, true)).isEqualTo("music")

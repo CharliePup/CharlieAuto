@@ -7,11 +7,12 @@ package app.layby.core
  */
 object DriveModes {
     const val PREF = "drive_mode"
-    val MODES = listOf("music", "cockpit", "clock")
+    /** "home" = Layby's own home (the tiles), also while driving: everything that isn't for driving stays locked there. */
+    val MODES = listOf("home", "music", "cockpit", "clock")
 
     /** The modes this phone offers: the cockpit only when its section is on. */
     fun modes(cockpit: Boolean) = if (cockpit) MODES else MODES - "cockpit"
-    fun valid(m: String?, cockpit: Boolean) = m?.takeIf { it in modes(cockpit) } ?: MODES[0]
+    fun valid(m: String?, cockpit: Boolean) = m?.takeIf { it in modes(cockpit) } ?: "music"
     fun next(m: String, cockpit: Boolean): String { val l = modes(cockpit); val i = l.indexOf(m); return l[(i + 1) % l.size] }
 
     // ---- the clock screen ----

@@ -46,8 +46,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val clockDrive = ClockDriveView(ctx, now = { nowLine(it) }, playPause = { homePlayPause() }, skip = { homeSkip(it) }).apply { visibility = GONE }
     private val modeSwitches = ArrayList<LinearLayout>()
     private var coverTopNote: View? = null
-    /** The Music · Cockpit · Clock buttons on the driving screen: only while driving (parked, the player opened
-     *  from Home is just the player, and the buttons would show a mode it isn't in). */
+    /** The Home · Music · Cockpit · Clock buttons on the driving screen (the lit one is what's on screen). */
     private var coverSwitch: View? = null
     private var coverTopClock: View? = null
     private var musicRowBox: View? = null
@@ -57,6 +56,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     /** The driving screen's "Drive view" button (set while the cover below is built, so declared first). */
     /** The same three buttons over the cockpit's drive view, to go back to the music bar or the clock. */
     private val shipSwitch: LinearLayout by lazy { modeSwitch().apply { visibility = GONE } }
+    /** And on the home's header, next to the clock. */
+    private val homeSwitch: LinearLayout by lazy { modeSwitch() }
     private val cover = buildDrivingCover()
     private val banner = TextView(ctx)
     /**
@@ -877,9 +878,11 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (driving && pause.visibility == VISIBLE) showHome() // the break screen is for when you're parked; the timer keeps running
         // Starting to drive: the screen chosen last time (music bar, cockpit or clock).
         if (driving && ship.visibility != VISIBLE && driveMode() == "cockpit" && !sectionOff("b:spaceship")) { showShip(); ship.setDriving(true) }
-        setCover((driving && ship.visibility != VISIBLE) || (!driving && musicOpen))
+        // Home as the driving screen: the usual home on top of anything else (its tiles stay locked while moving).
+        if (driving && driveMode() == "home" && home.visibility != VISIBLE) showHome()
+        setCover(coverWanted())
         // Parked again with nothing left under the driving screen (e.g. the cockpit was closed while moving): the home.
-        if (!driving && !musicOpen && nothingShown()) showHome()
+        if (!driving && !musicOpen && !clockOpen && nothingShown()) showHome()
         // A link sent from the phone while moving opens once parked.
         if (!driving) CarController.pendingLink?.let { (u, d) -> CarController.pendingLink = null; post { open(u, d) } }
     }
@@ -953,7 +956,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             "music" -> { sceneMode = "music"; setDriving(true) }
             "clock" -> { sceneMode = "clock"; setDriving(true) }
             "clock-nav" -> { NavInfo.demo(); sceneMode = "clock"; setDriving(true) }
-            "clock-stops" -> { NavInfo.clearDemo(); AheadFeed.demo(); Prefs.sp(context).edit().putBoolean(app.layby.core.DriveModes.widgetKey("stops"), true).apply(); sceneMode = "clock"; setDriving(true) }
+            "clock-stops" -> { NavInfo.clearDemo(); AheadFeed.demo(); clockDrive.demoNow = "Song title" to "Artist"; Prefs.sp(context).edit().putBoolean(app.layby.core.DriveModes.widgetKey("stops"), true).apply(); sceneMode = "clock"; setDriving(true) }
             "split" -> { sceneSplit = true; showHome(); applySplit() }
             else -> showHome()
         }
@@ -969,11 +972,22 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         refreshModeSwitch(this)
     }
 
+    /** What the car screen shows now, for the lit button (not the remembered choice: parked, Home can be up). */
+    @Suppress("USELESS_CAST", "SENSELESS_COMPARISON")
+    private fun shownMode(): String {
+        val sh = ship as View?; val cv = cover as View? // null while the screen is still being built
+        return when {
+            sh?.visibility == VISIBLE -> "cockpit"
+            cv?.visibility == VISIBLE -> if (clockDrive.visibility == VISIBLE) "clock" else "music"
+            else -> "home"
+        }
+    }
+
     private fun refreshModeSwitch(box: LinearLayout) {
         box.removeAllViews()
-        val cur = driveMode()
+        val cur = shownMode()
         for (m in app.layby.core.DriveModes.modes(!sectionOff("b:spaceship"))) box.addView(TextView(context).apply {
-            text = when (m) { "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }
+            text = when (m) { "home" -> tr("Home"); "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }
             textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setPadding(dp(16), dp(7), dp(16), dp(7))
             background = if (m == cur) rounded(0xFF3D7BFF.toInt(), dp(15).toFloat()) else null
@@ -983,33 +997,48 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     private fun refreshModeSwitches() = modeSwitches.forEach { refreshModeSwitch(it) }
 
+    /**
+     * Home · Music · Cockpit · Clock, parked or driving. The choice is remembered: driving starts in it next time.
+     * Home while driving is the usual home, where everything that isn't for driving stays locked.
+     */
     private fun setDriveMode(m: String) {
         Prefs.sp(context).edit().putString(app.layby.core.DriveModes.PREF, m).apply()
         Stats.track(context, "feature_open", mapOf("feature" to "drive_$m"))
         refreshModeSwitches()
-        if (m == "cockpit") { showShip(); setDriving(isDriving); return }
-        // Leaving the cockpit: the home goes back underneath, so parking shows it (not an empty page).
-        if (ship.visibility == VISIBLE) showHome()
-        setCover(cover.visibility == VISIBLE || isDriving)
+        if (m == "cockpit") { musicOpen = false; clockOpen = false; showShip(); setDriving(isDriving); return }
+        // Leaving the cockpit (or anything else): the home goes back underneath, so stopping shows it, not an empty page.
+        if (m == "home" || ship.visibility == VISIBLE) showHome()
+        when (m) {
+            "music" -> { clockOpen = false; if (!isDriving) { openMusic(); return } }
+            "clock" -> { musicOpen = false; if (!isDriving) { clockOpen = true; fillMusicRow() } }
+        }
+        setCover(coverWanted())
     }
+
+    /** The calm clock opened by its button while parked (driving, the chosen mode decides). */
+    private var clockOpen = false
+
+    /** Whether the driving screen (music bar or clock) covers the car screen now. */
+    private fun coverWanted(): Boolean =
+        if (isDriving) ship.visibility != VISIBLE && driveMode() != "home" else musicOpen || clockOpen
 
     /** Shows or hides the driving screen, and lets its player follow the music only while it's up. */
     private fun setCover(on: Boolean) {
         cover.visibility = if (on) VISIBLE else GONE
         // While driving, the chosen screen: the calm clock, or the music bar (the cockpit replaces the cover).
-        val calm = on && isDriving && !musicOpen && driveMode() == "clock"
+        val calm = on && driveMode() == "clock" && (if (isDriving) !musicOpen else clockOpen)
         driveMusic.setActive(on && !calm)
         driveMusic.visibility = if (calm) INVISIBLE else VISIBLE
         clockDrive.visibility = if (calm) VISIBLE else GONE
         clockDrive.setActive(calm)
         coverTopNote?.visibility = if (calm) INVISIBLE else VISIBLE
-        coverSwitch?.visibility = if (isDriving) VISIBLE else GONE
         coverTopClock?.visibility = if (calm) INVISIBLE else VISIBLE
         musicRowBox?.visibility = if (calm) GONE else VISIBLE
-        shipSwitch.visibility = if (isDriving && ship.visibility == VISIBLE) VISIBLE else GONE
+        shipSwitch.visibility = if (ship.visibility == VISIBLE) VISIBLE else GONE
+        refreshModeSwitches()
         // Opened from the home's music card while parked, it leaves the side buttons free (Home, Back…).
         (cover.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
-            val left = if (musicOpen && !isDriving) dp(SIDEBAR_DP) else 0
+            val left = if ((musicOpen || clockOpen) && !isDriving) dp(SIDEBAR_DP) else 0
             if (lp.leftMargin != left) { lp.leftMargin = left; cover.layoutParams = lp }
         }
     }
@@ -1027,8 +1056,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (lyrics.visibility != VISIBLE) showLyrics()
     }
     private fun closeMusic(): Boolean {
-        if (!musicOpen) return false
-        musicOpen = false; if (!isDriving) setCover(false); return true
+        if (!musicOpen && !clockOpen) return false
+        musicOpen = false; clockOpen = false; if (!isDriving) setCover(false); return true
     }
 
     /** A compact button per installed music app (its own icon and name): tap to play it here. */
@@ -1204,6 +1233,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 setPadding(dp(12), dp(5), dp(12), dp(5)); background = rounded(if (isDriving) hp.drivingBg else hp.parkedBg, dp(99).toFloat())
             }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(14) })
             addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
+            // Home · Music · Cockpit · Clock, the same buttons as on the driving screen.
+            (homeSwitch.parent as? ViewGroup)?.removeView(homeSwitch); refreshModeSwitch(homeSwitch)
+            addView(homeSwitch, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(16) })
             addView(TextClock(c).apply { format24Hour = "HH:mm"; format12Hour = "HH:mm"; textSize = 28f; setTextColor(hp.text); setTypeface(typeface, Typeface.BOLD) })
         })
 
@@ -1775,7 +1807,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         ambient.visibility = GONE
         ship.visibility = VISIBLE
         ship.setActive(true)
-        shipSwitch.visibility = if (isDriving) VISIBLE else GONE; refreshModeSwitches()
+        shipSwitch.visibility = VISIBLE; refreshModeSwitches()
         if (isDriving) setCover(false) // the drive view replaces the driving screen (as its own "Drive view" button does)
     }
 

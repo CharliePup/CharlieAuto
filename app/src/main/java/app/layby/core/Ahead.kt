@@ -19,6 +19,8 @@ object Ahead {
 
     /** Within this angle of the heading counts as ahead; the server uses 35°, a little more here as the road bends. */
     const val CONE = 50.0
+    /** A stop already on screen stays while it's within this angle, so a bend in the road doesn't make it flicker. */
+    const val KEEP_CONE = 100.0
 
     fun km(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
         val r = Math::toRadians
@@ -40,14 +42,17 @@ object Ahead {
      * The next fuel station and the next motorway service area still ahead, nearest first. [fast] (motorway speed):
      * only service areas, since a station in a town beside the motorway can't be reached without leaving it.
      */
-    fun shown(stops: List<Stop>, lat: Double, lon: Double, heading: Double, fast: Boolean = false): List<Shown> {
+    fun shown(stops: List<Stop>, lat: Double, lon: Double, heading: Double, fast: Boolean = false, onScreen: Set<Stop> = emptySet()): List<Shown> {
         val ahead = stops.map { Shown(it, km(lat, lon, it.lat, it.lon)) }
-            .filter { it.km >= 0.2 && turn(bearing(lat, lon, it.stop.lat, it.stop.lon), heading) <= CONE && (!fast || it.stop.motorway) }
+            .filter { it.km >= 0.2 && turn(bearing(lat, lon, it.stop.lat, it.stop.lon), heading) <= (if (it.stop in onScreen) KEEP_CONE else CONE) && (!fast || it.stop.motorway) }
             .sortedBy { it.km }
         val next = ahead.firstOrNull()
         val services = ahead.firstOrNull { it.stop.motorway }
         return listOfNotNull(next, services?.takeIf { it != next })
     }
+
+    /** Motorway speed with some slack: on above ~90 km/h, off again only below ~70 km/h. */
+    fun fast(wasFast: Boolean, speedMs: Float): Boolean = if (wasFast) speedMs > 19.5f else speedMs > 25f
 
     /** Ask the server again: first time, after 2 km, after a turn of more than 45°, or every 5 minutes. */
     fun refetch(lastLat: Double?, lastLon: Double?, lastHeading: Double?, lastAtMs: Long, lat: Double, lon: Double, heading: Double, nowMs: Long): Boolean {

@@ -25,6 +25,20 @@ class AheadTest {
         assertThat(s.map { it.stop.title }).isEqualTo(listOf("Service area"))
     }
 
+    @Test fun aStopOnScreenSurvivesABend() {
+        // Heading 60° off: a new stop there isn't shown, one already on screen stays.
+        assertThat(Ahead.shown(listOf(north), lat, lon, 60.0).size).isEqualTo(0)
+        assertThat(Ahead.shown(listOf(north), lat, lon, 60.0, onScreen = setOf(north)).size).isEqualTo(1)
+        assertThat(Ahead.shown(listOf(north), lat, lon, 170.0, onScreen = setOf(north)).size).isEqualTo(0) // behind now
+    }
+
+    @Test fun motorwaySpeedHasSlack() {
+        assertThat(Ahead.fast(false, 24f)).isFalse()
+        assertThat(Ahead.fast(false, 26f)).isTrue()
+        assertThat(Ahead.fast(true, 21f)).isTrue()
+        assertThat(Ahead.fast(true, 18f)).isFalse()
+    }
+
     @Test fun motorwayFirstIsShownOnce() {
         val s = Ahead.shown(listOf(farNorthMw), lat, lon, 0.0)
         assertThat(s.size).isEqualTo(1)
