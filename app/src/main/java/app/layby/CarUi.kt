@@ -46,6 +46,9 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val clockDrive = ClockDriveView(ctx, now = { nowLine(it) }, playPause = { homePlayPause() }, skip = { homeSkip(it) }).apply { visibility = GONE }
     private val modeSwitches = ArrayList<LinearLayout>()
     private var coverTopNote: View? = null
+    /** The Music · Cockpit · Clock buttons on the driving screen: only while driving (parked, the player opened
+     *  from Home is just the player, and the buttons would show a mode it isn't in). */
+    private var coverSwitch: View? = null
     private var coverTopClock: View? = null
     private var musicRowBox: View? = null
     private val musicRow = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
@@ -927,7 +930,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             }, LinearLayout.LayoutParams(0, WRAP, 1f))
             // Music · Cockpit · Clock, kept clear of the top-right corner, where Android Auto puts its own home button.
-            addView(modeSwitch(), LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(MODE_SWITCH_END_DP) })
+            addView(modeSwitch().also { coverSwitch = it }, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(MODE_SWITCH_END_DP) })
         })
         addView(FrameLayout(context).apply {
             addView(driveMusic, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -1000,6 +1003,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         clockDrive.visibility = if (calm) VISIBLE else GONE
         clockDrive.setActive(calm)
         coverTopNote?.visibility = if (calm) INVISIBLE else VISIBLE
+        coverSwitch?.visibility = if (isDriving) VISIBLE else GONE
         coverTopClock?.visibility = if (calm) INVISIBLE else VISIBLE
         musicRowBox?.visibility = if (calm) GONE else VISIBLE
         shipSwitch.visibility = if (isDriving && ship.visibility == VISIBLE) VISIBLE else GONE
