@@ -30,7 +30,7 @@ class PhoneTvActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = tr("Playlists & folders")
+        title = tr("IPTV playlists")
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         ui = app.layby.PhoneUi(this)
         list = ui.page()

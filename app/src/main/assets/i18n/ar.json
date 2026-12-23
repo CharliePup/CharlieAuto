@@ -1608,5 +1608,13 @@
  "Stops ahead": "التوقفات القادمة",
  "The next fuel station and motorway service area in your direction, with the price, in Italy. Sends Layby's server your position rounded to about 1 km and your direction; nothing is kept.": "محطة الوقود واستراحة الطريق السريع التالية في اتجاهك مع السعر، في إيطاليا. يرسل إلى خادم Layby موقعك مقرّبًا إلى نحو 1 كم واتجاهك؛ ولا يُحفظ شيء.",
  "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "يعرض: %1$s · شريط الموسيقى أو قمرة القيادة أو الساعة، مع التوقفات القادمة والطقس وأزرار الموسيقى",
- "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "لديك %1$s. المس للتثبيت: يبقى Layby ظاهرًا في Android Auto."
+ "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "لديك %1$s. المس للتثبيت: يبقى Layby ظاهرًا في Android Auto.",
+ "IPTV playlists": "قوائم IPTV",
+ "Your M3U or Xtream playlists, backup order, expiry, folders": "قوائم M3U أو Xtream الخاصة بك، ترتيب البدائل، الانتهاء، المجلدات",
+ "Watch · Live TV (IPTV)": "مشاهدة · بث مباشر (IPTV)",
+ "Watch · Streaming and video": "مشاهدة · البث والفيديو",
+ "Add a playlist": "إضافة قائمة",
+ "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "فقط القوائم التي تملك حقوقها (رابط M3U أو دخول Xtream). إذا توقفت إحداها تتولى التالية تلقائيًا.",
+ "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "على الهاتف افتح Layby ← استكشاف ← قوائم IPTV وأضف قائمة تملك حقوقها (رابط M3U أو دخول Xtream). إذا توقفت إحداها تتولى التالية تلقائيًا.",
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "تتغير القوائم كثيرًا. إذا توقف مصدر يتولى التالي تلقائيًا؛ تحقق منها في استكشاف › قوائم IPTV. بعض القنوات تعمل فقط في بلدها."
 }

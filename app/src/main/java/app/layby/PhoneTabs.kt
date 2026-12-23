@@ -37,9 +37,12 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
         }
         val c = a
         val all = listOf(
+            // Watch, in two parts: Live TV from the user's own IPTV playlists, then streaming services and videos.
             Family.WATCH to listOf(
                 Entry("b:tv", tr("Live TV"), tr("Channels, the guide, favourites and recordings"), R.drawable.ic_tv) { go(app.layby.tv.PhoneLiveTvActivity::class.java) },
-                Entry("b:tv", tr("Live TV sources"), tr("Playlists, backup order, expiry, folders"), R.drawable.ms_folder) { go(app.layby.tv.PhoneTvActivity::class.java) },
+                Entry("b:tv", tr("IPTV playlists"), tr("Your M3U or Xtream playlists, backup order, expiry, folders"), R.drawable.ms_folder) { go(app.layby.tv.PhoneTvActivity::class.java) },
+            ),
+            Family.WATCH to listOf(
                 Entry("x:streaming", tr("Streaming services"), tr("Sign in once, send a service to the car"), R.drawable.ms_video) { go(StreamingActivity::class.java) },
                 Entry("x:streaming", tr("Find a film or series"), tr("Where it's streaming in your country"), R.drawable.ms_web) { go(FindActivity::class.java) },
                 Entry("b:media", tr("My media"), tr("Plex, Jellyfin, Emby and Kodi"), R.drawable.ms_folder) { go(MediaServersActivity::class.java) },
@@ -72,7 +75,7 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
         all.forEach { (f, entries) ->
             val on = entries.filter { Tiles.on(c, it.section) && (it.title != tr("Fuel prices") || Pause.kind(c).fuelPrices) }
             if (on.isEmpty()) return@forEach
-            list.addView(u.section(names[f] ?: ""))
+            list.addView(u.section(if (f == Family.WATCH) (if (entries.first().section == "b:tv") tr("Watch · Live TV (IPTV)") else tr("Watch · Streaming and video")) else names[f] ?: ""))
             val card = u.card()
             on.forEach { e -> u.addRow(card, u.row(u.icon(res = e.icon), e.title, e.sub, e.open, u.chevron())) }
             list.addView(card)

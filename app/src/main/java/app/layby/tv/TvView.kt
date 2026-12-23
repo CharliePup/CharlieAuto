@@ -247,15 +247,24 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
         background = rounded(CARD, dp(999).toFloat()); setPadding(dp(12), dp(7), dp(14), dp(7))
     }
 
+    /** On the phone: a button straight to the IPTV playlists (on the car the text says where to find them). */
+    var onAddSources: (() -> Unit)? = null
+
     private fun emptyState(noSources: Boolean): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(24), dp(28), dp(24), dp(24))
         addView(text(if (noSources) tr("Add your playlists to start") else if (TvRepo.loading) tr("Loading your channels…") else tr("No channels found"), 24f, bold = true))
         addView(text(
-            if (noSources) tr("On your phone, open Layby → Sources & folders, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.")
+            if (noSources) (if (onAddSources != null) tr("Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.")
+                else tr("On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself."))
             else if (TvRepo.loading) tr("Downloading channels, logos and the TV guide. The first time can take a minute.")
             else tr("Check your sources on the phone: %1\$s", TvRepo.lastError),
             15f, color = MUTED).apply { setPadding(0, dp(10), 0, dp(20)) })
+        val add = onAddSources
+        if (noSources && add != null) addView(text("+  " + tr("Add a playlist"), 17f, bold = true).apply {
+            gravity = Gravity.CENTER; setPadding(dp(20), dp(14), dp(20), dp(14))
+            background = rounded(0xFFE5445F.toInt(), dp(16).toFloat()); setOnClickListener { add() }
+        }, LinearLayout.LayoutParams(MATCH, WRAP))
     }
 
     /** A row of small logo squares; "See all" opens the full list. */

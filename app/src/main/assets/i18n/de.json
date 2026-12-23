@@ -1608,5 +1608,13 @@
  "Stops ahead": "Stopps voraus",
  "The next fuel station and motorway service area in your direction, with the price, in Italy. Sends Layby's server your position rounded to about 1 km and your direction; nothing is kept.": "Die nächste Tankstelle und Autobahn-Raststätte in deiner Richtung, mit Preis, in Italien. Sendet Laybys Server deine auf etwa 1 km gerundete Position und deine Richtung; nichts wird gespeichert.",
  "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "Zeigt: %1$s · Musikleiste, Cockpit oder Uhr, mit Stopps voraus, Wetter und Musiksteuerung",
- "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "Du hast %1$s. Tippe zum Installieren: Layby bleibt in Android Auto sichtbar."
+ "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "Du hast %1$s. Tippe zum Installieren: Layby bleibt in Android Auto sichtbar.",
+ "IPTV playlists": "IPTV-Playlists",
+ "Your M3U or Xtream playlists, backup order, expiry, folders": "Deine M3U- oder Xtream-Playlists, Ersatzreihenfolge, Ablauf, Ordner",
+ "Watch · Live TV (IPTV)": "Ansehen · Live-TV (IPTV)",
+ "Watch · Streaming and video": "Ansehen · Streaming und Video",
+ "Add a playlist": "Playlist hinzufügen",
+ "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Nur Playlists, für die du die Rechte hast (M3U-Link oder Xtream-Login). Fällt eine aus, übernimmt die nächste von selbst.",
+ "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Öffne auf dem Handy Layby → Entdecken → IPTV-Playlists und füge eine Playlist hinzu, für die du die Rechte hast (M3U-Link oder Xtream-Login). Fällt eine aus, übernimmt die nächste von selbst.",
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Playlists ändern sich oft. Fällt eine Quelle aus, übernimmt die nächste von selbst; prüfe sie unter Entdecken › IPTV-Playlists. Manche Sender gehen nur in ihrem Land."
 }

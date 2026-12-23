@@ -77,6 +77,7 @@ class PhoneLiveTvActivity : AppCompatActivity() {
             startActivity(Intent(this, PhoneWebActivity::class.java)
                 .putExtra("url", url).putExtra("desktop", desktop).putExtra("name", "Web"))
         }
+        tv.onAddSources = { startActivity(Intent(this, PhoneTvActivity::class.java)) }
         tv.onPlayerMode = { m -> applyMode(m) }
         tv.onFullScreen = { on -> rotate(on) }
         tv.onExternal = { ch, url -> openExternal(ch, url) }
@@ -233,7 +234,7 @@ class PhoneLiveTvActivity : AppCompatActivity() {
         if (cast?.sessionManager?.currentCastSession?.isConnected == true) menu.add(tr("Stop casting")).setOnMenuItemClickListener {
             cast?.sessionManager?.endCurrentSession(true); true
         }
-        menu.add(tr("Sources & folders")).setOnMenuItemClickListener {
+        menu.add(tr("IPTV playlists")).setOnMenuItemClickListener {
             startActivity(Intent(this, PhoneTvActivity::class.java)); true
         }
         return true

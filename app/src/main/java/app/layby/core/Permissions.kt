@@ -110,7 +110,7 @@ object Permissions {
     /** Notification kinds the user can switch off one by one (only kinds Layby really sends). */
     class Kind(val id: String, val title: String, val sub: String)
     fun kinds() = listOf(
-        Kind("tv_health", tr("Live TV sources"), tr("When a playlist stops working or is about to expire")),
+        Kind("tv_health", tr("IPTV playlists"), tr("When a playlist stops working or is about to expire")),
         Kind("updates", tr("New Layby versions"), tr("When an update is out")),
         Kind("pause", tr("Break timer"), tr("When the break you set is over")),
         Kind("charging", tr("Charging"), tr("When the battery reaches your target (only if the car shares its battery level)")),

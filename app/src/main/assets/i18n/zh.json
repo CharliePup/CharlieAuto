@@ -1608,5 +1608,13 @@
  "Stops ahead": "前方停靠点",
  "The next fuel station and motorway service area in your direction, with the price, in Italy. Sends Layby's server your position rounded to about 1 km and your direction; nothing is kept.": "在意大利，显示你行驶方向上的下一个加油站和高速服务区及价格。会向 Layby 服务器发送约 1 公里精度的位置和方向；不保存任何数据。",
  "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "显示：%1$s · 音乐栏、驾驶舱或时钟，含前方停靠点、天气和音乐控制",
- "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "你使用的是 %1$s。点按即可安装：Layby 会继续显示在 Android Auto 中。"
+ "You have %1$s. Tap to install it: Layby stays visible in Android Auto.": "你使用的是 %1$s。点按即可安装：Layby 会继续显示在 Android Auto 中。",
+ "IPTV playlists": "IPTV 播放列表",
+ "Your M3U or Xtream playlists, backup order, expiry, folders": "你的 M3U 或 Xtream 播放列表、备用顺序、到期、文件夹",
+ "Watch · Live TV (IPTV)": "观看 · 电视直播（IPTV）",
+ "Watch · Streaming and video": "观看 · 流媒体和视频",
+ "Add a playlist": "添加播放列表",
+ "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "仅限你拥有权利的播放列表（M3U 链接或 Xtream 登录）。若一个失效，下一个会自动接替。",
+ "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "在手机上打开 Layby → 探索 → IPTV 播放列表，添加你拥有权利的播放列表（M3U 链接或 Xtream 登录）。若一个失效，下一个会自动接替。",
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "播放列表经常变化。若某个来源失效，下一个会自动接替；请在 探索 › IPTV 播放列表 中检查。有些频道只在其本国可用。"
 }
