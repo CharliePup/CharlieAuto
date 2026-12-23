@@ -1620,6 +1620,8 @@
  "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Desactivado: Google Maps conserva la pantalla detrás del volante y sus avisos de giro mientras Layby está abierto.",
  "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby muestra ahí lo que suena, en los coches que lo ofrecen. Mientras Layby está abierto, Google Maps deja esa pantalla.",
  "Changes the next time you connect.": "Cambia la próxima vez que te conectes.",
- "Ask the car": "Preguntar al coche",
- "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Si no aparece nada detrás del volante: el coche trata entonces a Layby como la app de navegación, lo que detiene una ruta de Google Maps."
+ "Ask the car": "Pedir al coche",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Si no aparece nada detrás del volante: el coche trata entonces a Layby como la app de navegación, lo que detiene una ruta de Google Maps.",
+ "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "Mientras conduces, la pantalla del coche puede mostrar el inicio, la barra de música, el cockpit o este reloj tranquilo. Cambia con los cuatro botones de arriba de la pantalla del coche.",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "En algunos teléfonos la pantalla tras el volante se lleva lo que necesita la página web. En Ajustes › Pantalla del coche, desactiva Pantalla tras el volante (o pon \"Pedir al coche: no\"), desactiva el fondo animado en Preferencias y vuelve a conectar el coche."
 }

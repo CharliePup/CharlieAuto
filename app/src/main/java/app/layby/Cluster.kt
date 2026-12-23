@@ -275,22 +275,36 @@ object Cluster {
     /** The choice is two manifest components (with and without the cluster); switching while Layby is on the car
      *  would close it there, so it waits for the next time the car is not connected. */
     fun setWanted(c: Context, on: Boolean) { Prefs.sp(c).edit().putBoolean(PREF, on).apply(); apply(c) }
-    val pending get() = CarController.ui != null
+    /** Android Auto has Layby's car service open (from its start to its end), or the car screen is up. */
+    @Volatile var bound = 0
+    val pending get() = bound > 0 || CarController.ui != null
 
     fun apply(c: Context) {
-        if (CarController.ui != null) return
+        if (pending) return
         val pm = c.packageManager
         val on = wanted(c)
-        fun set(cls: Class<*>, enabled: Boolean) {
-            val cn = android.content.ComponentName(c, cls)
-            val want = if (enabled) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                       else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            try { if (pm.getComponentEnabledSetting(cn) != want) pm.setComponentEnabledSetting(cn, want, android.content.pm.PackageManager.DONT_KILL_APP) }
-            catch (_: Exception) {}
+        // A component nobody switched yet is in its manifest state: CarHubService on, CarHubClusterService off.
+        fun isOn(cls: Class<*>, manifestOn: Boolean): Boolean = try {
+            when (pm.getComponentEnabledSetting(android.content.ComponentName(c, cls))) {
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> manifestOn
+                else -> false
+            }
+        } catch (_: Exception) { manifestOn }
+        fun set(cls: Class<*>, enabled: Boolean, manifestOn: Boolean): Boolean {
+            if (isOn(cls, manifestOn) == enabled) return true
+            if (pending) return false // re-checked just before writing
+            return try {
+                pm.setComponentEnabledSetting(android.content.ComponentName(c, cls),
+                    if (enabled) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP)
+                isOn(cls, manifestOn) == enabled
+            } catch (_: Exception) { false }
         }
-        // Enable first, then disable, so Android Auto never finds no car app at all.
-        if (on) { set(CarHubClusterService::class.java, true); set(CarHubService::class.java, false) }
-        else { set(CarHubService::class.java, true); set(CarHubClusterService::class.java, false) }
+        // Enable first and only then disable the other, so Android Auto never finds no car app at all.
+        if (on) { if (set(CarHubClusterService::class.java, true, false)) set(CarHubService::class.java, false, true) }
+        else { if (set(CarHubService::class.java, true, true)) set(CarHubClusterService::class.java, false, false) }
     }
 
     /** True while the car is showing Layby behind the steering wheel. */

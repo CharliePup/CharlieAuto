@@ -114,6 +114,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val narrowHome: Boolean get() = width > 0 && (width - paddingLeft - paddingRight) / resources.displayMetrics.density - SIDEBAR_DP < 760
 
     init {
+        viewTreeObserver.addOnGlobalLayoutListener { try { guardDriving() } catch (_: Exception) {} }
         setBackgroundColor(BG)
         clipToPadding = false // a full-screen video may reach under thin bands of Android Auto's buttons (refreshVideoArea)
         // 5.0: when something outside this screen takes the sound (the radio from Android Auto's media list), the car
@@ -424,6 +425,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         home.visibility = GONE
         ambient.visibility = GONE
         web.visibility = VISIBLE
+        guardDriving()
     }
 
     fun back() {
@@ -440,7 +442,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         if (tv.visibility == VISIBLE) { if (!tv.back()) showHome(); return }
         when {
             fullscreen.visibility == VISIBLE -> { fsCallback?.onCustomViewHidden(); hideFullscreen() }
-            home.visibility == VISIBLE -> if (web.url != null && !streamingPageOff()) showWeb() else nothingBack()
+            home.visibility == VISIBLE -> if (isDriving) Unit // driving in Home mode: the page behind stays hidden until parked
+                else if (web.url != null && !streamingPageOff()) showWeb() else nothingBack()
             web.canGoBack() -> web.goBack()
             else -> showHome()
         }
@@ -828,6 +831,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         sidebar.visibility = GONE
         fullscreen.visibility = VISIBLE
         fsCallback = cb
+        guardDriving()
         fullscreen.addView(fitButton(), FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.START).apply { leftMargin = dp(62); topMargin = dp(10) })
         applyFit(fitMode(), label = false)
         refreshVideoArea()
@@ -881,7 +885,10 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         // Starting to drive: the screen chosen last time (music bar, cockpit or clock).
         if (driving && ship.visibility != VISIBLE && driveMode() == "cockpit" && !sectionOff("b:spaceship")) { showShip(); ship.setDriving(true) }
         // Home as the driving screen: the usual home on top of anything else (its tiles stay locked while moving).
-        if (driving && driveMode() == "home" && home.visibility != VISIBLE) showHome()
+        if (driving && driveMode() == "home") {
+            musicOpen = false; clockOpen = false // a player or clock opened while parked doesn't pop back on stopping
+            if (home.visibility != VISIBLE) showHome() else rebuildHome() // the Parked/Driving label follows
+        }
         setCover(coverWanted())
         // Parked again with nothing left under the driving screen (e.g. the cockpit was closed while moving): the home.
         if (!driving && !musicOpen && !clockOpen && nothingShown()) showHome()
@@ -1024,7 +1031,19 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     /** Whether the driving screen (music bar or clock) covers the car screen now. */
     private fun coverWanted(): Boolean =
-        if (isDriving) ship.visibility != VISIBLE && driveMode() != "home" else musicOpen || clockOpen
+        if (isDriving) ship.visibility != VISIBLE && !(driveMode() == "home" && homeSafe()) else musicOpen || clockOpen
+
+    /** While driving in Home mode only the home itself may be seen (its tiles answer "When parked"). */
+    private fun homeSafe(): Boolean = home.visibility == VISIBLE && fullscreen.visibility != VISIBLE
+
+    /**
+     * The safety net for driving: whatever opened (a side button, a poster, the keyboard, Android Auto's lists, a
+     * page's own full screen…), if it isn't the home, the cockpit or the driving screen, the driving screen covers it.
+     * Called where pages and panels open, and after every layout as a catch-all.
+     */
+    private fun guardDriving() {
+        if (isDriving && cover.visibility != VISIBLE && coverWanted()) setCover(true)
+    }
 
     /** Shows or hides the driving screen, and lets its player follow the music only while it's up. */
     private fun setCover(on: Boolean) {

@@ -29,7 +29,8 @@ object AheadFeed {
     /** Call often (every couple of seconds) while the Clock screen shows; asks the server only when it should. */
     fun tick(c: Context) {
         val (lat, lon, heading) = CockpitData.course() ?: return
-        if (!FuelKinds.inItaly(lat, lon) || busy) return
+        if (!FuelKinds.inItaly(lat, lon)) { stops = emptyList(); return } // the data is Italy only: none left from far away
+        if (busy) return
         val now = System.currentTimeMillis()
         if (!Ahead.refetch(qLat, qLon, qHeading, qAt, lat, lon, heading, now)) return
         busy = true; qLat = lat; qLon = lon; qHeading = heading; qAt = now

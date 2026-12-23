@@ -87,7 +87,7 @@ class HelpActivity : AppCompatActivity() {
             "Picture hidden while driving" to "That's on purpose: the picture only shows when the car is parked. Sound and the steering-wheel buttons keep working.",
             "The notification access switch is grey" to "Android protects that setting for apps installed from outside a store (\"Controlled by restricted setting\"). Open Settings › Apps › Layby › ⋮ › Allow restricted settings, then turn notification access on.",
             "A panel covers part of the car screen" to "On wide screens Android Auto can show a side panel (music, widgets) next to Layby: Layby moves beside it. Some cars show Android Auto in a window instead of the whole screen: that's the car's choice.",
-            "Web pages black on the car, but Layby's buttons work" to "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, set Screen behind the steering wheel to \"Ask the car: off\", turn off the moving background in Preferences, then reconnect the car.",
+            "Web pages black on the car, but Layby's buttons work" to "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.",
             "The skip button jumps in the video instead of the next one" to "In Settings › Car screen › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.",
             "A Live TV channel doesn't play" to "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.",
             "A streaming service doesn't play" to "Some services limit playback inside apps like Layby. In Your services, tap the service › Reset sign-in, then sign in again.",
@@ -224,7 +224,8 @@ class HelpActivity : AppCompatActivity() {
         val claim = Prefs.sp(this).getBoolean("cluster_claim", false)
         val cl = Cluster.wanted(this)
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Cluster.active) PhoneUi.GREEN else 0xFF37474F.toInt()), tr("Screen behind the steering wheel"),
-            if (!cl) tr("Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.")
+            if (!cl) tr("Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.") +
+                (if (Cluster.pending) " " + tr("Changes the next time you connect.") else "")
             else (if (Cluster.active) tr("Shown on the car now.") + " " else "") +
                 tr("Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.") +
                 (if (Cluster.pending) " " + tr("Changes the next time you connect.") else ""),

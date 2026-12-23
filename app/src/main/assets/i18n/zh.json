@@ -1620,6 +1620,8 @@
  "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "关闭：Layby 打开时，方向盘后的屏幕和转弯提示仍由 Google 地图显示。",
  "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "在支持的汽车上，Layby 会在那里显示正在播放的内容。Layby 打开时，Google 地图会离开该屏幕。",
  "Changes the next time you connect.": "下次连接时生效。",
- "Ask the car": "询问汽车",
- "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "如果方向盘后没有显示任何内容：汽车会把 Layby 当作导航应用，这会停止 Google 地图的路线。"
+ "Ask the car": "请求车辆",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "如果方向盘后没有显示任何内容：汽车会把 Layby 当作导航应用，这会停止 Google 地图的路线。",
+ "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "驾驶时，车载屏幕可以显示主页、音乐栏、驾驶舱或这个简洁时钟。用车载屏幕顶部的四个按钮切换。",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "在某些手机上，方向盘后的屏幕会占用网页所需的资源。在“设置 › 车载屏幕”中关闭“方向盘后的屏幕”（或设为“请求车辆：关”），在“偏好设置”中关闭动态背景，然后重新连接汽车。"
 }

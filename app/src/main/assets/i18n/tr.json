@@ -1621,5 +1621,7 @@
  "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby, bunu sunan araçlarda orada çalan şeyi gösterir. Layby açıkken Google Haritalar o ekrandan çıkar.",
  "Changes the next time you connect.": "Bir sonraki bağlantıda değişir.",
  "Ask the car": "Araca sor",
- "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Direksiyonun arkasında bir şey görünmüyorsa: araç Layby'yi navigasyon uygulaması olarak görür, bu da Google Haritalar rotasını durdurur."
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Direksiyonun arkasında bir şey görünmüyorsa: araç Layby'yi navigasyon uygulaması olarak görür, bu da Google Haritalar rotasını durdurur.",
+ "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "Sürüş sırasında araç ekranı ana ekranı, müzik çubuğunu, kokpiti veya bu sakin saati gösterebilir. Araç ekranının üstündeki dört düğmeyle geçiş yapın.",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "Bazı telefonlarda direksiyonun arkasındaki ekran web sayfasının ihtiyacını alır. Ayarlar › Araç ekranı'nda Direksiyonun arkasındaki ekranı kapatın (veya \"Araca sor: kapalı\" yapın), Tercihler'de hareketli arka planı kapatın ve aracı yeniden bağlayın."
 }

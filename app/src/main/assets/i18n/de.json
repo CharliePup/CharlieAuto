@@ -1620,6 +1620,8 @@
  "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Aus: Google Maps behält den Bildschirm hinter dem Lenkrad und seine Abbiegehinweise, während Layby offen ist.",
  "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby zeigt dort, was läuft, in Autos, die das anbieten. Solange Layby offen ist, verlässt Google Maps diesen Bildschirm.",
  "Changes the next time you connect.": "Ändert sich beim nächsten Verbinden.",
- "Ask the car": "Das Auto fragen",
- "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Wenn hinter dem Lenkrad nichts erscheint: Das Auto behandelt Layby dann als Navigations-App, was eine Google-Maps-Route beendet."
+ "Ask the car": "Auto fragen",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Wenn hinter dem Lenkrad nichts erscheint: Das Auto behandelt Layby dann als Navigations-App, was eine Google-Maps-Route beendet.",
+ "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "Während der Fahrt kann der Autobildschirm die Startseite, die Musikleiste, das Cockpit oder diese ruhige Uhr zeigen. Wechsle mit den vier Tasten oben auf dem Autobildschirm.",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "Auf manchen Handys nimmt das Display hinter dem Lenkrad, was die Webseite braucht. Schalte in Einstellungen › Autobildschirm das Display hinter dem Lenkrad aus (oder stelle „Auto fragen: aus“ ein), schalte den bewegten Hintergrund in Präferenzen aus und verbinde das Auto neu."
 }

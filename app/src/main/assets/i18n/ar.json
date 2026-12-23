@@ -1620,6 +1620,8 @@
  "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "إيقاف: تحتفظ خرائط Google بالشاشة خلف المقود وبرسائل الانعطاف أثناء فتح Layby.",
  "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "يعرض Layby هناك ما يُشغَّل، في السيارات التي تتيح ذلك. أثناء فتح Layby تغادر خرائط Google تلك الشاشة.",
  "Changes the next time you connect.": "يتغير في المرة القادمة التي تتصل فيها.",
- "Ask the car": "اسأل السيارة",
- "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "إذا لم يظهر شيء خلف المقود: تعامل السيارة Layby كتطبيق الملاحة، وهذا يوقف مسار خرائط Google."
+ "Ask the car": "اطلب من السيارة",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "إذا لم يظهر شيء خلف المقود: تعامل السيارة Layby كتطبيق الملاحة، وهذا يوقف مسار خرائط Google.",
+ "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "أثناء القيادة يمكن لشاشة السيارة عرض الرئيسية أو شريط الموسيقى أو قمرة القيادة أو هذه الساعة الهادئة. بدّل بالأزرار الأربعة أعلى شاشة السيارة.",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "في بعض الهواتف تأخذ الشاشة خلف المقود ما تحتاجه صفحة الويب. في الإعدادات › شاشة السيارة أوقف الشاشة خلف المقود (أو اضبط \"اطلب من السيارة: متوقف\")، وأوقف الخلفية المتحركة في التفضيلات، ثم أعد توصيل السيارة."
 }

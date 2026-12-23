@@ -1621,5 +1621,7 @@
  "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby y affiche ce qui joue, sur les voitures qui le proposent. Pendant que Layby est ouvert, Google Maps quitte cet écran.",
  "Changes the next time you connect.": "Change à la prochaine connexion.",
  "Ask the car": "Demander à la voiture",
- "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Si rien n'apparaît derrière le volant : la voiture traite alors Layby comme l'app de navigation, ce qui arrête un itinéraire Google Maps."
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Si rien n'apparaît derrière le volant : la voiture traite alors Layby comme l'app de navigation, ce qui arrête un itinéraire Google Maps.",
+ "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "En conduisant, l'écran de la voiture peut afficher l'accueil, la barre de musique, le cockpit ou cette horloge calme. Changez avec les quatre boutons en haut de l'écran de la voiture.",
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "Sur certains téléphones, l'écran derrière le volant prend ce dont la page web a besoin. Dans Réglages › Écran de la voiture, désactivez Écran derrière le volant (ou réglez « Demander à la voiture : non »), désactivez le fond animé dans Préférences, puis reconnectez la voiture."
 }

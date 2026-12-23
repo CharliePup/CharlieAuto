@@ -50,8 +50,10 @@ object AaInstall {
     fun resumePending(a: Activity) {
         val sp = a.getSharedPreferences("ui", Context.MODE_PRIVATE)
         val what = sp.getString("aa_pending", null) ?: return
+        // Still no permission: keep waiting (the screen that asks may not have opened yet, e.g. right after a
+        // notification tap); a "no" there just leaves it for the next time the user taps fix or update.
+        if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) return
         sp.edit().remove("aa_pending").apply()
-        if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) return // the user said no
         start(a, isFix = what == "fix")
     }
 

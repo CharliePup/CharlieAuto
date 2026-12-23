@@ -35,7 +35,7 @@ class ClockScreenActivity : AppCompatActivity() {
         col.removeAllViews()
         val u = ui
         val sp = Prefs.sp(this)
-        col.addView(u.note(tr("While driving, the car screen can show the music bar, the cockpit or this calm clock. Switch with the three buttons at the top of the car screen.")))
+        col.addView(u.note(tr("While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.")))
 
         // Which screen opens when you start driving
         col.addView(u.section(tr("When you start driving")))
@@ -43,7 +43,7 @@ class ClockScreenActivity : AppCompatActivity() {
         val cockpit = Tiles.on(this, "b:spaceship")
         val cur = DriveModes.valid(sp.getString(DriveModes.PREF, null), cockpit)
         for (m in DriveModes.modes(cockpit)) {
-            val name = when (m) { "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }
+            val name = when (m) { "home" -> tr("Home"); "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }
             u.addRow(mc, u.row(null, name, null, { sp.edit().putString(DriveModes.PREF, m).apply(); render() },
                 u.pill(if (m == cur) "✓" else tr("Choose"), if (m == cur) PhoneUi.GREEN else PhoneUi.BLUE, filled = m == cur) { sp.edit().putString(DriveModes.PREF, m).apply(); render() }))
         }

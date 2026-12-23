@@ -113,6 +113,7 @@ class MainActivity : AppCompatActivity() {
     private fun installFromNotification(i: Intent?) {
         if (i?.getBooleanExtra(EXTRA_INSTALL_UPDATE, false) != true) return
         i.removeExtra(EXTRA_INSTALL_UPDATE)
+        if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return // reopened from Recents: not a new tap
         if (Updates.available(this) != null) AaInstall.start(this, isFix = false)
     }
 
@@ -395,7 +396,7 @@ class MainActivity : AppCompatActivity() {
         // 5.0: what the car screen shows while driving (music bar, cockpit, clock) and the clock's pieces.
         val dm = app.layby.core.DriveModes.valid(Prefs.sp(this).getString(app.layby.core.DriveModes.PREF, null), Tiles.on(this, "b:spaceship"))
         u.addRow(yc, u.row(u.icon(res = R.drawable.ms_timer, bg = 0xFF263A5E.toInt()), tr("While driving"),
-            tr("Shows: %1\$s · music bar, cockpit or clock, with stops ahead, weather and music controls", when (dm) { "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }),
+            tr("Shows: %1\$s · music bar, cockpit or clock, with stops ahead, weather and music controls", when (dm) { "home" -> tr("Home"); "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }),
             { startActivity(Intent(this, ClockScreenActivity::class.java)) }, u.chevron()))
         if (kind.charging) u.addRow(yc, u.row(u.icon(res = R.drawable.ms_bolt), tr("Charging details"),
             tr("Battery size, charging target and price, for the estimates"), { startActivity(Intent(this, PauseActivity::class.java)) }, u.chevron()))
@@ -461,7 +462,8 @@ class MainActivity : AppCompatActivity() {
         val claim = Prefs.sp(this).getBoolean("cluster_claim", false)
         val cl = Cluster.wanted(this)
         u.addRow(scr, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Cluster.active) PhoneUi.GREEN else 0xFF37474F.toInt()), tr("Screen behind the steering wheel"),
-            if (!cl) tr("Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.")
+            if (!cl) tr("Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.") +
+                (if (Cluster.pending) " " + tr("Changes the next time you connect.") else "")
             else (if (Cluster.active) tr("Shown on the car now.") + " " else "") +
                 tr("Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.") +
                 (if (Cluster.pending) " " + tr("Changes the next time you connect.") else ""),
