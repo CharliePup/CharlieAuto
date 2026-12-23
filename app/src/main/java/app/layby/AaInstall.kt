@@ -25,7 +25,7 @@ object AaInstall {
         // Android asks once to allow Layby to install apps (only Layby itself, here).
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
             // Remember what was asked: when the user comes back with the permission on, it carries on by itself.
-            a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putString("aa_pending", if (isFix) "fix" else "update").apply()
+            a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putString("aa_pending", if (isFix) "fix" else "update").putLong("aa_pending_at", System.currentTimeMillis()).apply()
             Toast.makeText(a, tr("Allow Layby to install apps, then come back: it carries on by itself"), Toast.LENGTH_LONG).show()
             try { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName))) } catch (_: Exception) {}
             return
@@ -50,6 +50,8 @@ object AaInstall {
     fun resumePending(a: Activity) {
         val sp = a.getSharedPreferences("ui", Context.MODE_PRIVATE)
         val what = sp.getString("aa_pending", null) ?: return
+        // Asked more than 10 minutes ago and still no permission: the user said no; forget it.
+        if (System.currentTimeMillis() - sp.getLong("aa_pending_at", 0L) > 10 * 60_000L) { sp.edit().remove("aa_pending").apply(); return }
         // Still no permission: keep waiting (the screen that asks may not have opened yet, e.g. right after a
         // notification tap); a "no" there just leaves it for the next time the user taps fix or update.
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) return

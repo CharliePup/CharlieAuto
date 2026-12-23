@@ -384,6 +384,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         home.visibility = VISIBLE // the page keeps playing underneath
         syncAmbient()
         updateHomeNow()
+        if (isDriving) setCover(coverWanted()) // e.g. back from the cockpit in Home mode: the home, not the music bar
     }
 
     /** The moving background shows only together with the home screen (it would cover web pages otherwise). */
@@ -1689,7 +1690,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideGames()
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         hideTv()
-        home.visibility = GONE
+        home.visibility = GONE; guardDriving() // driving in Home mode: the driving screen covers it at once
         ambient.visibility = GONE
         lyrics.visibility = VISIBLE
         lyrics.start()
@@ -1859,7 +1860,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideMedia()
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         hideTv()
-        home.visibility = GONE
+        home.visibility = GONE; guardDriving() // driving in Home mode: the driving screen covers it at once
         ambient.visibility = GONE
         videos.visibility = VISIBLE
         videos.start()
@@ -1894,7 +1895,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideVideos()
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         hideTv()
-        home.visibility = GONE
+        home.visibility = GONE; guardDriving() // driving in Home mode: the driving screen covers it at once
         ambient.visibility = GONE
         media.visibility = VISIBLE
         media.start()
@@ -1927,7 +1928,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideMedia()
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         hideTv()
-        home.visibility = GONE
+        home.visibility = GONE; guardDriving() // driving in Home mode: the driving screen covers it at once
         ambient.visibility = GONE
         books.visibility = VISIBLE
         books.start()
@@ -2169,7 +2170,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         hideGames()
         web.evaluateJavascript(Js.PAUSE_ALL, null)
         hideTv()
-        home.visibility = GONE
+        home.visibility = GONE; guardDriving() // driving in Home mode: the driving screen covers it at once
         ambient.visibility = GONE
         mirror.visibility = VISIBLE
         updateMirrorHint()

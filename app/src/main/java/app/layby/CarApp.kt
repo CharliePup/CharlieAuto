@@ -41,7 +41,11 @@ open class CarHubService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
     // While Android Auto has this service open, the cluster choice must not swap the car services (it would close it).
     override fun onCreate() { super.onCreate(); Cluster.bound++ }
-    override fun onDestroy() { Cluster.bound = (Cluster.bound - 1).coerceAtLeast(0); super.onDestroy() }
+    override fun onDestroy() {
+        Cluster.bound = (Cluster.bound - 1).coerceAtLeast(0)
+        if (Cluster.bound == 0) applicationContext.let { c -> Net.main.postDelayed({ try { Cluster.apply(c) } catch (_: Exception) {} }, 3000) }
+        super.onDestroy()
+    }
     override fun onCreateSession(): Session { CrashLog.install(this); AdBlock.init(this); Vpn.init(this); return CarHubSession() }
     // Cars that offer the screen behind the steering wheel ask for a second session for it.
     override fun onCreateSession(info: androidx.car.app.SessionInfo): Session =
