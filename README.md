@@ -63,6 +63,8 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 | **Phone videos:** the videos saved on your phone, picking up where you stopped | **Pick a cockpit:** futuristic, classic GT and cartoon looks |
 | ![Neon 1985 cockpit with a digital speedometer and date displays](docs/screenshots/13-cockpit-neon.png) | ![Cartoon Roadster cockpit with a bouncy speedometer](docs/screenshots/14-cockpit-cartoon.png) |
 | **Neon 1985:** glowing digits and date displays | **Cartoon Roadster:** for the kids in the back |
+| ![The Clock screen while driving: a big clock, the date, the weather, and the next fuel station and motorway service area ahead](docs/screenshots/31-clock-stops.png) | ![The side panel on a wide screen: Layby's home with Now playing beside it](docs/screenshots/32-side-panel.png) |
+| **Clock while driving** (5.0 beta): a calm clock, date and weather; the next fuel station and service area ahead (Italy); music controls | **Side panel** (5.0 beta, wide screens): Now playing, Clock and break or Charging beside what you're using |
 
 ### Games (parked, your phone is the controller)
 
@@ -87,6 +89,13 @@ What Layby looks like on an Android Auto screen (example content: the song, chan
 |---|---|---|
 | <img src="docs/screenshots/21-phone-vpn.png" alt="VPN for Layby: only Layby's pages and Live TV go through your VPN; WireGuard, SOCKS5 or HTTP providers" width="200"> | <img src="docs/screenshots/22-phone-my-media.png" alt="My media: add your Plex, Jellyfin, Emby or Kodi server" width="200"> | <img src="docs/screenshots/24-phone-screensaver.png" alt="Screensaver videos: day, sunset and night drives, plus your own videos" width="200"> |
 | Only Layby's pages and Live TV go through your VPN (WireGuard, SOCKS5 or HTTP) | Your own Plex, Jellyfin, Emby or Kodi on the car | Calm driving videos by the clock, or your own |
+
+**New in 5.0 (beta):**
+
+| While driving | Explore | Settings |
+|---|---|---|
+| <img src="docs/screenshots/33-phone-while-driving.png" alt="While driving: start with the music bar, the cockpit or the clock; clock style; what it shows: date, weather, stops ahead, music" width="200"> | <img src="docs/screenshots/34-phone-explore.png" alt="Explore: Live TV, streaming services, find a film, my media, phone videos, radio, podcasts and my music" width="200"> | <img src="docs/screenshots/35-phone-settings-5.png" alt="Settings: your car, while driving, sections, tiles, permissions, music on the car and Android Auto's media list" width="200"> |
+| Music bar, cockpit or clock; the clock's style, pieces and background | Everything to watch and listen to in one place | Your car first, then how Layby works on it |
 
 | Layby Premium | Beta versions |
 |---|---|
