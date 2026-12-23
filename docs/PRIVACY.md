@@ -68,7 +68,7 @@ Layby never asks for location just for this; it uses it only if you've already a
   a day under the rounded position only, so phones in the same area share it; nothing says who asked. This
   happens at most every 15 minutes, or once a minute at most after you've moved more than 10 km.
 - **Weather on the Clock screen** (5.0), only while that screen is up while driving and its "Weather" piece is
-  on (Settings › Car screen › Clock screen): the same request as above, the same rounding, only the picture and
+  on (Settings › Your car › While driving): the same request as above, the same rounding, only the picture and
   the temperature are shown. Turn the piece off and Layby doesn't ask.
 
 ## Screen behind the steering wheel (3.2)
@@ -121,6 +121,11 @@ Entering a Premium code sends the code and an anonymous fingerprint of your phon
   (a Supabase database function), which answers with the cheapest stations nearby. Nothing is kept about who
   asked. The prices are the Ministry of Enterprises and Made in Italy's open data (MIMIT, IODL 2.0 licence),
   loaded by the server once a day. "Go" hands the station to your own navigation app.
+- **Stops ahead on the Clock screen (Italy)**, off until you turn it on (Settings › Your car › While driving ›
+  Stops ahead): while you drive with that screen up, Layby sends its own server your position **rounded to about
+  1 km**, your direction rounded to 10°, the fuel you picked and self or served, at most once a minute and only
+  after you've moved about 2 km or turned. The server answers with the next stations and motorway service areas
+  in that direction from the Ministry's open data; nothing is stored about the request.
 - **Android Auto's media list**: from 5.0, Layby's radio, podcasts and music appear in Android Auto's own media
   screen by default. This sends nothing anywhere; you can turn it off in Settings.
 
