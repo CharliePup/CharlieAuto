@@ -1616,5 +1616,10 @@
  "Add a playlist": "添加播放列表",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "仅限你拥有权利的播放列表（M3U 链接或 Xtream 登录）。若一个失效，下一个会自动接替。",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "在手机上打开 Layby → 探索 → IPTV 播放列表，添加你拥有权利的播放列表（M3U 链接或 Xtream 登录）。若一个失效，下一个会自动接替。",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "播放列表经常变化。若某个来源失效，下一个会自动接替；请在 探索 › IPTV 播放列表 中检查。有些频道只在其本国可用。"
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "播放列表经常变化。若某个来源失效，下一个会自动接替；请在 探索 › IPTV 播放列表 中检查。有些频道只在其本国可用。",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "关闭：Layby 打开时，方向盘后的屏幕和转弯提示仍由 Google 地图显示。",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "在支持的汽车上，Layby 会在那里显示正在播放的内容。Layby 打开时，Google 地图会离开该屏幕。",
+ "Changes the next time you connect.": "下次连接时生效。",
+ "Ask the car": "询问汽车",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "如果方向盘后没有显示任何内容：汽车会把 Layby 当作导航应用，这会停止 Google 地图的路线。"
 }

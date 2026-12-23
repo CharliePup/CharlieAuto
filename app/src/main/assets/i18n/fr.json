@@ -1616,5 +1616,10 @@
  "Add a playlist": "Ajouter une playlist",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Uniquement des playlists pour lesquelles vous avez les droits (lien M3U ou identifiants Xtream). Si l'une ne marche plus, la suivante prend le relais.",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Sur le téléphone, ouvrez Layby → Explorer → Playlists IPTV et ajoutez une playlist pour laquelle vous avez les droits (lien M3U ou identifiants Xtream). Si l'une ne marche plus, la suivante prend le relais.",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Les playlists changent souvent. Si une source ne marche plus, la suivante prend le relais ; vérifiez-les dans Explorer › Playlists IPTV. Certaines chaînes ne marchent que dans leur pays."
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Les playlists changent souvent. Si une source ne marche plus, la suivante prend le relais ; vérifiez-les dans Explorer › Playlists IPTV. Certaines chaînes ne marchent que dans leur pays.",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Désactivé : Google Maps garde l'écran derrière le volant et ses messages de direction pendant que Layby est ouvert.",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby y affiche ce qui joue, sur les voitures qui le proposent. Pendant que Layby est ouvert, Google Maps quitte cet écran.",
+ "Changes the next time you connect.": "Change à la prochaine connexion.",
+ "Ask the car": "Demander à la voiture",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Si rien n'apparaît derrière le volant : la voiture traite alors Layby comme l'app de navigation, ce qui arrête un itinéraire Google Maps."
 }

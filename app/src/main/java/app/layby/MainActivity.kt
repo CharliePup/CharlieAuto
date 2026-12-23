@@ -459,9 +459,16 @@ class MainActivity : AppCompatActivity() {
             { Night.setMode(this, (nm + 1) % 3); render() },
             u.pill(when (nm) { Night.NIGHT -> tr("Night"); Night.DAY -> tr("Day"); else -> tr("Auto") }, PhoneUi.BLUE, filled = true) { Night.setMode(this, (nm + 1) % 3); render() }))
         val claim = Prefs.sp(this).getBoolean("cluster_claim", false)
+        val cl = Cluster.wanted(this)
         u.addRow(scr, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Cluster.active) PhoneUi.GREEN else 0xFF37474F.toInt()), tr("Screen behind the steering wheel"),
-            (if (Cluster.active) tr("Shown on the car now.") + " " else "") +
-            tr("What plays and the next turn from Google Maps or Waze, on cars that offer it. If nothing appears, turn on \"Ask the car\": the car then treats the app as the navigation app, which can stop a Google Maps route.") + " " +
+            if (!cl) tr("Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.")
+            else (if (Cluster.active) tr("Shown on the car now.") + " " else "") +
+                tr("Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.") +
+                (if (Cluster.pending) " " + tr("Changes the next time you connect.") else ""),
+            { Cluster.setWanted(this, !cl); render() },
+            u.pill(if (cl) tr("On") else tr("Off"), if (cl) PhoneUi.GREEN else PhoneUi.MUTED, filled = cl) { Cluster.setWanted(this, !cl); render() }))
+        if (cl) u.addRow(scr, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF37474F.toInt()), tr("Ask the car"),
+            tr("If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.") + " " +
                 tr("On some phones it makes web pages black on the car: if that happens, turn it off."),
             null,
             u.pill(if (claim) tr("Ask the car: on") else tr("Ask the car: off"), if (claim) PhoneUi.GREEN else PhoneUi.MUTED, filled = claim) {

@@ -86,6 +86,17 @@
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+        <!-- The same car app with the screen behind the steering wheel. Off until the user turns it on (Cluster.apply
+             swaps the two): while an app offers that screen, Android Auto takes it from Google Maps. -->
+        <service
+            android:name=".CarHubClusterService"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
                 <category android:name="androidx.car.app.category.FEATURE_CLUSTER" />
             </intent-filter>
         </service>

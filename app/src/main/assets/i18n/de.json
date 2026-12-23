@@ -1616,5 +1616,10 @@
  "Add a playlist": "Playlist hinzufügen",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Nur Playlists, für die du die Rechte hast (M3U-Link oder Xtream-Login). Fällt eine aus, übernimmt die nächste von selbst.",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Öffne auf dem Handy Layby → Entdecken → IPTV-Playlists und füge eine Playlist hinzu, für die du die Rechte hast (M3U-Link oder Xtream-Login). Fällt eine aus, übernimmt die nächste von selbst.",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Playlists ändern sich oft. Fällt eine Quelle aus, übernimmt die nächste von selbst; prüfe sie unter Entdecken › IPTV-Playlists. Manche Sender gehen nur in ihrem Land."
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Playlists ändern sich oft. Fällt eine Quelle aus, übernimmt die nächste von selbst; prüfe sie unter Entdecken › IPTV-Playlists. Manche Sender gehen nur in ihrem Land.",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Aus: Google Maps behält den Bildschirm hinter dem Lenkrad und seine Abbiegehinweise, während Layby offen ist.",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby zeigt dort, was läuft, in Autos, die das anbieten. Solange Layby offen ist, verlässt Google Maps diesen Bildschirm.",
+ "Changes the next time you connect.": "Ändert sich beim nächsten Verbinden.",
+ "Ask the car": "Das Auto fragen",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Wenn hinter dem Lenkrad nichts erscheint: Das Auto behandelt Layby dann als Navigations-App, was eine Google-Maps-Route beendet."
 }

@@ -36,7 +36,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 
-class CarHubService : CarAppService() {
+open class CarHubService : CarAppService() {
     // Personal sideloaded app: accept any Android Auto host.
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
     override fun onCreateSession(): Session { CrashLog.install(this); AdBlock.init(this); Vpn.init(this); return CarHubSession() }
@@ -44,6 +44,9 @@ class CarHubService : CarAppService() {
     override fun onCreateSession(info: androidx.car.app.SessionInfo): Session =
         if (info.displayType == androidx.car.app.SessionInfo.DISPLAY_TYPE_CLUSTER) ClusterSession() else onCreateSession()
 }
+
+/** The same car app, also offering the screen behind the steering wheel (Settings: only when the user turns it on). */
+class CarHubClusterService : CarHubService()
 
 class CarHubSession : Session() {
     // Simple controls (cars with a knob) now open Layby's normal car screen, with a highlight the knob moves;

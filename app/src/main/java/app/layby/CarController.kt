@@ -254,6 +254,7 @@ object CarController {
         // Ending the session must not depend on the car screen's view still being there.
         val ctx = ui?.context ?: appContext
         ctx?.let { c -> Net.main.postDelayed({ LaybyWidget.update(c) }, 1000) } // home-screen widget: "Not in the car"
+        ctx?.applicationContext?.let { c -> Net.main.postDelayed({ Cluster.apply(c) }, 3000) } // a cluster choice made on the car
         if (sessionStart > 0) {
             ctx?.let { Perf.save(it) }
             ctx?.let { Stats.track(it, "car_session_end", mapOf("minutes" to (System.currentTimeMillis() - sessionStart) / 60000)) }

@@ -1616,5 +1616,10 @@
  "Add a playlist": "Liste ekle",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Yalnızca haklarına sahip olduğunuz listeler (M3U bağlantısı veya Xtream girişi). Biri çalışmazsa sıradaki kendiliğinden devreye girer.",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Telefonda Layby → Keşfet → IPTV listeleri'ni açın ve haklarına sahip olduğunuz bir liste ekleyin (M3U bağlantısı veya Xtream girişi). Biri çalışmazsa sıradaki kendiliğinden devreye girer.",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Listeler sık değişir. Bir kaynak çalışmazsa sıradaki kendiliğinden devreye girer; Keşfet › IPTV listeleri'nden kontrol edin. Bazı kanallar yalnızca kendi ülkelerinde çalışır."
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Listeler sık değişir. Bir kaynak çalışmazsa sıradaki kendiliğinden devreye girer; Keşfet › IPTV listeleri'nden kontrol edin. Bazı kanallar yalnızca kendi ülkelerinde çalışır.",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Kapalı: Layby açıkken direksiyonun arkasındaki ekran ve dönüş mesajları Google Haritalar'da kalır.",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby, bunu sunan araçlarda orada çalan şeyi gösterir. Layby açıkken Google Haritalar o ekrandan çıkar.",
+ "Changes the next time you connect.": "Bir sonraki bağlantıda değişir.",
+ "Ask the car": "Araca sor",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Direksiyonun arkasında bir şey görünmüyorsa: araç Layby'yi navigasyon uygulaması olarak görür, bu da Google Haritalar rotasını durdurur."
 }

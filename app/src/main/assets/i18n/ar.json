@@ -1616,5 +1616,10 @@
  "Add a playlist": "إضافة قائمة",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "فقط القوائم التي تملك حقوقها (رابط M3U أو دخول Xtream). إذا توقفت إحداها تتولى التالية تلقائيًا.",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "على الهاتف افتح Layby ← استكشاف ← قوائم IPTV وأضف قائمة تملك حقوقها (رابط M3U أو دخول Xtream). إذا توقفت إحداها تتولى التالية تلقائيًا.",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "تتغير القوائم كثيرًا. إذا توقف مصدر يتولى التالي تلقائيًا؛ تحقق منها في استكشاف › قوائم IPTV. بعض القنوات تعمل فقط في بلدها."
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "تتغير القوائم كثيرًا. إذا توقف مصدر يتولى التالي تلقائيًا؛ تحقق منها في استكشاف › قوائم IPTV. بعض القنوات تعمل فقط في بلدها.",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "إيقاف: تحتفظ خرائط Google بالشاشة خلف المقود وبرسائل الانعطاف أثناء فتح Layby.",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "يعرض Layby هناك ما يُشغَّل، في السيارات التي تتيح ذلك. أثناء فتح Layby تغادر خرائط Google تلك الشاشة.",
+ "Changes the next time you connect.": "يتغير في المرة القادمة التي تتصل فيها.",
+ "Ask the car": "اسأل السيارة",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "إذا لم يظهر شيء خلف المقود: تعامل السيارة Layby كتطبيق الملاحة، وهذا يوقف مسار خرائط Google."
 }

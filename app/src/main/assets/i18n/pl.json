@@ -1616,5 +1616,10 @@
  "Add a playlist": "Dodaj playlistę",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Tylko playlisty, do których masz prawa (link M3U lub login Xtream). Jeśli jedna przestanie działać, następna przejmie sama.",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Na telefonie otwórz Layby → Odkrywaj → Playlisty IPTV i dodaj playlistę, do której masz prawa (link M3U lub login Xtream). Jeśli jedna przestanie działać, następna przejmie sama.",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Playlisty często się zmieniają. Jeśli źródło przestanie działać, następne przejmie samo; sprawdź je w Odkrywaj › Playlisty IPTV. Niektóre kanały działają tylko w swoim kraju."
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Playlisty często się zmieniają. Jeśli źródło przestanie działać, następne przejmie samo; sprawdź je w Odkrywaj › Playlisty IPTV. Niektóre kanały działają tylko w swoim kraju.",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Wyłączone: Mapy Google zachowują ekran za kierownicą i komunikaty o skrętach, gdy Layby jest otwarte.",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby pokazuje tam, co gra, w autach, które to oferują. Gdy Layby jest otwarte, Mapy Google opuszczają ten ekran.",
+ "Changes the next time you connect.": "Zmieni się przy następnym połączeniu.",
+ "Ask the car": "Zapytaj auto",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Jeśli za kierownicą nic się nie pojawia: auto traktuje wtedy Layby jako aplikację nawigacji, co zatrzymuje trasę w Mapach Google."
 }

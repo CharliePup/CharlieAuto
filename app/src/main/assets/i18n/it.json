@@ -1616,5 +1616,10 @@
  "Add a playlist": "Aggiungi una playlist",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Solo playlist per cui hai i diritti (link M3U o login Xtream). Se una smette di funzionare, la successiva subentra da sola.",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Sul telefono apri Layby → Esplora → Playlist IPTV e aggiungi una playlist per cui hai i diritti (link M3U o login Xtream). Se una smette di funzionare, la successiva subentra da sola.",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Le playlist cambiano spesso. Se una fonte smette di funzionare, la successiva subentra da sola; controllale in Esplora › Playlist IPTV. Alcuni canali funzionano solo nel loro paese."
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Le playlist cambiano spesso. Se una fonte smette di funzionare, la successiva subentra da sola; controllale in Esplora › Playlist IPTV. Alcuni canali funzionano solo nel loro paese.",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Spento: Google Maps tiene lo schermo dietro il volante e i suoi avvisi di svolta mentre Layby è aperto.",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby mostra lì cosa suona, sulle auto che lo permettono. Mentre Layby è aperto, Google Maps lascia quello schermo.",
+ "Changes the next time you connect.": "Cambia la prossima volta che ti colleghi.",
+ "Ask the car": "Chiedi all'auto",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Se dietro il volante non compare niente: l'auto tratta Layby come app di navigazione, e questo ferma un percorso di Google Maps."
 }

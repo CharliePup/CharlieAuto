@@ -266,6 +266,33 @@ class ClusterScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
 }
 
 object Cluster {
+    /** 5.0: Layby offers the screen behind the steering wheel only when the user turns it on. While Layby offers it,
+     *  Android Auto gives that screen to Layby whenever Layby is on the main screen, so Google Maps' route vanishes
+     *  from the dashboard and its turn messages stop. Off (the default): Maps keeps the dashboard. */
+    const val PREF = "cluster_screen"
+    fun wanted(c: Context) = Prefs.sp(c).getBoolean(PREF, false)
+
+    /** The choice is two manifest components (with and without the cluster); switching while Layby is on the car
+     *  would close it there, so it waits for the next time the car is not connected. */
+    fun setWanted(c: Context, on: Boolean) { Prefs.sp(c).edit().putBoolean(PREF, on).apply(); apply(c) }
+    val pending get() = CarController.ui != null
+
+    fun apply(c: Context) {
+        if (CarController.ui != null) return
+        val pm = c.packageManager
+        val on = wanted(c)
+        fun set(cls: Class<*>, enabled: Boolean) {
+            val cn = android.content.ComponentName(c, cls)
+            val want = if (enabled) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                       else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            try { if (pm.getComponentEnabledSetting(cn) != want) pm.setComponentEnabledSetting(cn, want, android.content.pm.PackageManager.DONT_KILL_APP) }
+            catch (_: Exception) {}
+        }
+        // Enable first, then disable, so Android Auto never finds no car app at all.
+        if (on) { set(CarHubClusterService::class.java, true); set(CarHubService::class.java, false) }
+        else { set(CarHubService::class.java, true); set(CarHubClusterService::class.java, false) }
+    }
+
     /** True while the car is showing Layby behind the steering wheel. */
     @Volatile var active = false
     /** The cluster screen showing now (only it may say the cluster is gone). */

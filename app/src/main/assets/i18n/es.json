@@ -1616,5 +1616,10 @@
  "Add a playlist": "Añadir una lista",
  "Only playlists you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "Solo listas para las que tienes derechos (enlace M3U o acceso Xtream). Si una deja de funcionar, la siguiente toma el relevo.",
  "On your phone, open Layby → Explore → IPTV playlists, and add a playlist you have the rights to (M3U link or Xtream login). If one stops working, the next takes over by itself.": "En el teléfono abre Layby → Explorar → Listas IPTV y añade una lista para la que tengas derechos (enlace M3U o acceso Xtream). Si una deja de funcionar, la siguiente toma el relevo.",
- "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Las listas cambian a menudo. Si una fuente deja de funcionar, la siguiente toma el relevo; revísalas en Explorar › Listas IPTV. Algunos canales solo funcionan en su país."
+ "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.": "Las listas cambian a menudo. Si una fuente deja de funcionar, la siguiente toma el relevo; revísalas en Explorar › Listas IPTV. Algunos canales solo funcionan en su país.",
+ "Off: Google Maps keeps the screen behind the wheel and its turn messages while Layby is open.": "Desactivado: Google Maps conserva la pantalla detrás del volante y sus avisos de giro mientras Layby está abierto.",
+ "Layby shows what plays there, on cars that offer it. While Layby is open, Google Maps leaves that screen.": "Layby muestra ahí lo que suena, en los coches que lo ofrecen. Mientras Layby está abierto, Google Maps deja esa pantalla.",
+ "Changes the next time you connect.": "Cambia la próxima vez que te conectes.",
+ "Ask the car": "Preguntar al coche",
+ "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Si no aparece nada detrás del volante: el coche trata entonces a Layby como la app de navegación, lo que detiene una ruta de Google Maps."
 }
