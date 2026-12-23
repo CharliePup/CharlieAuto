@@ -35,6 +35,8 @@ class CarSelfTestActivity : Activity() {
         val w = (intent.getIntExtra("w", 1280)).coerceIn(200, 2600)
         val h = (intent.getIntExtra("h", 720)).coerceIn(200, 2000)
         val dpi = (intent.getIntExtra("dpi", 160)).coerceIn(80, 640)
+        // A guide picture of one screen (see CarUi.testScene), instead of the checks; only known scene names.
+        val scene = intent.getStringExtra("scene")?.takeIf { it in SCENES && onEmulator() }
         val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
         val vd = getSystemService(DisplayManager::class.java).createVirtualDisplay(
             "LaybyCarTest", w, h, dpi, reader.surface, DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY)
@@ -51,17 +53,19 @@ class CarSelfTestActivity : Activity() {
                 p.uiOrNull?.let { ui ->
                     val pad = CarController.paddingFor(w, h, ui.resources.displayMetrics.density, m.map { it.coerceIn(0, 160) }.toIntArray(), area)
                     ui.setPadding(pad.left, pad.top, pad.right, pad.bottom)
+                    if (scene != null) ui.post { ui.testScene(scene) }
                 }
             }, 1500)
         }
         window.decorView.postDelayed({
             val ui = p.uiOrNull
             if (name == null) Log.i("LaybyCarTest", if (ui != null) "OK" else "FAIL: no car UI")
+            else if (scene != null) try { save("scene-$name", reader, null, emptyList()); Log.i("LaybyGrid", "scene-$name: saved") } catch (e: Throwable) { Log.e("LaybyGrid", "scene-$name: FAIL ${e.message}") }
             else try { grid(name, ui, w, h, dpi, reader) } catch (e: Throwable) { Log.e("LaybyGrid", "$name: FAIL test error ${e.javaClass.simpleName} ${e.message}") }
             try { p.uiOrNull?.destroy() } catch (_: Throwable) {} // its pages and players, like a real car session's end
             try { p.dismiss() } catch (_: Throwable) {}
             vd.release(); reader.close(); finish()
-        }, if (name == null) 4000 else 5000)
+        }, if (name == null) 4000 else if (scene != null) 7000 else 5000)
     }
 
     private fun grid(name: String, ui: CarUi?, w: Int, h: Int, dpi: Int, reader: ImageReader) {
@@ -145,7 +149,7 @@ class CarSelfTestActivity : Activity() {
         if (v is ViewGroup) for (i in 0 until v.childCount) clickables(v.getChildAt(i), out)
     }
 
-    private fun save(name: String, reader: ImageReader, content: Rect, bad: List<Rect>) {
+    private fun save(name: String, reader: ImageReader, content: Rect?, bad: List<Rect>) {
         val img = reader.acquireLatestImage() ?: return
         try {
             val pl = img.planes[0]
@@ -155,10 +159,16 @@ class CarSelfTestActivity : Activity() {
             val bmp = Bitmap.createBitmap(full, 0, 0, img.width, img.height).copy(Bitmap.Config.ARGB_8888, true)
             val c = Canvas(bmp)
             val stroke = Paint().apply { style = Paint.Style.STROKE; strokeWidth = 3f }
-            c.drawRect(content, stroke.apply { color = 0xFF00E676.toInt() })
+            if (content != null) c.drawRect(content, stroke.apply { color = 0xFF00E676.toInt() })
             bad.forEach { c.drawRect(it, stroke.apply { color = 0xFFFF1744.toInt(); strokeWidth = 5f }) }
             val dir = File(getExternalFilesDir(null), "grid").apply { mkdirs() }
             File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         } finally { img.close() }
     }
+
+    /** Guide pictures only on an emulator: on a real phone another app can't set up a made-up screen. */
+    private fun onEmulator() = android.os.Build.HARDWARE.let { it == "ranchu" || it == "goldfish" } ||
+        android.os.Build.FINGERPRINT.startsWith("generic") || android.os.Build.PRODUCT.contains("sdk")
+
+    private companion object { val SCENES = setOf("home", "music", "clock", "clock-nav", "split") }
 }

@@ -92,6 +92,7 @@ class MainActivity : AppCompatActivity() {
         // Someone who just updated from 4.x (no car connected) first sees Explore, with the "what's new" card.
         if (CarController.ui == null && !intent.getBooleanExtra("launchpad", false) && Prefs.sp(this).getBoolean(app.layby.core.Migrate5.WHATS_NEW, false)) showTabN(1)
         else showTab(CarController.ui != null || intent.getBooleanExtra("launchpad", false))
+        intent.getIntExtra("tab", -1).takeIf { it in 0..3 }?.let { showTabN(it) } // a tab to open on (guide pictures, links)
     }
 
     private fun renderTab() {

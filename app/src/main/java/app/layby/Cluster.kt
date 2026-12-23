@@ -71,6 +71,12 @@ object NavInfo {
         current = Step(sbn.packageName, title, text, icon, trip)
     }
 
+    /** A made-up trip, only for the guide pictures taken on the emulator (CarSelfTestActivity). */
+    internal fun demo() {
+        current = Step("demo", "250 m", "Turn left", null,
+            app.layby.core.NavText.Trip("250 m", "Turn left onto the main road", "18 min", "12 km", "19:30"))
+    }
+
     private const val GEARHEAD = "com.google.android.projection.gearhead"
     private fun short(p: String) = when (p) { "com.google.android.apps.maps" -> "maps"; "com.waze" -> "waze"; GEARHEAD -> "androidauto"; else -> p.substringAfterLast('.') }
 

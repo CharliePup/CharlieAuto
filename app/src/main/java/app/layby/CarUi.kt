@@ -523,7 +523,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
         val sp = Prefs.sp(context)
         val ratio = sp.getInt("split_ratio", 70)
         val full = fullscreen.visibility == VISIBLE || webFull || tvIsFull || mirror.visibility == VISIBLE || saver.visibility == VISIBLE
-        val side = if (fits && !full && sp.getBoolean("split_on", false)) app.layby.core.Split.sideWidth(contentW, ratio, d) ?: 0 else 0
+        val side = if (fits && !full && (sceneSplit ?: sp.getBoolean("split_on", false))) app.layby.core.Split.sideWidth(contentW, ratio, d) ?: 0 else 0
         val views = mutableListOf<View>(webBar, ambient, home, pause, lyrics, books, radio, videos, media, ship, games)
         if (!webFull) views += web
         if (!tvIsFull) views += tv
@@ -938,7 +938,22 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
 
     // ---- 5.0: the three screens while driving (core.DriveModes) ----
 
-    private fun driveMode() = app.layby.core.DriveModes.valid(Prefs.sp(context).getString(app.layby.core.DriveModes.PREF, null), !sectionOff("b:spaceship"))
+    private fun driveMode() = app.layby.core.DriveModes.valid(sceneMode ?: Prefs.sp(context).getString(app.layby.core.DriveModes.PREF, null), !sectionOff("b:spaceship"))
+
+    // ---- Pictures for the guides (CarSelfTestActivity, emulator only): a screen set up without touching settings ----
+    private var sceneMode: String? = null
+    private var sceneSplit: Boolean? = null
+
+    /** "home", "music", "clock", "clock-nav", "split": sets this car screen up for a picture; nothing is saved. */
+    internal fun testScene(scene: String) {
+        when (scene) {
+            "music" -> { sceneMode = "music"; setDriving(true) }
+            "clock" -> { sceneMode = "clock"; setDriving(true) }
+            "clock-nav" -> { NavInfo.demo(); sceneMode = "clock"; setDriving(true) }
+            "split" -> { sceneSplit = true; showHome(); applySplit() }
+            else -> showHome()
+        }
+    }
 
     /** Three buttons: the music bar, the cockpit's drive view, the calm clock. The chosen one is filled. */
     private fun modeSwitch(): LinearLayout = LinearLayout(context).apply {
