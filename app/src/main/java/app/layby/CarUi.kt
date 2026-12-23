@@ -43,7 +43,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private val nowPlaying = TextView(ctx)
     /** The music apps row on the driving screen (filled in when driving starts). */
     /** 5.0: the calm clock screen, the third screen while driving (music bar, cockpit, clock). */
-    private val clockDrive = ClockDriveView(ctx, now = { nowLine(it) }, playPause = { homePlayPause() }).apply { visibility = GONE }
+    private val clockDrive = ClockDriveView(ctx, now = { nowLine(it) }, playPause = { homePlayPause() }, skip = { homeSkip(it) }).apply { visibility = GONE }
     private val modeSwitches = ArrayList<LinearLayout>()
     private var coverTopNote: View? = null
     private var coverTopClock: View? = null
@@ -950,6 +950,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             "music" -> { sceneMode = "music"; setDriving(true) }
             "clock" -> { sceneMode = "clock"; setDriving(true) }
             "clock-nav" -> { NavInfo.demo(); sceneMode = "clock"; setDriving(true) }
+            "clock-stops" -> { AheadFeed.demo(); Prefs.sp(context).edit().putBoolean(app.layby.core.DriveModes.widgetKey("stops"), true).apply(); sceneMode = "clock"; setDriving(true) }
             "split" -> { sceneSplit = true; showHome(); applySplit() }
             else -> showHome()
         }

@@ -1601,5 +1601,11 @@
  "Your photo stays on the phone: Layby only reads it to draw the car screen.": "Dein Foto bleibt auf dem Handy: Layby liest es nur, um den Autobildschirm zu zeichnen.",
  "A calm clock while driving: style, what it shows, background": "Eine ruhige Uhr während der Fahrt: Stil, Inhalt, Hintergrund",
  "To destination": "Bis zum Ziel",
- "Arrival %1$s": "Ankunft %1$s"
+ "Arrival %1$s": "Ankunft %1$s",
+ "Ahead": "Voraus",
+ "Service area": "Raststätte",
+ "Fuel station": "Tankstelle",
+ "Stops ahead": "Stopps voraus",
+ "The next fuel station and motorway service area in your direction, with the price, in Italy. Sends Layby's server your position rounded to about 1 km and your direction; nothing is kept.": "Die nächste Tankstelle und Autobahn-Raststätte in deiner Richtung, mit Preis, in Italien. Sendet Laybys Server deine auf etwa 1 km gerundete Position und deine Richtung; nichts wird gespeichert.",
+ "Shows: %1$s · music bar, cockpit or clock, with stops ahead, weather and music controls": "Zeigt: %1$s · Musikleiste, Cockpit oder Uhr, mit Stopps voraus, Wetter und Musiksteuerung"
 }

@@ -19,8 +19,9 @@ object DriveModes {
     val STYLES = listOf("thin", "bold", "mono", "serif")
     fun style(s: String?) = s?.takeIf { it in STYLES } ?: STYLES[0]
 
-    /** The pieces under the clock, in the order they show. "battery" only does anything on cars that charge. */
-    val WIDGETS = listOf("date", "weather", "nav", "music", "battery")
+    /** The pieces under the clock, in the order they show. "battery" only does anything on cars that charge;
+     *  "stops" (fuel and service areas ahead, Italy) asks Layby's server while driving, so it starts off. */
+    val WIDGETS = listOf("date", "weather", "stops", "nav", "music", "battery")
     val DEFAULT_ON = setOf("date", "weather", "nav", "music", "battery")
     fun widgetKey(w: String) = "clock_w_$w"
 

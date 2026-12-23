@@ -83,6 +83,12 @@ object CockpitData {
     /** Where the phone last was (kept in memory only), for night mode. */
     fun lastLatLon(): Pair<Double, Double>? = lastFix?.let { it.latitude to it.longitude }
 
+    /** 5.0: where the car is and which way it goes (GPS course, only when moving), for the stops ahead. Memory only. */
+    fun course(): Triple<Double, Double, Double>? = lastFix?.takeIf {
+        it.provider == LocationManager.GPS_PROVIDER && it.hasBearing() && it.hasSpeed() && it.speed > 3f &&
+            SystemClock.elapsedRealtime() - (if (it.elapsedRealtimeNanos > 0) it.elapsedRealtimeNanos / 1_000_000 else 0) < 15_000
+    }?.let { Triple(it.latitude, it.longitude, it.bearing.toDouble()) }
+
     fun freshGpsSpeed(): Float? = gpsSpeed?.takeIf { SystemClock.elapsedRealtime() - gpsAt < 5000 }
 
     private val listener = object : LocationListener {
