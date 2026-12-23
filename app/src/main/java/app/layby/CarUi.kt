@@ -110,6 +110,8 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private var fsCallback: WebChromeClient.CustomViewCallback? = null
     private var desktop = false
     private var lastWidth = 0
+    /** Too narrow to put the four mode buttons next to Layby's name and the clock in the home's header. */
+    private val narrowHome: Boolean get() = width > 0 && (width - paddingLeft - paddingRight) / resources.displayMetrics.density - SIDEBAR_DP < 760
 
     init {
         setBackgroundColor(BG)
@@ -986,13 +988,15 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
     private fun refreshModeSwitch(box: LinearLayout) {
         box.removeAllViews()
         val cur = shownMode()
+        // A narrow screen (the box marked "wide" = its own full row): the buttons share the row and get smaller.
+        val fill = box.tag == "row"
         for (m in app.layby.core.DriveModes.modes(!sectionOff("b:spaceship"))) box.addView(TextView(context).apply {
             text = when (m) { "home" -> tr("Home"); "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }
-            textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
-            setPadding(dp(16), dp(7), dp(16), dp(7))
+            textSize = if (fill) 14f else 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; maxLines = 1
+            setPadding(dp(if (fill) 6 else 16), dp(7), dp(if (fill) 6 else 16), dp(7))
             background = if (m == cur) rounded(0xFF3D7BFF.toInt(), dp(15).toFloat()) else null
             setOnClickListener { setDriveMode(m) }
-        })
+        }, if (fill) LinearLayout.LayoutParams(0, WRAP, 1f) else LinearLayout.LayoutParams(WRAP, WRAP))
     }
 
     private fun refreshModeSwitches() = modeSwitches.forEach { refreshModeSwitch(it) }
@@ -1233,11 +1237,14 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
                 setPadding(dp(12), dp(5), dp(12), dp(5)); background = rounded(if (isDriving) hp.drivingBg else hp.parkedBg, dp(99).toFloat())
             }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(14) })
             addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
-            // Home · Music · Cockpit · Clock, the same buttons as on the driving screen.
-            (homeSwitch.parent as? ViewGroup)?.removeView(homeSwitch); refreshModeSwitch(homeSwitch)
-            addView(homeSwitch, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(16) })
+            // Home · Music · Cockpit · Clock, the same buttons as on the driving screen: here on wide screens.
+            (homeSwitch.parent as? ViewGroup)?.removeView(homeSwitch)
+            homeSwitch.tag = if (narrowHome) "row" else null; refreshModeSwitch(homeSwitch)
+            if (!narrowHome) addView(homeSwitch, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(16) })
             addView(TextClock(c).apply { format24Hour = "HH:mm"; format12Hour = "HH:mm"; textSize = 28f; setTextColor(hp.text); setTypeface(typeface, Typeface.BOLD) })
         })
+        // Narrow or tall screens: the buttons get their own row under the header.
+        if (narrowHome) homeContent.addView(homeSwitch, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
 
         // What's playing, with its buttons, and the launchpad hint
         homeContent.addView(LinearLayout(c).apply {
