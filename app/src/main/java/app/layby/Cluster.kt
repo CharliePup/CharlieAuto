@@ -72,6 +72,7 @@ object NavInfo {
     }
 
     /** A made-up trip, only for the guide pictures taken on the emulator (CarSelfTestActivity). */
+    internal fun clearDemo() { if (current?.pkg == "demo") current = null }
     internal fun demo() {
         current = Step("demo", "250 m", "Turn left", null,
             app.layby.core.NavText.Trip("250 m", "Turn left onto the main road", "18 min", "12 km", "19:30"))

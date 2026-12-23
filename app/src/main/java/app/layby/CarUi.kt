@@ -950,7 +950,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             "music" -> { sceneMode = "music"; setDriving(true) }
             "clock" -> { sceneMode = "clock"; setDriving(true) }
             "clock-nav" -> { NavInfo.demo(); sceneMode = "clock"; setDriving(true) }
-            "clock-stops" -> { AheadFeed.demo(); Prefs.sp(context).edit().putBoolean(app.layby.core.DriveModes.widgetKey("stops"), true).apply(); sceneMode = "clock"; setDriving(true) }
+            "clock-stops" -> { NavInfo.clearDemo(); AheadFeed.demo(); Prefs.sp(context).edit().putBoolean(app.layby.core.DriveModes.widgetKey("stops"), true).apply(); sceneMode = "clock"; setDriving(true) }
             "split" -> { sceneSplit = true; showHome(); applySplit() }
             else -> showHome()
         }
