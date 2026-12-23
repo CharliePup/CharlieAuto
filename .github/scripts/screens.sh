@@ -12,11 +12,12 @@ a root >/dev/null; sleep 3
 a install -r -g "$APK"
 a shell settings put system system_locales en-US >/dev/null 2>&1
 a shell cmd uimode night yes >/dev/null 2>&1
+a shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 # no "isn't responding" boxes from the emulator's own apps
 # One-time notices (statistics, install check, set-up guide) would cover the pictures: tap them away first.
 dismiss() {
   for _ in 1 2 3; do
     a shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return
-    b=$(a shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E 'text="(OK|Later|LATER|Skip|SKIP|Not now|NOT NOW)"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1)
+    b=$(a shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E 'text="(Wait|OK|Later|LATER|Skip|SKIP|Not now|NOT NOW)"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1)
     [ -z "$b" ] && return
     set -- $(echo "$b" | grep -oE '[0-9]+')
     a shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 2

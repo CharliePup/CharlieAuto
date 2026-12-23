@@ -438,7 +438,6 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             web.canGoBack() -> web.goBack()
             else -> showHome()
         }
-        refreshModeSwitches()
     }
 
     /**
@@ -954,6 +953,7 @@ class CarUi(ctx: Context, private val withToolbar: Boolean = false) : FrameLayou
             "split" -> { sceneSplit = true; showHome(); applySplit() }
             else -> showHome()
         }
+        refreshModeSwitches()
     }
 
     /** Three buttons: the music bar, the cockpit's drive view, the calm clock. The chosen one is filled. */
