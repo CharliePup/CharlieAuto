@@ -1626,5 +1626,6 @@
  "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "في بعض الهواتف تأخذ الشاشة خلف المقود ما تحتاجه صفحة الويب. في الإعدادات › شاشة السيارة أوقف الشاشة خلف المقود (أو اضبط \"اطلب من السيارة: متوقف\")، وأوقف الخلفية المتحركة في التفضيلات، ثم أعد توصيل السيارة.",
  "Select all %1$s": "تحديد الكل (%1$s)",
  "Deselect these %1$s": "إلغاء تحديد هذه (%1$s)",
- "%1$s chosen": "تم اختيار %1$s"
+ "%1$s chosen": "تم اختيار %1$s",
+ "Layby: car screen not ready, reconnect the phone": "Layby: شاشة السيارة غير جاهزة، أعد توصيل الهاتف"
 }

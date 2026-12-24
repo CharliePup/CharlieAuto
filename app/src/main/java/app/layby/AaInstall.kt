@@ -244,8 +244,9 @@ object AaInstall {
             // From the fix results over 30 days (19 Dec 2026): Samsung 93/106 works; Pixel 2/35, Xiaomi 9/36,
             // Motorola 4/19, OPPO 2/11, OnePlus 1/8, Nothing 0/8, Nubia 0/7, realme 2/6: Shizuku first there.
             // 21 Dec 2026 (4.0.0 rollout, 4 days): Oukitel 0/6 installs (13 attempts), added.
-            b.any { it in setOf("google", "xiaomi", "redmi", "poco", "motorola", "oppo", "oneplus", "nothing", "nubia", "realme", "doogee", "oukitel") } -> 2
-            b.any { it in setOf("honor", "vivo") } -> 1
+            // 24 Dec 2026 (4 days): Honor 1/5 installs (0 of 9 with the phone's installer), Wheatek 0/2: added.
+            b.any { it in setOf("google", "xiaomi", "redmi", "poco", "motorola", "oppo", "oneplus", "nothing", "nubia", "realme", "doogee", "oukitel", "honor", "wheatek") } -> 2
+            b.any { it in setOf("vivo") } -> 1
             else -> 0
         }
     }

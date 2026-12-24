@@ -1626,5 +1626,6 @@
  "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "在某些手机上，方向盘后的屏幕会占用网页所需的资源。在“设置 › 车载屏幕”中关闭“方向盘后的屏幕”（或设为“请求车辆：关”），在“偏好设置”中关闭动态背景，然后重新连接汽车。",
  "Select all %1$s": "全选（%1$s）",
  "Deselect these %1$s": "取消选择这些（%1$s）",
- "%1$s chosen": "已选 %1$s 个"
+ "%1$s chosen": "已选 %1$s 个",
+ "Layby: car screen not ready, reconnect the phone": "Layby：车载屏幕尚未就绪，请重新连接手机"
 }

@@ -168,10 +168,20 @@ object CarController {
             presentation?.window?.decorView?.let { d -> d.post { d.requestLayout(); d.invalidate() }; d.postDelayed({ d.invalidate() }, 400) }
         } else {
             val dm = context.getSystemService(DisplayManager::class.java)
-            val created = dm.createVirtualDisplay(
+            // Android may refuse the off-screen display and return null (Samsung SM-S948B, Android 17, 22 Dec 2026): the
+            // clean-up below then called release() on null and Layby closed. Nothing is held yet, so just say so and
+            // wait for the next surface.
+            val created: VirtualDisplay? = dm.createVirtualDisplay(
                 "CarHub", container.width, container.height, newDpi, surface,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
             )
+            if (created == null) {
+                CarLog.error(context, "createVirtualDisplay", IllegalStateException("Android didn't create the car display"))
+                (owner as? androidx.car.app.Screen)?.carContext?.let { cc ->
+                    try { androidx.car.app.CarToast.makeText(cc, tr("Layby: car screen not ready, reconnect the phone"), androidx.car.app.CarToast.LENGTH_LONG).show() } catch (_: Throwable) {}
+                }
+                return
+            }
             display = created
             sessionStart = System.currentTimeMillis()
             TeamRadio.newSession()

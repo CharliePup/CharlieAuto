@@ -1626,5 +1626,6 @@
  "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "Na niektórych telefonach ekran za kierownicą zabiera to, czego potrzebuje strona. W Ustawienia › Ekran auta wyłącz Ekran za kierownicą (albo ustaw „Poproś auto: wył.”), wyłącz ruchome tło w Preferencjach i połącz auto ponownie.",
  "Select all %1$s": "Zaznacz wszystkie (%1$s)",
  "Deselect these %1$s": "Odznacz te (%1$s)",
- "%1$s chosen": "Wybrano: %1$s"
+ "%1$s chosen": "Wybrano: %1$s",
+ "Layby: car screen not ready, reconnect the phone": "Layby: ekran samochodu nie jest gotowy, podłącz telefon ponownie"
 }

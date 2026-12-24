@@ -3,6 +3,8 @@ package app.layby.tv
 import app.layby.tr
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
@@ -23,6 +25,7 @@ import android.widget.TextView
 import androidx.media3.common.C
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
+import app.layby.CarLog
 import app.layby.Images
 import app.layby.R
 import java.text.SimpleDateFormat
@@ -867,7 +870,22 @@ class TvView(ctx: Context, private val openWeb: (String, Boolean) -> Unit) : Fra
         addView(View(context).apply { background = rounded(ACCENT, dp(2).toFloat()) }, FrameLayout.LayoutParams((w * f).toInt(), MATCH))
     }
 
-    private fun text(t: String, size: Float, bold: Boolean = false, color: Int = TEXT) = TextView(context).apply {
+    /** Context with freshly loaded resources, made once the usual one fails to read a resource file (see [newText]). */
+    private var freshCtx: Context? = null
+
+    /**
+     * Pixel 11 Pro XL, Android 17, Live TV in the car (21 and 22 Dec 2026): Android couldn't find one of its resource
+     * files while making a text view ("File res/... not found") and Layby closed. Likely the phone's resources changed
+     * under the running app (a system, theme or browser-engine update). Retry with freshly loaded resources.
+     */
+    private fun newText(): TextView = freshCtx?.let { TextView(it) } ?: try { TextView(context) } catch (e: Resources.NotFoundException) {
+        CarLog.error(context, "TvView.text fresh resources", e)
+        val f = context.createConfigurationContext(Configuration(resources.configuration))
+        freshCtx = f
+        TextView(f)
+    }
+
+    private fun text(t: String, size: Float, bold: Boolean = false, color: Int = TEXT) = newText().apply {
         text = t; textSize = size; setTextColor(color)
         typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
     }
