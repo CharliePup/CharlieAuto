@@ -56,7 +56,7 @@ object Radio {
             try {
                 val c = URL("https://$s.api.radio-browser.info$path").openConnection() as HttpURLConnection
                 c.connectTimeout = 6000; c.readTimeout = 10000
-                c.setRequestProperty("User-Agent", "Layby (+https://getlayby.com)")
+                c.setRequestProperty("User-Agent", "CharlieAuto (+https://github.com/CharliePup/CharlieAuto)")
                 try {
                     if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
                     val t = c.inputStream.bufferedReader().readText()

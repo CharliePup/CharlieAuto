@@ -20,7 +20,6 @@ import androidx.appcompat.app.AppCompatActivity
 /** Phone screen: the launchpad for the car, and the settings (sign in to each service, send pages to the car, manage the list). */
 class MainActivity : AppCompatActivity() {
     companion object {
-        private const val KOFI = "https://ko-fi.com/macchinina"
         /** On the update notification: install straight away (AaInstall, as if from Google Play). */
         const val EXTRA_INSTALL_UPDATE = "install_update"
     }
@@ -223,10 +222,7 @@ class MainActivity : AppCompatActivity() {
         if (carUi == null) render()
         if (carUi == null && onPad) pad?.start()
         if (carUi == null && !onPad) { window.decorView.removeCallbacks(drivingWatch); window.decorView.post(drivingWatch) }
-        if (carUi == null) { showStatsNoticeOnce(); Stats.daily(this); Stats.flush(this) }
         if (carUi == null) Updates.check(this) { render() } // a quick look on GitHub, at most every 6 hours
-        if (carUi == null && !Sites.isFirstRun(this) && !WelcomeActivity.shouldShow(this) && !installerWarning()) Premium.maybeRemind(this)
-        if (carUi == null) Referral.refreshDaily(this)
     }
 
     /** Android Auto opens us on its own display; the phone screen is the default display. */
@@ -334,7 +330,7 @@ class MainActivity : AppCompatActivity() {
                     else addView(u.pill(tr("How to"), PhoneUi.BLUE) {
                         val l = L10n.lang.ifBlank { java.util.Locale.getDefault().language }.take(2)
                         val f = if (l in setOf("it", "de", "es", "fr", "pl", "tr", "ar")) "INSTALL.$l.md" else "INSTALL.md"
-                        openLink("https://github.com/macchinina/layby/blob/main/docs/$f")
+                        openLink("https://github.com/CharliePup/CharlieAuto/blob/main/docs/$f")
                     }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
                     addView(u.pill(tr("It works, hide"), PhoneUi.MUTED) {
                         getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean(hideKey, true).apply(); render()
@@ -342,16 +338,6 @@ class MainActivity : AppCompatActivity() {
                 })
             })
             list.addView(card, u.lp(4))
-        }
-
-        // Premium (5.0): a slim banner that stays until Premium is on, and its own section below.
-        if (!Premium.unlocked(this)) {
-            val card = u.card()
-            u.addRow(card, u.row(u.icon(res = R.drawable.ms_rocket, bg = PhoneUi.GREEN), tr("Layby Premium"),
-                Premium.cardLine() + " · " + tr("€5 once, or free with 2 friends"),
-                { startActivity(Intent(this, PremiumActivity::class.java)) },
-                u.pill(tr("Get it"), PhoneUi.GREEN, filled = true) { startActivity(Intent(this, PremiumActivity::class.java)) }))
-            list.addView(card, u.lp(12))
         }
 
         // A new version is out
@@ -378,9 +364,9 @@ class MainActivity : AppCompatActivity() {
         val kind = app.layby.core.CarKind.from(Prefs.sp(this).getString(app.layby.core.CarKind.PREF, null))
         u.addRow(yc, u.row(u.icon(res = if (kind.charging) R.drawable.ms_bolt else R.drawable.ms_local_gas, bg = PhoneUi.ACCENT), tr("What do you drive?"),
             when (kind) {
-                app.layby.core.CarKind.ELECTRIC -> tr("Electric · charging on the break screen, no fuel prices")
-                app.layby.core.CarKind.PLUG_IN -> tr("Plug-in hybrid · charging and fuel prices")
-                app.layby.core.CarKind.FUEL -> tr("Petrol, diesel, LPG or CNG · fuel prices, no charging")
+                app.layby.core.CarKind.ELECTRIC -> tr("Electric · charging on the break screen")
+                app.layby.core.CarKind.PLUG_IN -> tr("Plug-in hybrid · charging on the break screen")
+                app.layby.core.CarKind.FUEL -> tr("Petrol, diesel, LPG or CNG · no charging")
                 else -> tr("Not set · choose it: Layby shows different screens for electric and fuel cars")
             }, null))
         val kinds = listOf(app.layby.core.CarKind.ELECTRIC to tr("Electric"), app.layby.core.CarKind.PLUG_IN to tr("Plug-in"), app.layby.core.CarKind.FUEL to tr("Fuel"))
@@ -396,7 +382,7 @@ class MainActivity : AppCompatActivity() {
         // 5.0: what the car screen shows while driving (music bar, cockpit, clock) and the clock's pieces.
         val dm = app.layby.core.DriveModes.valid(Prefs.sp(this).getString(app.layby.core.DriveModes.PREF, null), Tiles.on(this, "b:spaceship"))
         u.addRow(yc, u.row(u.icon(res = R.drawable.ms_timer, bg = 0xFF263A5E.toInt()), tr("While driving"),
-            tr("Shows: %1\$s · music bar, cockpit or clock, with stops ahead, weather and music controls", when (dm) { "home" -> tr("Home"); "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }),
+            tr("Shows: %1\$s · music bar, cockpit or clock, with weather and music controls", when (dm) { "home" -> tr("Home"); "cockpit" -> tr("Cockpit"); "clock" -> tr("Clock"); else -> tr("Music") }),
             { startActivity(Intent(this, ClockScreenActivity::class.java)) }, u.chevron()))
         if (kind.charging) u.addRow(yc, u.row(u.icon(res = R.drawable.ms_bolt), tr("Charging details"),
             tr("Battery size, charging target and price, for the estimates"), { startActivity(Intent(this, PauseActivity::class.java)) }, u.chevron()))
@@ -505,40 +491,17 @@ class MainActivity : AppCompatActivity() {
                 Updates.check(this, force = true) { toast(tr("Layby %1\$s is available", it.version)) }
                 render()
             }))
-        val stats = Stats.isOn(this)
-        u.addRow(pref, u.row(u.icon(res = R.drawable.ms_shield, bg = 0xFF455A64.toInt()), tr("Anonymous usage statistics"),
-            if (stats) tr("On · which features and built-in services are used, car sessions, crashes, versions. No web addresses, titles, sign-ins or location.") else tr("Off · nothing is sent"), null,
-            u.pill(if (stats) tr("On") else tr("Off"), if (stats) PhoneUi.GREEN else PhoneUi.MUTED, filled = stats) { Stats.setOn(this, !stats); Stats.setNoticeShown(this); render() }))
         if (Tiles.on(this, "x:continue") && Tiles.on(this, "x:streaming")) u.addRow(pref, u.row(u.icon(res = R.drawable.ms_clear), tr("Clear “Continue watching”"), null, {
             WatchStore.clear(this); toast(tr("Cleared"))
         }))
         list.addView(pref)
-
-        // ---- Premium: its own clear place ----
-        list.addView(u.section(tr("Layby Premium")))
-        val pr = u.card()
-        if (Premium.unlocked(this)) u.addRow(pr, u.row(u.icon(res = R.drawable.ms_rocket, bg = PhoneUi.GREEN), tr("Premium is on"), tr("Thank you! Games, every cockpit, lyrics and music videos are unlocked."), null))
-        else {
-            u.addRow(pr, u.row(u.icon(res = R.drawable.ms_rocket, bg = 0xFF5A1050.toInt()), tr("Unlock Premium"),
-                tr("All games, every cockpit look, lyrics and music videos. Layby itself stays free."), null))
-            u.addRow(pr, LinearLayout(this).apply {
-                setPadding(u.dp(12), u.dp(2), u.dp(12), u.dp(12))
-                addView(u.pill(tr("Buy · €5 once"), PhoneUi.GREEN, filled = true) { startActivity(Intent(this@MainActivity, PremiumActivity::class.java)) },
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = u.dp(8) })
-                addView(u.pill(tr("Free: invite 2 friends"), PhoneUi.BLUE) { startActivity(Intent(this@MainActivity, PremiumActivity::class.java)) },
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            })
-        }
-        u.addRow(pr, u.row(u.icon(res = R.drawable.ms_rocket), tr("I have a code"), tr("Enter a Premium or invite code"),
-            { startActivity(Intent(this, PremiumActivity::class.java)) }, u.chevron()))
-        list.addView(pr)
 
         // ---- Backup and export ----
         list.addView(u.section(tr("Backup and export")))
         val bk = u.card()
         u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder, bg = PhoneUi.GREEN), tr("Export everything"),
             tr("Settings, services, tiles, teams, TV sources, the podcasts you follow and where you stopped, retro games and their saves, game progress and records, in one file. Sign-ins aren't included; on another phone, pick your music and photo folders again."), null,
-            u.pill(tr("Export"), PhoneUi.GREEN, filled = true) { saveBackup.launch("Layby-backup.zip") }))
+            u.pill(tr("Export"), PhoneUi.GREEN, filled = true) { saveBackup.launch("CharlieAuto-backup.zip") }))
         u.addRow(bk, u.row(u.icon(res = R.drawable.ms_folder), tr("Restore a backup"), tr("From a backup file. Layby restarts afterwards."),
             { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }, u.chevron()))
         list.addView(bk)
@@ -546,7 +509,7 @@ class MainActivity : AppCompatActivity() {
         // ---- Help ----
         list.addView(u.section(tr("Help")))
         val help = u.card()
-        u.addRow(help, u.row(u.icon(res = R.drawable.ms_list, bg = PhoneUi.ACCENT), tr("Questions and answers"), tr("Installing, the car screen, sound, Premium"),
+        u.addRow(help, u.row(u.icon(res = R.drawable.ms_list, bg = PhoneUi.ACCENT), tr("Questions and answers"), tr("Installing, the car screen, sound"),
             { startActivity(Intent(this, HelpActivity::class.java).putExtra("faq", true)) }, u.chevron()))
         u.addRow(help, u.row(u.icon(res = R.drawable.ms_web, bg = PhoneUi.BLUE), tr("Report a problem"),
             tr("Opens a GitHub issue with your Layby version, phone, Android and browser details filled in. Add what happened and a screenshot."),
@@ -562,9 +525,7 @@ class MainActivity : AppCompatActivity() {
         list.addView(u.section(tr("About")))
         val about = u.card()
         u.addRow(about, u.row(u.icon(res = R.drawable.ms_favorite, bg = 0xFFFF5E5B.toInt()), tr("Free, no ads"),
-            tr("If you'd like to say thanks, you can buy me a coffee."), { openLink(KOFI) }, u.pill(tr("Buy me a coffee"), PhoneUi.ACCENT, filled = true) { openLink(KOFI) }))
-        u.addRow(about, u.row(u.icon(res = R.drawable.ms_web), tr("Privacy details"), tr("Exactly what is and isn't collected"),
-            { openLink("https://github.com/macchinina/layby/blob/main/docs/PRIVACY.md") }, u.chevron()))
+            tr("No ads, no tracking, nothing locked. Based on the open-source app %1\$s.", ORIGINAL), { openLink("https://github.com/macchinina/layby") }, u.chevron()))
         u.addRow(about, u.row(u.icon(res = R.drawable.ms_order), tr("All versions"), tr("Release notes and downloads on GitHub"),
             { openLink(Updates.ALL_PAGE) }, u.chevron()))
         list.addView(about)
@@ -621,22 +582,6 @@ class MainActivity : AppCompatActivity() {
             .setOnDismissListener { if (!fixing && WelcomeActivity.shouldShow(this)) startActivity(Intent(this, WelcomeActivity::class.java)) }
             .show()
         return true
-    }
-
-    /** Once, after the update that added statistics: say what's collected, with a way to turn it off. */
-    private fun showStatsNoticeOnce() {
-        if (Stats.noticeShown(this) || Sites.isFirstRun(this)) return
-        AlertDialog.Builder(this)
-            .setTitle(tr("Anonymous usage statistics"))
-            .setMessage(tr("To see which features are used and fix what breaks, Layby now sends anonymous statistics: ") +
-                tr("which features and built-in services are opened, how long it's used on the car, crashes, and the app, ") +
-                tr("Android and phone version.\n\nNever sent: web addresses, what you watch, playlists, sign-ins, what you type, ") +
-                tr("or your location. You can change this any time in Help & settings."))
-            .setCancelable(false)
-            .setPositiveButton("OK") { _, _ -> Stats.setNoticeShown(this); Stats.daily(this) }
-            .setNegativeButton(tr("Turn off")) { _, _ -> Stats.setOn(this, false); Stats.setNoticeShown(this) }
-            .setNeutralButton(tr("Details")) { _, _ -> openLink("https://github.com/macchinina/layby/blob/main/docs/PRIVACY.md"); }
-            .show()
     }
 
     private fun openLink(url: String) {

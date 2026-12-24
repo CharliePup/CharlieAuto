@@ -21,22 +21,10 @@ import java.security.MessageDigest
 object Podcasts {
     class Found(val title: String, val author: String, val art: String, val feedUrl: String)
 
-    /** Apple's directory: title search, in your country's store. */
-    /** Podcast Index through Layby's server function; the key lives only on the server (503 until it's set). */
-    private const val INDEX_FN = "https://lbxoiugztewxuozsrwda.supabase.co/functions/v1/podcast-search"
-
-    /**
-     * Searches Apple's free directory and Podcast Index, Apple first, the same show only once. Either can be down:
-     * this fails only when both do.
-     */
+    /** Searches Apple's free directory, in your country's store; the same show only once. Fails when it can't be reached. */
     fun search(query: String, country: String = Radio.homeCountry()): List<Found> {
-        val q = URLEncoder.encode(query.trim(), "UTF-8")
-        var failed = 0
-        val apple = try { apple(q, country) } catch (_: Exception) { failed++; emptyList() }
-        val index = try { index(q) } catch (_: Exception) { failed++; emptyList() }
-        if (failed == 2) throw java.io.IOException("no directory")
         val seen = HashSet<String>()
-        return (apple + index).filter { f ->
+        return apple(URLEncoder.encode(query.trim(), "UTF-8"), country).filter { f ->
             seen.add("u:" + app.layby.core.Rss.feedKey(f.feedUrl)) and seen.add("t:" + (f.title + "|" + f.author).lowercase().trim())
         }.take(40)
     }
@@ -49,23 +37,6 @@ object Podcasts {
             val r = a.getJSONObject(i)
             val feed = r.optString("feedUrl").takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
             Found(r.optString("collectionName"), r.optString("artistName"), r.optString("artworkUrl600").ifBlank { r.optString("artworkUrl100") }, feed)
-        }
-    }
-
-    private fun index(q: String): List<Found> {
-        val conn = (URL("$INDEX_FN?q=$q").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000; readTimeout = 15_000
-            setRequestProperty("apikey", Premium.KEY) // the public app key: the server answers only Layby
-        }
-        val body = try {
-            if (conn.responseCode !in 200..299) throw java.io.IOException("index ${conn.responseCode}")
-            conn.inputStream.bufferedReader().use { it.readText() }
-        } finally { conn.disconnect() }
-        val a = JSONObject(body).optJSONArray("feeds") ?: return emptyList()
-        return (0 until a.length()).mapNotNull { i ->
-            val r = a.getJSONObject(i)
-            val feed = r.optString("feedUrl").takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
-            Found(r.optString("title"), r.optString("author"), r.optString("art").takeIf { it.startsWith("https://") }.orEmpty(), feed)
         }
     }
 
@@ -86,7 +57,7 @@ object Podcasts {
         while (true) {
             conn = (URL(target).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "Layby (+https://getlayby.com)")
+                setRequestProperty("User-Agent", "CharlieAuto (+https://github.com/CharliePup/CharlieAuto)")
                 old?.etag?.let { setRequestProperty("If-None-Match", it) }
                 old?.lastModified?.let { setRequestProperty("If-Modified-Since", it) }
             }

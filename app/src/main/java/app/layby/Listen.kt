@@ -65,7 +65,7 @@ object Listen {
     private fun player(c: Context): ExoPlayer = p ?: run {
         app = c.applicationContext
         Playback.register("listen") { pause() }
-        val http = androidx.media3.datasource.DefaultHttpDataSource.Factory().setUserAgent("Layby (+https://getlayby.com)").setAllowCrossProtocolRedirects(true)
+        val http = androidx.media3.datasource.DefaultHttpDataSource.Factory().setUserAgent("CharlieAuto (+https://github.com/CharliePup/CharlieAuto)").setAllowCrossProtocolRedirects(true)
         val source = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(androidx.media3.datasource.DefaultDataSource.Factory(app, http))
         MediaAudio.speech(ExoPlayer.Builder(app).setMediaSourceFactory(source)).setSeekBackIncrementMs(15_000).setSeekForwardIncrementMs(30_000)
             .build().also { it.addListener(listener); p = it }

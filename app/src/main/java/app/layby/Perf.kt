@@ -80,7 +80,7 @@ object Perf {
             appendLine(title)
             o.keys().forEach { k -> if (k != "at") appendLine("- $k: ${o.opt(k)}") }
         }
-        appendLine("Layby performance report")
+        appendLine("CharlieAuto performance report")
         appendLine("- phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
         appendLine("- WebView: ${Diagnostics.webViewVersion()}")
         appendLine("- games controller: ${GameDiag.summary()}")

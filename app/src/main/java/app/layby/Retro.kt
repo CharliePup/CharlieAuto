@@ -59,7 +59,7 @@ object Retro {
                 cur.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 }?.let { if (!cur.isNull(it)) size = cur.getLong(it) }
             }
         }
-        val safe = name.replace(Regex("""[/\\:*?"<>|]"""), "_").trimStart('.').take(120).ifBlank { "game" }
+        val safe = safeName(name)
         if (size > MAX_BYTES) return null to tr("%1\$s is too big for these consoles.", safe)
         val ext = safe.substringAfterLast('.', "").lowercase()
         if (ext !in EXT && ext != "zip") return null to tr("%1\$s isn't a game file the retro console can play.", safe)
@@ -72,6 +72,33 @@ object Retro {
             if (systemOf(out) == null) { out.delete(); null to tr("%1\$s isn't a game file the retro console can play.", safe) } else safe to null
         } catch (e: Exception) { out.delete(); null to tr("Couldn't add %1\$s.", safe) }
     }
+
+    /**
+     * Every game file in a folder the user picked, its subfolders included (a few levels down). Only the listing is
+     * read here; [import] copies them. A .zip is taken only when it's small enough to be one of these games.
+     */
+    fun inFolder(c: Context, tree: Uri): List<Uri> {
+        val out = ArrayList<Uri>()
+        fun walk(d: androidx.documentfile.provider.DocumentFile, depth: Int) {
+            for (f in d.listFiles()) {
+                if (out.size >= MAX_FOLDER) return
+                if (f.isDirectory) { if (depth < 6) walk(f, depth + 1); continue }
+                val ext = f.name?.substringAfterLast('.', "")?.lowercase() ?: continue
+                if ((ext in EXT || ext == "zip") && f.length() <= MAX_BYTES) out += f.uri
+            }
+        }
+        androidx.documentfile.provider.DocumentFile.fromTreeUri(c, tree)?.let { walk(it, 0) }
+        return out
+    }
+    const val MAX_FOLDER = 2000
+
+    /** Already in the library under this file name? A folder can then be added again to pick up only what's new. */
+    fun has(c: Context, uri: Uri): Boolean {
+        val name = androidx.documentfile.provider.DocumentFile.fromSingleUri(c, uri)?.name ?: return false
+        return File(dir(c), safeName(name)).exists()
+    }
+
+    private fun safeName(name: String) = name.replace(Regex("""[/\\:*?"<>|]"""), "_").trimStart('.').take(120).ifBlank { "game" }
 
     fun delete(c: Context, file: String) {
         File(dir(c), file).takeIf { it.parentFile == dir(c) }?.delete()

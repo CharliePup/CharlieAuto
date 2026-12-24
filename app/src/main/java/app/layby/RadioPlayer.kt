@@ -61,7 +61,7 @@ object RadioPlayer {
     private fun player(c: Context): ExoPlayer = playerOrNull ?: run {
         app = c.applicationContext
         val http = DefaultHttpDataSource.Factory()
-            .setUserAgent("Layby (+https://getlayby.com)")
+            .setUserAgent("CharlieAuto (+https://github.com/CharliePup/CharlieAuto)")
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(10_000).setReadTimeoutMs(20_000)
         Playback.register("radio") { pause() }
@@ -98,7 +98,6 @@ object RadioPlayer {
         p.setMediaItem(item); p.prepare(); p.play()
         Radio.played(app, s)
         History.add(app, "radio", s.id, s.name)
-        if (count) Stats.track(app, "feature_open", mapOf("feature" to "radio"))
         changed()
     }
 

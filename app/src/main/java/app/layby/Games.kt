@@ -31,63 +31,47 @@ data class Game(val id: String, val title: String, val blurb: String, val mode: 
         const val RETRO = "retro"   // a console pad: D-pad, A/B, L/R, Start/Select
 
         /** Groups on the phone's game picker, in this order. */
-        const val ONLINE = "online"; const val CARD = "card"; const val ARCADE = "arcade"; const val BOARD = "board"; const val CONSOLE = "console"
-        val GENRES = listOf(ONLINE, CARD, ARCADE, BOARD, CONSOLE)
-        fun genreTitle(g: String) = when (g) { ONLINE -> tr("Play online"); CARD -> tr("Card games"); BOARD -> tr("Board games"); CONSOLE -> tr("Retro console"); else -> tr("Arcade") }
+        const val CARD = "card"; const val ARCADE = "arcade"; const val BOARD = "board"; const val CONSOLE = "console"
+        val GENRES = listOf(CARD, ARCADE, BOARD, CONSOLE)
+        fun genreTitle(g: String) = when (g) { CARD -> tr("Card games"); BOARD -> tr("Board games"); CONSOLE -> tr("Retro console"); else -> tr("Arcade") }
     }
 }
 
 object Games {
     val ALL = listOf(
         // The flagship: first on the list and shown big at the top of the phone's game picker.
-        Game("kart", tr("Layby Grand Prix"), tr("Kart racing on 5 circuits. Cup, computer rivals, or online with up to 4 phones."), Game.TILT, 0xFFE4372E.toInt(), "🏁", Game.ARCADE),
-        Game("online", tr("Online · Four in a row"), tr("Challenge Layby players anywhere, live."), Game.DPAD, 0xFF5A1050.toInt(), "🔴", Game.ONLINE),
-        Game("onlinebriscola", tr("Online · Briscola"), tr("Briscola against a real person. Each hand on its own phone."), Game.CARDS, 0xFF2D6A4F.toInt(), "🃏", Game.ONLINE),
-        Game("burraco", tr("Burraco"), tr("The Italian rummy, for 2 or 4. Against the computer or online."), Game.CARDS, 0xFF7A1F3D.toInt(), "♠️", Game.CARD),
+        Game("kart", "Charlie Grand Prix", tr("Kart racing on 5 circuits. Quick race or cup, against the computer."), Game.TILT, 0xFFE4372E.toInt(), "🏁", Game.ARCADE),
+        Game("burraco", tr("Burraco"), tr("The Italian rummy, for 2 or 4, against the computer."), Game.CARDS, 0xFF7A1F3D.toInt(), "♠️", Game.CARD),
         Game("briscola", tr("Briscola"), tr("The Italian card game. Your hand is on the phone."), Game.CARDS, 0xFF1E6B3A.toInt(), "🪙", Game.CARD),
         Game("racer", tr("Tilt racer"), tr("Steer by turning the phone. A boost, B brake."), Game.TILT, 0xFFE94560.toInt(), "🏎️", Game.ARCADE),
         Game("frontline", tr("Frontline"), tr("Take the flags with your squad, 5 vs 5. Stick to move, A to shoot, B for a grenade."), Game.STICK, 0xFF4B5D2A.toInt(), "🎖️", Game.ARCADE),
         Game("tanks", tr("Tank duel"), tr("Stick to drive, A to fire. Crates give shields and triple shots. First to 5."), Game.STICK, 0xFF3C7A3A.toInt(), "💥", Game.ARCADE),
         Game("hockey", tr("Air hockey"), tr("First to 7. Stick moves your mallet, hold A to strike harder."), Game.STICK, 0xFF1B6FB8.toInt(), "🏒", Game.ARCADE),
         Game("sumo", tr("Bumper sumo"), tr("Push the other cars off the platform. Stick to drive, A to dash."), Game.STICK, 0xFFB8461B.toInt(), "🚙", Game.ARCADE),
-        Game("guesswho", tr("Who is it?"), tr("Ask yes/no questions to find the other player's secret face. Against the computer or online."), Game.CARDS, 0xFF6A2C91.toInt(), "🕵️", Game.BOARD),
+        Game("guesswho", tr("Who is it?"), tr("Ask yes/no questions to find the other player's secret face. Against the computer."), Game.CARDS, 0xFF6A2C91.toInt(), "🕵️", Game.BOARD),
         Game("fourrow", tr("Four in a row"), tr("Beat the computer. ◀ ▶ and A."), Game.DPAD, 0xFF1F3FA8.toInt(), "🟡", Game.BOARD),
         Game("chase", tr("Car Park Chase"), tr("Layby 8-bit: pick up every coin in the car park and dodge the wardens. A turbo turns the tables. D-pad to drive."), Game.DPAD, 0xFF2B3CFF.toInt(), "🅿️", Game.ARCADE),
         Game("snake", "Snake", tr("The classic. D-pad to turn."), Game.DPAD, 0xFF1D8A4A.toInt(), "🐍", Game.ARCADE),
-        Game("scores", tr("High scores"), tr("The world's best at Snake and Tilt racer: today, this week, month and year."), Game.DPAD, 0xFF8A6D00.toInt(), "🏆", Game.ARCADE),
         Game("retro", tr("Retro console"), tr("Your own NES, Game Boy and GBA games."), Game.RETRO, 0xFF4B2A8A.toInt(), "👾", Game.CONSOLE),
     )
     fun byId(id: String?) = ALL.firstOrNull { it.id == id }
 
     /** Who can play: shown under the game's name ("i") and on its start screen. */
     fun modes(g: Game): String = when (g.id) {
-        "kart" -> tr("1 player vs computer · online up to 4")
-        "online", "onlinebriscola" -> tr("1 vs 1 · a real person, online")
-        "burraco" -> tr("Vs computer, 2 vs 2 with a computer partner, or online for 2 or 4")
-        "guesswho" -> tr("1 vs computer · 1 vs 1 online")
+        "kart" -> tr("1 vs computer")
+        "burraco" -> tr("Vs computer, or 2 vs 2 with a computer partner")
+        "guesswho" -> tr("1 vs computer")
         "briscola", "tanks", "fourrow", "hockey" -> tr("1 vs computer")
         "frontline" -> tr("You and 4 computer teammates vs 5")
         "sumo" -> tr("You vs 3 computer cars")
-        "racer", "snake" -> tr("1 player · world high scores")
+        "racer", "snake" -> tr("1 player")
         "chase" -> tr("1 player · 8-bit")
-        "scores" -> tr("World high scores")
         "retro" -> tr("1 player · your own games")
         else -> ""
     }
 
     /** Games that open on a start screen (the others have their own first screen: a menu, a lobby, a list). */
     val TITLED = setOf("racer", "tanks", "snake", "chase", "fourrow", "frontline", "hockey", "sumo")
-    /** Games a friend can be asked to play (online). */
-    val PINGABLE = listOf("onlinebriscola", "online", "burraco", "kart", "guesswho")
-
-    /** Your name in the online lobby (letters, numbers and spaces, 3–16), and a random id that never changes. */
-    fun onlineName(c: Context): String = Prefs.sp(c).getString("online_name", null) ?: ("Player " + onlineId(c).takeLast(3).uppercase())
-    fun setOnlineName(c: Context, n: String) { Prefs.sp(c).edit().putString("online_name", n).apply(); Hub.nameChanged() }
-    fun cleanName(n: String): String? = n.trim().replace(Regex("\\s+"), " ").takeIf { it.length in 3..16 && it.all { ch -> ch.isLetterOrDigit() || ch == ' ' } }
-    fun onlineId(c: Context): String {
-        val sp = Prefs.sp(c)
-        return sp.getString("online_id", null) ?: ("p" + java.util.UUID.randomUUID().toString().replace("-", "").take(12)).also { sp.edit().putString("online_id", it).apply() }
-    }
 }
 
 /**
@@ -116,8 +100,6 @@ object GameInput {
         private set
     val stateListeners = mutableSetOf<() -> Unit>()
     var sendToCar: ((String) -> Unit)? = null
-    /** Set just before an online game starts with a friend: their online id, and whether we invite (true) or wait for their invite. */
-    var playWith: Pair<String, Boolean>? = null
 
     fun setPhoneState(json: String?) { phoneState = json; stateListeners.toList().forEach { it() } }
 
@@ -258,35 +240,17 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         }
     }
 
-    /** Shown instead of the list when a game can't start (Premium), until the list is opened again. */
+    /** Shown instead of the list when a game can't start, until the list is opened again. */
     private var lockMsg: String? = null
     /** Set when the locked thing isn't a game: the screen then carries its name and no games list. */
     private var lockTitle: String? = null
 
     fun clearLock() { if (lockMsg != null || lockTitle != null) { lockMsg = null; lockTitle = null; renderList() } }
 
-    fun showLocked(msg: String, title: String? = null) {
-        Premium.askOnPhone(context) // a tap on the phone leads straight to the Premium page
-        stopGame()
-        lockMsg = msg; lockTitle = title
-        renderList()
-    }
-
     fun play(g: Game) {
         val retro = g.mode == Game.RETRO
         if (!Tiles.on(context, if (retro) "b:retro" else "b:games")) return // turned off in Sections
-        val free = g.id == "scores" // looking at the boards isn't a game
-        if (retro && !Premium.unlocked(context)) {
-            showLocked(tr("The retro console is a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."), tr("Retro console"))
-            return
-        }
-        if (!retro && !free && !Premium.canPlay(context)) {
-            showLocked(tr("You've played today's free game.") + "\n\n" + tr("Games are a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium."))
-            return
-        }
         lockMsg = null; lockTitle = null
-        // The free game of the day counts only once you've really played (a minute), not for opening a game and leaving.
-        removeCallbacks(chargeFree); if (!retro && !free) postDelayed(chargeFree, 60_000)
         val w = web ?: WebView(context).also { v ->
             v.settings.javaScriptEnabled = true
             v.settings.domStorageEnabled = true
@@ -314,8 +278,6 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
             web?.evaluateJavascript("(typeof L!=='undefined'&&L.fromPhone)?(L.fromPhone($json),true):false") { r -> answered(r) }
         } }
         val enc = { s: String -> java.net.URLEncoder.encode(s, "UTF-8") }
-        val with = GameInput.playWith?.let { (id, host) -> "&with=${enc(id)}&host=${if (host) 1 else 0}" } ?: ""
-        GameInput.playWith = null
         Bridge.app = context.applicationContext
         Bridge.retroOn = false
         GameInput.setRetroSystem(null)
@@ -323,13 +285,11 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         val base = if (retro) "${RetroClient.ORIGIN}/assets/games/retro/retro.html" else "file:///android_asset/games/${g.id}.html"
         val title = if (g.id in Games.TITLED) "&title=1&tname=${enc(g.title)}&tmodes=${enc(Games.modes(g))}&tgo=${enc(tr("START"))}" +
             "&thint=${enc(tr("A on the phone, or tap START"))}" else ""
-        w.loadUrl("$base?lang=${L10n.lang}&pid=${Games.onlineId(context)}&name=${enc(Games.onlineName(context))}&me=${Friends.myCode(context)}$with$title")
-        Hub.setBusy(true)
+        w.loadUrl("$base?lang=${L10n.lang}&name=${enc(tr("You"))}$title")
         GameInput.listeners += inputListener
         GameInput.setGame(g)
         GameNotify.show(context, g)
         Net.main.postDelayed({ probePage() }, 2500)
-        Stats.track(context, "game_start", mapOf("game" to g.id))
     }
 
     /** Back: from a game to the list. False when already on the list. */
@@ -342,10 +302,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         stopGame(); return !wasRetro
     }
 
-    private val chargeFree = Runnable { Premium.useFreeGame(context) }
-
     fun stopGame() {
-        removeCallbacks(chargeFree)
         GameInput.setRetroSystem(null)
         // Online games say goodbye first, so the other player isn't left waiting.
         // On the main looper, not the view's queue: after a detach the view's queue never runs.
@@ -358,7 +315,6 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
         GameInput.owner = null
         GameInput.sendToCar = null
         GameInput.setPhoneState(null)
-        Hub.setBusy(false)
         if (GameInput.current != null) GameInput.setGame(null)
         GameNotify.hide(context)
     }
@@ -439,7 +395,7 @@ class GamesView(ctx: Context) : FrameLayout(ctx) {
 
     private object Bridge {
         @Volatile var app: Context? = null
-        @JavascriptInterface fun score(game: String, value: Int) { app?.let { Scores.submit(it, game, value) } }
+        @JavascriptInterface fun score(game: String, value: Int) {} // world high scores needed the original developer's server
         @JavascriptInterface fun roms(): String = app?.let { Retro.json(it) } ?: "[]"
         @JavascriptInterface fun saveState(file: String, b64: String) { app?.let { Retro.saveState(it, file, b64) } }
         @JavascriptInterface fun backupState(file: String) { app?.let { Retro.backupState(it, file) } }

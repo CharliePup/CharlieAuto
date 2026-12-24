@@ -8,7 +8,6 @@ enum class CarKind(val id: String) {
     UNSET("unset"), ELECTRIC("ev"), PLUG_IN("phev"), FUEL("fuel");
 
     val charging get() = this == ELECTRIC || this == PLUG_IN
-    val fuelPrices get() = this == PLUG_IN || this == FUEL
 
     companion object {
         const val PREF = "car_kind"

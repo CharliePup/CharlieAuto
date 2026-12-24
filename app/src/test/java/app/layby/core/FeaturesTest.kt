@@ -21,7 +21,6 @@ class FeaturesTest {
     }
     @Test fun carKind() {
         assertThat(CarKind.from("ev").charging).isTrue()
-        assertThat(CarKind.from("phev").fuelPrices).isTrue()
         assertThat(CarKind.from(null)).isEqualTo(CarKind.UNSET)
         assertThat(CarKind.suggest(electric = true, combustion = true)).isEqualTo(CarKind.PLUG_IN)
     }

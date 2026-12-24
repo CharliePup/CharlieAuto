@@ -20,7 +20,7 @@ object Prefs {
     private fun autoMiles(c: Context): Boolean {
         val now = android.os.SystemClock.elapsedRealtime()
         if (autoMilesAt == 0L || now - autoMilesAt > 60_000) {
-            autoMilesValue = WhereToWatch.autoCountry(c) in setOf("GB", "US", "LR", "MM", "IM", "JE", "GG", "GI", "PR")
+            autoMilesValue = homeCountry(c) in setOf("GB", "US", "LR", "MM", "IM", "JE", "GG", "GI", "PR")
             autoMilesAt = now
         }
         return autoMilesValue
@@ -33,4 +33,10 @@ object Prefs {
     fun simpleControls(c: Context): Boolean = sp(c).getBoolean("simple_controls", false)
     fun setSimpleControls(c: Context, on: Boolean) = sp(c).edit().putBoolean("simple_controls", on).apply()
     fun setCarScale(c: Context, v: Float) = sp(c).edit().putFloat("scale", v.coerceIn(0.6f, 1.5f)).apply()
+
+    /** The country of the phone's mobile network, else its region setting. */
+    private fun homeCountry(c: Context): String {
+        val net = try { c.getSystemService(android.telephony.TelephonyManager::class.java)?.networkCountryIso } catch (_: Exception) { null }
+        return (net?.takeIf { it.length == 2 } ?: java.util.Locale.getDefault().country).uppercase()
+    }
 }

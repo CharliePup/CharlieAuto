@@ -196,8 +196,8 @@ function statBar(label, v, x, y, w, col) {
 function menus(dt, A, B, d) {
   const u = H / 100, cx = W / 2;
   if (scr === 'main') {
-    const hasCup = !!L.load('kartcup'), items = [['quick', KT.quick, KT.quickD, '#ff4d6d'], ['cup', KT.cup, hasCup ? KT.cupCont : KT.cupD, '#ffd23f'], ['online', KT.online, KT.onlineD, '#5ff2ff']];
-    menuPick(3, d);
+    const hasCup = !!L.load('kartcup'), items = [['quick', KT.quick, KT.quickD, '#ff4d6d'], ['cup', KT.cup, hasCup ? KT.cupCont : KT.cupD, '#ffd23f']];
+    menuPick(items.length, d);
     // hero logo emblem
     const tg = ctx.createLinearGradient(0, u * 7, 0, u * 21);
     tg.addColorStop(0, '#fff7b8'); tg.addColorStop(0.5, '#ffd23f'); tg.addColorStop(1, '#f08a18');

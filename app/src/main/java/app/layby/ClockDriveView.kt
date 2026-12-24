@@ -178,8 +178,6 @@ class ClockDriveView(
         date.visibility = if (widget("date")) VISIBLE else GONE
         val wantWeather = widget("weather")
         if (wantWeather != weatherOn) { if (wantWeather) CockpitData.start(context, true) else CockpitData.stop(true); weatherOn = wantWeather }
-        val wantStops = widget("stops") // the GPS course, for what is ahead
-        if (wantStops != stopsOn) { if (wantStops) CockpitData.start(context, false) else CockpitData.stop(false); stopsOn = wantStops }
         val photoUri = sp.getString(DriveModes.PHOTO, null)
         bgKind = DriveModes.bg(sp.getString(DriveModes.BG, null), photoUri != null)
         val color = sp.getInt(DriveModes.COLOR, DriveModes.COLORS[0])
@@ -220,24 +218,11 @@ class ClockDriveView(
         // The navigation app on the phone (Google Maps, Waze; needs notification access): next turn and trip.
         val step = if (widget("nav")) NavInfo.current else null
         val nowNav = step != null && (step.title.isNotBlank() || step.text.isNotBlank())
-        val stopsList = if (!nowNav && widget("stops")) { AheadFeed.tick(c); AheadFeed.shown() } else emptyList()
-        val twoCols = nowNav || stopsList.isNotEmpty()
+        val twoCols = nowNav
         if (twoCols != navigating) { navigating = twoCols; requestLayout() }
         rightCol.visibility = if (twoCols) VISIBLE else GONE
         placeMusic(twoCols)
-        if (stopsList.isNotEmpty()) {
-            stopsLabel.text = tr("Ahead")
-            stopRows.forEachIndexed { i, tv ->
-                val s = stopsList.getOrNull(i)
-                tv.visibility = if (s == null) GONE else VISIBLE
-                if (s != null) {
-                    val km = if (Prefs.miles(c)) "%.1f mi".format(Locale.getDefault(), s.km * 0.621371) else "%.1f km".format(Locale.getDefault(), s.km)
-                    val price = s.stop.price?.let { " · " + "%.3f".format(Locale.getDefault(), it) + " " + Fuel.unit(Fuel.kind(c)) }.orEmpty()
-                    tv.text = (if (s.stop.motorway) "🅿  " + tr("Service area") + ": " else "⛽  ") + s.stop.title + " · " + km + price
-                }
-            }
-            stopsCard.visibility = VISIBLE
-        } else stopsCard.visibility = GONE
+        stopsCard.visibility = GONE
         if (step != null && nowNav) {
             val t = step.trip
             navDist.text = t.nextDistance ?: step.title

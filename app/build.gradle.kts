@@ -8,25 +8,26 @@ android {
     namespace = "app.layby"
     compileSdk = 35
 
+    buildFeatures { buildConfig = true }
     testOptions { unitTests.isReturnDefaultValues = true }
 
     defaultConfig {
-        applicationId = "app.layby"
+        applicationId = "com.charliepup.charlieauto"
         minSdk = 26
         targetSdk = 35
-        versionCode = 140
-        versionName = "5.0.0"
+        versionCode = 1000
+        versionName = "1.0.0"
     }
 
-    // Release signing: the key is never stored in the repository. GitHub Actions passes it in from
-    // repository secrets (see docs/RELEASING.md). Without it, release builds fall back to the debug key.
+    // Release signing: the key is never stored in the repository. GitHub Actions restores it from the one secret
+    // SIGNING_KEY (the key file, base64). The password only wraps that file, so it isn't a secret by itself.
     val keystore = System.getenv("LAYBY_KEYSTORE")
     signingConfigs {
         if (keystore != null) create("release") {
             storeFile = file(keystore)
-            storePassword = System.getenv("LAYBY_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("LAYBY_KEY_ALIAS")
-            keyPassword = System.getenv("LAYBY_KEY_PASSWORD")
+            storePassword = "charlieauto"
+            keyAlias = "charlieauto"
+            keyPassword = "charlieauto"
         }
     }
     buildTypes {

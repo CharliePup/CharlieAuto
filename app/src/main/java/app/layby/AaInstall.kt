@@ -38,7 +38,6 @@ object AaInstall {
             a.runOnUiThread {
                 if (a.isFinishing || a.isDestroyed) return@runOnUiThread
                 if (f == null) {
-                    if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "prepare"))
                     Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show(); return@runOnUiThread
                 }
                 install(a, f, isFix)
@@ -95,7 +94,6 @@ object AaInstall {
         // The provider's authority is fixed when Layby is built ("app.layby.files"); an installer that renames the
         // package (e.g. app.layby.aaai) changes packageName but not the authority, so ask Android for the real one.
         val uri = fileUri(a, f) ?: run {
-            if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "provider"))
             Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show()
             return
         }
@@ -113,10 +111,8 @@ object AaInstall {
         val now = System.currentTimeMillis()
         sp.edit().putLong("aa_fix_at", nextAttempt(sp.getLong("aa_fix_at", 0L), if (isFix) Step.FIX_OPENED else Step.UPDATE_OPENED, now))
             .putBoolean("aa_fix_cancelled", false).apply()
-        if (isFix) Stats.track(a, "aa_fix_start", mapOf("installer" to installerKind(a)))
         try { a.startActivityForResult(i, REQ_INSTALL) } catch (e: Exception) {
             sp.edit().putLong("aa_fix_at", nextAttempt(sp.getLong("aa_fix_at", 0L), Step.OPEN_FAILED, now)).apply()
-            if (isFix) Stats.track(a, "aa_fix_error", mapOf("stage" to "launch"))
             Toast.makeText(a, tr("Couldn't prepare the install. Try again."), Toast.LENGTH_LONG).show()
         }
     }
@@ -148,8 +144,6 @@ object AaInstall {
         sp.edit().putLong("aa_fix_at", nextAttempt(at, step, System.currentTimeMillis()))
             .putBoolean("aa_fix_cancelled", at > 0L && step == Step.CANCELLED).apply()
         if (at > 0L) {
-            if (step == Step.CANCELLED) Stats.track(a, "aa_fix_cancelled", emptyMap())
-            else Stats.track(a, "aa_fix_error", mapOf("stage" to "install"))
         }
         if (step == Step.INSTALL_FAILED) Toast.makeText(a, tr("Android couldn't install Layby. Try again, or use one of the other methods."), Toast.LENGTH_LONG).show()
     }
@@ -172,8 +166,6 @@ object AaInstall {
         val ok = Diagnostics.installerLooksOk(Diagnostics.installer(c))
         if (!shouldConfirm(done, sp.getLong("aa_fix_confirmed", 0L), ok, shown = true)) return
         sp.edit().putLong("aa_fix_confirmed", done).putBoolean("aa_next_step", false).putBoolean("aa_confirmed_card", true).apply()
-        Stats.track(c, "aa_fix_confirmed", mapOf("installer" to installerKind(c),
-            "hours_after_fix" to ((System.currentTimeMillis() - done) / 3_600_000L).coerceIn(0L, 720L)))
     }
     fun confirmedCardPending(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("aa_confirmed_card", false)
     fun confirmedCardDone(c: Context) = c.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("aa_confirmed_card", false).apply()
@@ -213,7 +205,6 @@ object AaInstall {
         sp.edit().putLong("aa_fix_reported", at).putLong("aa_fix_done", at) // the reinstall completed: kept for aa_fix_confirmed
             .putInt("aa_fix_fails", nextFails(sp.getInt("aa_fix_fails", 0), ok)).apply()
         if (ok) sp.edit().putBoolean("aa_next_step", true).apply()
-        Stats.track(c, "aa_fix_result", mapOf("ok" to ok, "installer" to installerKind(c)))
     }
 
     /**

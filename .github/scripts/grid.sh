@@ -3,8 +3,8 @@
 # car_session_start sizes, Dec 2026) and checks sidebar buttons, taps, swipes and home tiles at each one
 # (CarSelfTestActivity). Pictures and a summary come out as the "car-screens" artifact. Any FAIL fails the job.
 set -u
-APK=$(ls Layby-*.apk | head -1)
-PKG=app.layby
+APK=$(ls CharlieAuto-*.apk | head -1)
+PKG=com.charliepup.charlieauto
 a() { timeout 90 adb "$@"; }
 mkdir -p grid
 a root >/dev/null; sleep 3
@@ -47,7 +47,7 @@ for c in "${cases[@]}"; do
   extra=()
   [ -n "${5:-}" ] && extra+=(--eia margins "$5")
   [ -n "${6:-}" ] && extra+=(--eia area "$6")
-  a shell am start -W -n "$PKG/.CarSelfTestActivity" --es name "$1" --ei w "$2" --ei h "$3" --ei dpi "$4" "${extra[@]}" >/dev/null
+  a shell am start -W -n "$PKG/app.layby.CarSelfTestActivity" --es name "$1" --ei w "$2" --ei h "$3" --ei dpi "$4" "${extra[@]}" >/dev/null
   sleep 7
 done
 a pull "/sdcard/Android/data/$PKG/files/grid/." grid/ >/dev/null 2>&1 || echo "::warning::No pictures"

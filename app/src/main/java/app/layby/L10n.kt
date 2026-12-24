@@ -56,5 +56,11 @@ object L10n {
 /** Translated text. With [args], the text has %1$s, %2$s… placeholders. */
 fun tr(s: String, vararg args: Any?): String {
     val t = L10n.t(s)
-    return if (args.isEmpty()) t else try { String.format(t, *args) } catch (e: Exception) { String.format(s, *args) }
+    val out = if (args.isEmpty()) t else try { String.format(t, *args) } catch (e: Exception) { String.format(s, *args) }
+    // The app's name in one place: the texts and translations keep the original's, so its updates merge cleanly.
+    return out.replace("Layby", APP_NAME).replace(ORIGINAL, "Layby")
 }
+
+const val APP_NAME = "CharlieAuto"
+/** Stands for the original app's real name inside a [tr] text, where "Layby" would become [APP_NAME]. */
+const val ORIGINAL = "\u0001"

@@ -46,7 +46,6 @@ object Pause {
     private fun set(c: Context, at: Long) {
         Prefs.sp(c).edit().putLong(ENDS, at).apply()
         alarm(c, at)
-        Stats.track(c, "feature_open", mapOf("feature" to "break_timer"))
     }
 
     private fun alarm(c: Context, at: Long) {

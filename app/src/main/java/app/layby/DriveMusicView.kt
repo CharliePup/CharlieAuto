@@ -240,7 +240,7 @@ class DriveMusicView(ctx: Context, private val ui: CarUi) : FrameLayout(ctx) {
         }
         player.visibility = VISIBLE; message.visibility = GONE
         if (o != null) {
-            source.text = "Layby"
+            source.text = APP_NAME
             title.text = o.title; artist.text = o.subtitle
             setProgress(o.positionMs, o.durationMs); seek.isEnabled = false
             playBtn.setImageResource(if (o.playing) R.drawable.ms_pause else R.drawable.ms_play)

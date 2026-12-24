@@ -38,7 +38,7 @@ object MediaServers {
         ?: java.util.UUID.randomUUID().toString().also { Prefs.sp(c).edit().putString("media_device_id", it).apply() }
 
     private fun authHeader(c: Context, token: String? = null) =
-        "MediaBrowser Client=\"Layby\", Device=\"${Build.MODEL.replace("\"", "")}\", DeviceId=\"${deviceId(c)}\", Version=\"${Updates.current(c)}\"" + (token?.let { ", Token=\"$it\"" } ?: "")
+        "MediaBrowser Client=\"CharlieAuto\", Device=\"${Build.MODEL.replace("\"", "")}\", DeviceId=\"${deviceId(c)}\", Version=\"${Updates.current(c)}\"" + (token?.let { ", Token=\"$it\"" } ?: "")
 
     /** "nas.local:8096" → "http://nas.local:8096"; no trailing slash. */
     fun normalise(address: String): String {
@@ -158,7 +158,7 @@ object Plex {
             requestMethod = method; connectTimeout = 8_000; readTimeout = 15_000
             setRequestProperty("Accept", "application/json")
             setRequestProperty("X-Plex-Client-Identifier", MediaServers.clientId(c))
-            setRequestProperty("X-Plex-Product", "Layby"); setRequestProperty("X-Plex-Version", Updates.current(c))
+            setRequestProperty("X-Plex-Product", APP_NAME); setRequestProperty("X-Plex-Version", Updates.current(c))
             setRequestProperty("X-Plex-Device", Build.MODEL); setRequestProperty("X-Plex-Platform", "Android")
             token?.let { setRequestProperty("X-Plex-Token", it) }
         }

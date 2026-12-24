@@ -1,10 +1,10 @@
-# Cómo instalar Layby
+# Cómo instalar CharlieAuto
 
 **Otros idiomas:** [English](INSTALL.md) · [Italiano](INSTALL.it.md) · [Français](INSTALL.fr.md) · [Deutsch](INSTALL.de.md) · [Polski](INSTALL.pl.md) · [Türkçe](INSTALL.tr.md) · [العربية](INSTALL.ar.md)
 
-Esta guía te acompaña paso a paso: desde preparar el móvil hasta ver Layby en la pantalla del coche. Se tarda unos 10 minutos.
+Esta guía te acompaña paso a paso: desde preparar el móvil hasta ver CharlieAuto en la pantalla del coche. Se tarda unos 10 minutos.
 
-> **Solo con el coche parado.** Layby oculta los vídeos y las páginas web en cuanto el coche se mueve (el sonido sigue). No se puede desactivar: es a propósito.
+> **Solo con el coche parado.** CharlieAuto oculta los vídeos y las páginas web en cuanto el coche se mueve (el sonido sigue). No se puede desactivar: es a propósito.
 
 ---
 
@@ -12,11 +12,11 @@ Esta guía te acompaña paso a paso: desde preparar el móvil hasta ver Layby en
 
 - Un móvil con **Android 8.0 o posterior** y **Android Auto** (con cable o inalámbrico).
 - Conexión a internet para descargar el archivo (unos 25 MB).
-- Una app "instaladora" que haga que Android Auto acepte Layby (ver paso 2). Las más usadas son **AA Enabler**, **UnknownAuto** y **KingInstaller**.
+- Una app "instaladora" que haga que Android Auto acepte CharlieAuto (ver paso 2). Las más usadas son **AA Enabler**, **UnknownAuto** y **KingInstaller**.
 
 ### ¿Por qué hace falta un instalador especial?
 
-Android Auto solo muestra las apps que parecen instaladas desde Play Store. Layby no está en Play Store (Google no acepta por ahora apps de vídeo y web para Android Auto en móviles). Si instalas el archivo tocándolo sin más, Layby funciona en el móvil pero **no aparece en el coche**. Los instaladores de arriba la instalan de forma que Android Auto la acepte.
+Android Auto solo muestra las apps que parecen instaladas desde Play Store. CharlieAuto no está en Play Store (Google no acepta por ahora apps de vídeo y web para Android Auto en móviles). Si instalas el archivo tocándolo sin más, CharlieAuto funciona en el móvil pero **no aparece en el coche**. Los instaladores de arriba la instalan de forma que Android Auto la acepte.
 
 ---
 
@@ -50,24 +50,24 @@ Búscalo en Play Store o en la web de su desarrollador e instálalo como cualqui
 
 ---
 
-## Paso 3 · Descarga Layby
+## Paso 3 · Descarga CharlieAuto
 
-En el móvil, abre este enlace: **[Descargar la última versión de Layby](https://github.com/macchinina/layby/releases/latest/download/Layby.apk)**
+En el móvil, abre este enlace: **[Descargar la última versión de CharlieAuto](https://github.com/CharliePup/CharlieAuto/releases/latest/download/CharlieAuto.apk)**
 
-O ve a la página [Releases](https://github.com/macchinina/layby/releases/latest) y toca **Layby.apk**.
+O ve a la página [Releases](https://github.com/CharliePup/CharlieAuto/releases/latest) y toca **CharlieAuto.apk**.
 
 - Espera a que la descarga **termine** (unos 25 MB) antes de abrirla.
 - Si Chrome avisa de que el archivo "puede ser dañino", toca **Descargar de todos modos**: es el aviso estándar para cualquier archivo APK.
 
 ---
 
-## Paso 4 · Instala Layby con el instalador
+## Paso 4 · Instala CharlieAuto con el instalador
 
 1. Abre el instalador que elegiste (AA Enabler, UnknownAuto o KingInstaller).
-2. Elige **Layby.apk** en la carpeta **Descargas**.
+2. Elige **CharlieAuto.apk** en la carpeta **Descargas**.
 3. Confirma la instalación.
 
-Si **Google Play Protect** dice "App no segura" o "App desconocida", toca **Más detalles** › **Instalar de todos modos**. Pasa con todas las apps que no vienen de Play Store. Layby es de código abierto: todo su código está aquí en GitHub.
+Si **Google Play Protect** dice "App no segura" o "App desconocida", toca **Más detalles** › **Instalar de todos modos**. Pasa con todas las apps que no vienen de Play Store. CharlieAuto es de código abierto: todo su código está aquí en GitHub.
 
 ---
 
@@ -83,19 +83,19 @@ Si **Google Play Protect** dice "App no segura" o "App desconocida", toca **Más
 
 ---
 
-## Paso 6 · Haz que Layby aparezca en el coche
+## Paso 6 · Haz que CharlieAuto aparezca en el coche
 
 1. En los mismos ajustes de Android Auto, toca **Personalizar menú de aplicaciones**.
-2. Marca **Layby** y, si quieres, súbela arriba.
+2. Marca **CharlieAuto** y, si quieres, súbela arriba.
 3. Conecta el móvil al coche (o vuelve a conectarlo si ya lo estaba).
 
 ---
 
 ## Paso 7 · Primera configuración en el móvil
 
-Abre **Layby en el móvil**. Está en español si el móvil está en español; puedes cambiar el idioma en **Ayuda y ajustes** › **Idioma**.
+Abre **CharlieAuto en el móvil**. Está en español si el móvil está en español; puedes cambiar el idioma en **Ayuda y ajustes** › **Idioma**.
 
-1. **Servicios de streaming:** la primera vez, Layby muestra los servicios de tu país. Toca **Añadir** junto a los que uses (más adelante: **Editar servicios de streaming**).
+1. **Servicios de streaming:** la primera vez, CharlieAuto muestra los servicios de tu país. Toca **Añadir** junto a los que uses (más adelante: **Editar servicios de streaming**).
 2. **Inicia sesión una sola vez** en cada servicio desde el móvil: el coche usa las mismas sesiones.
 3. Opcional:
    - **Letras de Spotify en el coche:** en **Ayuda y ajustes** activa **Letras de Spotify en el coche** y concede el "acceso a notificaciones".
@@ -103,49 +103,49 @@ Abre **Layby en el móvil**. Está en español si el móvil está en español; p
    - **Mis equipos:** elige equipos o competiciones (fútbol, F1, NBA…) para ver sus próximos partidos en el coche.
    - **Sonido e imagen sincronizados:** si en el coche el sonido llega antes que la imagen, pon un pequeño retraso en **Ayuda y ajustes**.
 
-¡Listo! En el coche, parado, abre **Layby** desde el menú de apps de Android Auto.
+¡Listo! En el coche, parado, abre **CharlieAuto** desde el menú de apps de Android Auto.
 
 ---
 
 ## Actualizaciones
 
-- Layby te avisa cuando sale una versión nueva.
+- CharlieAuto te avisa cuando sale una versión nueva.
 - Instala la actualización **con el mismo instalador** (AA Enabler, UnknownAuto o KingInstaller), encima de la versión que ya tienes.
 - **No desinstales antes**, o perderás las sesiones y los ajustes. Todas las versiones están firmadas con la misma clave, así que se instalan una encima de otra.
-- No uses apps como Obtainium para actualizar: Android Auto ocultaría Layby.
+- No uses apps como Obtainium para actualizar: Android Auto ocultaría CharlieAuto.
 - ¿Quieres probar las novedades antes? Activa **Ayuda y ajustes** › **Versiones beta**.
 
 ---
 
 ## Problemas frecuentes
 
-**Layby no aparece en Android Auto**
+**CharlieAuto no aparece en Android Auto**
 - Comprueba que está marcada en *Personalizar menú de aplicaciones* (paso 6).
-- En Layby › **Ayuda y ajustes**, mira arriba: si pone **Android Auto podría ocultar Layby**, no se instaló de la forma correcta.
-- En ese caso: desinstala Layby, ve a Ajustes › Aplicaciones › Android Auto › Almacenamiento y toca **Borrar caché**, y vuelve a instalarla con el instalador (paso 4). Si sigue sin aparecer, prueba **KingInstaller**.
+- En CharlieAuto › **Ayuda y ajustes**, mira arriba: si pone **Android Auto podría ocultar CharlieAuto**, no se instaló de la forma correcta.
+- En ese caso: desinstala CharlieAuto, ve a Ajustes › Aplicaciones › Android Auto › Almacenamiento y toca **Borrar caché**, y vuelve a instalarla con el instalador (paso 4). Si sigue sin aparecer, prueba **KingInstaller**.
 
 **"Error al analizar el paquete" / "Android no puede analizar este APK"**
 El archivo está incompleto. Descárgalo de nuevo, espera a que termine (unos 25 MB) y ábrelo desde la carpeta Descargas.
 
 **Hay sonido pero la pantalla está negra**
-Abre Layby una vez en el móvil y vuelve a conectar el coche.
+Abre CharlieAuto una vez en el móvil y vuelve a conectar el coche.
 
 **La imagen desaparece cuando arranco**
 Es a propósito: la imagen solo se ve con el coche parado. El sonido y los botones del volante siguen funcionando.
 
 **Un servicio no se reproduce o va en baja calidad**
-Algunos servicios limitan la reproducción dentro de las apps. No depende de Layby.
+Algunos servicios limitan la reproducción dentro de las apps. No depende de CharlieAuto.
 
 **Mi coche no tiene pantalla táctil (solo mando giratorio o touchpad)**
-Activa **Ayuda y ajustes** › **Controles sencillos** en Layby en el móvil y vuelve a abrir Layby en el coche: usará los menús de Android Auto y cuatro botones grandes a los que llega el mando. Es una novedad de la beta 3.1: primero activa **Ayuda y ajustes** › **Versiones beta** y actualiza. Los juegos y el Modo nave espacial siguen necesitando pantalla táctil.
+Activa **Ayuda y ajustes** › **Controles sencillos** en CharlieAuto en el móvil y vuelve a abrir CharlieAuto en el coche: usará los menús de Android Auto y cuatro botones grandes a los que llega el mando. Es una novedad de la beta 3.1: primero activa **Ayuda y ajustes** › **Versiones beta** y actualiza. Los juegos y el Modo nave espacial siguen necesitando pantalla táctil.
 
-**Layby se ha cerrado sola**
-Ábrela en el móvil: muestra el error con el botón **Copiar el error**. Pégalo en una [incidencia de GitHub](https://github.com/macchinina/layby/issues), o usa **Ayuda y ajustes** › **Informar de un problema**, que rellena por ti los datos del móvil.
+**CharlieAuto se ha cerrado sola**
+Ábrela en el móvil: muestra el error con el botón **Copiar el error**. Pégalo en una [incidencia de GitHub](https://github.com/CharliePup/CharlieAuto/issues), o usa **Ayuda y ajustes** › **Informar de un problema**, que rellena por ti los datos del móvil.
 
 ---
 
 ## Privacidad
 
-Layby es gratis, no tiene anuncios y no necesita cuenta. Envía estadísticas de uso **anónimas** (sin nombre, email ni dirección IP), que puedes desactivar en **Ayuda y ajustes**. Los detalles están en la [página de privacidad](PRIVACY.md) (en inglés).
+CharlieAuto es gratis, no tiene anuncios y no necesita cuenta. Envía estadísticas de uso **anónimas** (sin nombre, email ni dirección IP), que puedes desactivar en **Ayuda y ajustes**. Los detalles están en la [página de privacidad](PRIVACY.md) (en inglés).
 
-¿Te gusta Layby? Puedes invitarme a un café en [Ko-fi](https://ko-fi.com/macchinina), pero seguirá siendo gratis de todos modos.
+¿Te gusta CharlieAuto? Puedes invitarme a un café en [Ko-fi](https://ko-fi.com/macchinina), pero seguirá siendo gratis de todos modos.

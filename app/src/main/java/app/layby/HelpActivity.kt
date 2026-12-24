@@ -20,7 +20,6 @@ import java.util.zip.ZipOutputStream
  * problem with the details we need, beta versions, and backing up / restoring your settings.
  */
 class HelpActivity : AppCompatActivity() {
-    private companion object { const val KOFI = "https://ko-fi.com/macchinina" }
     private lateinit var ui: PhoneUi
     private lateinit var page: android.widget.LinearLayout
 
@@ -91,7 +90,6 @@ class HelpActivity : AppCompatActivity() {
             "The skip button jumps in the video instead of the next one" to "In Settings › Car screen › Next/previous buttons in videos, choose \"Next video\". It works on YouTube; other sites keep jumping 30 seconds.",
             "A Live TV channel doesn't play" to "Playlists change often. If a source stops working, the next one takes over by itself; check them in Explore › IPTV playlists. Some channels only work in their own country.",
             "A streaming service doesn't play" to "Some services limit playback inside apps like Layby. In Your services, tap the service › Reset sign-in, then sign in again.",
-            "How do I get Layby Premium?" to "Buy it once for €5 in Layby's Ko-fi shop: the code arrives by email; enter it in Layby Premium. Or get it free: share your invite code from Layby Premium, and when 2 friends have used it and opened Layby on their car, Premium unlocks.",
         ).forEach { (t, d) -> u.addRow(steps, u.row(null, tr(t), tr(d))) }
         page.addView(steps)
 
@@ -181,20 +179,12 @@ class HelpActivity : AppCompatActivity() {
         }
 
 
-        // ---- Premium ----
-        val pr = u.card()
-        u.addRow(pr, u.row(u.icon(res = R.drawable.ms_rocket, bg = if (Premium.unlocked(this)) PhoneUi.GREEN else 0xFF5A1050.toInt()), tr("Layby Premium"),
-            if (Premium.unlocked(this)) tr("On · thank you!") else tr("Games, Spaceship mode, lyrics and music videos: €5 once, or invite 2 friends"),
-            { startActivity(Intent(this, PremiumActivity::class.java)) }, u.chevron()))
-        page.addView(pr)
-
         // ---- On the car ----
         page.addView(u.section(tr("On the car")))
         val st = u.card()
         val lyricsOn = NowPlaying.hasAccess(this)
         u.addRow(st, u.row(u.icon(res = R.drawable.ms_lyrics, bg = 0xFF1DB954.toInt()), tr("Music on the car"),
-            if (lyricsOn && Premium.spotifyExtrasIncluded(this)) tr("On · Spotify player, lyrics for Spotify, YouTube Music, Amazon Music…, music videos")
-            else if (lyricsOn) tr("On · Spotify player on the car. Lyrics and music videos come with Layby Premium")
+            if (lyricsOn) tr("On · Spotify player, lyrics for Spotify, YouTube Music, Amazon Music…, music videos")
             else tr("Tap to allow “notification access”, so Layby can follow what Spotify, YouTube Music or Amazon Music plays"),
             { if (!NowPlaying.openAccessSettings(this)) toast(tr("Open Settings › Notifications › Notification access")) },
             u.pill(if (lyricsOn) tr("On") else tr("Off"), if (lyricsOn) PhoneUi.GREEN else PhoneUi.MUTED, filled = lyricsOn) {
@@ -274,24 +264,6 @@ class HelpActivity : AppCompatActivity() {
             { openLink(Diagnostics.reportUrl(this)) }, u.chevron()))
         page.addView(help)
 
-        // ---- About ----
-        page.addView(u.section(tr("About")))
-        val about = u.card()
-        u.addRow(about, u.row(u.icon(res = R.drawable.ms_favorite, bg = 0xFFFF5E5B.toInt()), tr("Free, no ads"),
-            tr("Layby is free, with no ads of its own and no advertising tracking. It sends anonymous usage statistics (which features are used, ") +
-            tr("never what you watch or anything personal) that you can turn off below. ") +
-            tr("If you'd like to say thanks, you can buy me a coffee."),
-            { openLink(KOFI) }, u.pill(tr("Buy me a coffee"), PhoneUi.ACCENT, filled = true) { openLink(KOFI) }))
-        val on = Stats.isOn(this)
-        u.addRow(about, u.row(u.icon(res = R.drawable.ms_shield, bg = 0xFF455A64.toInt()), tr("Anonymous usage statistics"),
-            if (on) tr("On · which features and built-in services are used, car sessions, crashes, versions. No web addresses, titles, sign-ins or location.")
-            else tr("Off · nothing is sent"), null,
-            u.pill(if (on) tr("On") else tr("Off"), if (on) PhoneUi.GREEN else PhoneUi.MUTED, filled = on) {
-                Stats.setOn(this, !on); Stats.setNoticeShown(this); render()
-            }))
-        u.addRow(about, u.row(u.icon(res = R.drawable.ms_web), tr("Privacy details"), tr("Exactly what is and isn't collected"),
-            { openLink("https://github.com/macchinina/layby/blob/main/docs/PRIVACY.md") }, u.chevron()))
-        page.addView(about)
         page.addView(u.note(tr("Layby %1\$s · Android %2\$s · %3\$s %4\$s", Updates.current(this), Build.VERSION.RELEASE, Build.MANUFACTURER, Build.MODEL)).apply {
             // Hidden developer menu: tap the version 5 times
             setOnClickListener {
@@ -318,7 +290,7 @@ class HelpActivity : AppCompatActivity() {
             .setItems(items) { _, i ->
                 when (i) {
                     0 -> { CarController.pretendDriving = !pretend
-                        toast(if (!pretend) "The car screen now behaves as if moving, until you turn this off or Layby restarts" else "Back to the real speed") }
+                        toast(if (!pretend) "The car screen now behaves as if moving, until you turn this off or CharlieAuto restarts" else "Back to the real speed") }
                     1 -> showText("Car state now", CarController.debugState())
                     2 -> showText("Last crash", CrashLog.last(this) ?: "No crash recorded")
                     3 -> showText("Setup check summary", SetupCheck.summary(this))
@@ -334,7 +306,7 @@ class HelpActivity : AppCompatActivity() {
         }
         AlertDialog.Builder(this).setTitle(title).setView(body)
             .setNeutralButton(tr("Copy")) { _, _ ->
-                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Layby", text))
+                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText(APP_NAME, text))
                 toast(tr("Copied"))
             }
             .setPositiveButton(tr("Close")) { _, _ -> developerMenu() }.show()
@@ -352,7 +324,7 @@ class HelpActivity : AppCompatActivity() {
                 try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), tr("Performance report"))) } catch (_: Exception) {}
             }
             .setNeutralButton(tr("Copy")) { _, _ ->
-                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Layby", text))
+                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText(APP_NAME, text))
                 toast(tr("Copied"))
             }
             .setNegativeButton(tr("Close"), null).show()
@@ -399,7 +371,7 @@ class HelpActivity : AppCompatActivity() {
 
 /** Details for "Report a problem" and the install check. */
 object Diagnostics {
-    private const val NEW_ISSUE = "https://github.com/macchinina/layby/issues/new"
+    private const val NEW_ISSUE = "https://github.com/CharliePup/CharlieAuto/issues/new"
 
     fun installer(c: Context): String? = try {
         if (Build.VERSION.SDK_INT >= 30) c.packageManager.getInstallSourceInfo(c.packageName).installingPackageName
@@ -423,7 +395,7 @@ object Diagnostics {
     } catch (e: Exception) { "?" }
 
     fun text(c: Context): String = buildString {
-        appendLine("- Layby: ${Updates.current(c)}${if (Updates.beta(c)) " (beta versions on)" else ""}")
+        appendLine("- CharlieAuto: ${Updates.current(c)}${if (Updates.beta(c)) " (beta versions on)" else ""}")
         appendLine("- Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         appendLine("- Android Auto: ${versionOf(c, "com.google.android.projection.gearhead")}")
         appendLine("- Browser engine (WebView): ${webViewVersion()}")
@@ -434,7 +406,7 @@ object Diagnostics {
     }
 
     fun reportUrl(c: Context): String {
-        val body = "**What happened?**\n\n\n**What did you expect?**\n\n\n**Screenshots** (drag them here)\n\n\n**Details** (filled in by Layby)\n" + text(c)
+        val body = "**What happened?**\n\n\n**What did you expect?**\n\n\n**Screenshots** (drag them here)\n\n\n**Details** (filled in by CharlieAuto)\n" + text(c)
         return Uri.parse(NEW_ISSUE).buildUpon()
             .appendQueryParameter("title", "")
             .appendQueryParameter("body", body)

@@ -6,8 +6,6 @@ import android.os.Bundle
 
 /** Runs before any screen, on the phone and for the car: loads the chosen language. */
 class LaybyApp : Application() {
-    private var started = 0
-
     override fun onCreate() {
         super.onCreate()
         // 5.0: first, before anything else saves a setting (an empty store is how a new install is recognised).
@@ -17,13 +15,11 @@ class LaybyApp : Application() {
         Net.main.postDelayed({ try { Cluster.apply(this) } catch (_: Exception) {} }, 10_000)
         try { Pause.restore(this) } catch (_: Exception) {}
         try { CrashLog.install(this) } catch (_: Exception) {}
-        Premium.init(this)
         L10n.init(this)
         Updates.schedule(this) // new versions are announced even when Layby isn't opened
-        // While any Layby screen is open on the phone, friends can see you're online and ping you.
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityStarted(a: Activity) { note(a, "started"); if (started++ == 0) Hub.acquire(this@LaybyApp, "phone") }
-            override fun onActivityStopped(a: Activity) { note(a, "stopped"); if (--started == 0) Hub.release("phone") }
+            override fun onActivityStarted(a: Activity) { note(a, "started"); }
+            override fun onActivityStopped(a: Activity) { note(a, "stopped"); }
             override fun onActivityCreated(a: Activity, b: Bundle?) {
                 note(a, "created")
                 // Any phone screen can be the first one (Live TV's own icon, sharing a link, a screen Android brings

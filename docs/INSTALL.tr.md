@@ -1,10 +1,10 @@
-# Layby nasıl yüklenir
+# CharlieAuto nasıl yüklenir
 
 **Diğer diller:** [English](INSTALL.md) · [Italiano](INSTALL.it.md) · [Français](INSTALL.fr.md) · [Español](INSTALL.es.md) · [Deutsch](INSTALL.de.md) · [Polski](INSTALL.pl.md) · [العربية](INSTALL.ar.md)
 
-Bu kılavuz sizi adım adım götürür: telefonu hazırlamaktan Layby'yi araç ekranında görmeye kadar. Yaklaşık 10 dakika sürer.
+Bu kılavuz sizi adım adım götürür: telefonu hazırlamaktan CharlieAuto'yi araç ekranında görmeye kadar. Yaklaşık 10 dakika sürer.
 
-> **Yalnızca park halindeyken.** Araç hareket eder etmez Layby videoları ve web sayfalarını gizler (ses devam eder). Bu kapatılamaz; bilerek böyle yapılmıştır.
+> **Yalnızca park halindeyken.** Araç hareket eder etmez CharlieAuto videoları ve web sayfalarını gizler (ses devam eder). Bu kapatılamaz; bilerek böyle yapılmıştır.
 
 ---
 
@@ -12,11 +12,11 @@ Bu kılavuz sizi adım adım götürür: telefonu hazırlamaktan Layby'yi araç 
 
 - **Android Auto**'lu (kablolu veya kablosuz), **Android 8.0 veya daha yeni** bir telefon.
 - Dosyayı indirmek için internet bağlantısı (yaklaşık 25 MB).
-- Android Auto'nun Layby'yi kabul etmesini sağlayan bir “yükleyici” uygulama (2. adıma bakın). En çok kullanılanlar **AA Enabler**, **UnknownAuto** ve **KingInstaller**'dır.
+- Android Auto'nun CharlieAuto'yi kabul etmesini sağlayan bir “yükleyici” uygulama (2. adıma bakın). En çok kullanılanlar **AA Enabler**, **UnknownAuto** ve **KingInstaller**'dır.
 
 ### Neden özel bir yükleyici gerekiyor?
 
-Android Auto yalnızca Play Store'dan yüklenmiş gibi görünen uygulamaları gösterir. Layby Play Store'da değildir (Google şu anda telefonlardaki Android Auto için video ve web uygulamalarını kabul etmiyor). Dosyaya dokunup doğrudan yüklerseniz Layby telefonda çalışır ama **araçta görünmez**. Yukarıdaki yükleyiciler onu Android Auto'nun kabul edeceği şekilde yükler.
+Android Auto yalnızca Play Store'dan yüklenmiş gibi görünen uygulamaları gösterir. CharlieAuto Play Store'da değildir (Google şu anda telefonlardaki Android Auto için video ve web uygulamalarını kabul etmiyor). Dosyaya dokunup doğrudan yüklerseniz CharlieAuto telefonda çalışır ama **araçta görünmez**. Yukarıdaki yükleyiciler onu Android Auto'nun kabul edeceği şekilde yükler.
 
 ---
 
@@ -50,24 +50,24 @@ Play Store'da veya geliştiricisinin sitesinde bulun ve herhangi bir uygulama gi
 
 ---
 
-## 3. adım · Layby'yi indirin
+## 3. adım · CharlieAuto'yi indirin
 
-Telefonda şu bağlantıyı açın: **[Layby'nin son sürümünü indir](https://github.com/macchinina/layby/releases/latest/download/Layby.apk)**
+Telefonda şu bağlantıyı açın: **[CharlieAuto'nin son sürümünü indir](https://github.com/CharliePup/CharlieAuto/releases/latest/download/CharlieAuto.apk)**
 
-Ya da [Releases](https://github.com/macchinina/layby/releases/latest) sayfasına gidip **Layby.apk**'ya dokunun.
+Ya da [Releases](https://github.com/CharliePup/CharlieAuto/releases/latest) sayfasına gidip **CharlieAuto.apk**'ya dokunun.
 
 - Açmadan önce indirmenin **bitmesini** bekleyin (yaklaşık 25 MB).
 - Chrome dosyanın “zararlı olabileceği” uyarısını verirse **Yine de indir**'e dokunun: bu, her APK dosyası için verilen standart uyarıdır.
 
 ---
 
-## 4. adım · Layby'yi yükleyiciyle yükleyin
+## 4. adım · CharlieAuto'yi yükleyiciyle yükleyin
 
 1. Seçtiğiniz yükleyiciyi açın (AA Enabler, UnknownAuto veya KingInstaller).
-2. **İndirilenler** klasöründen **Layby.apk**'yı seçin.
+2. **İndirilenler** klasöründen **CharlieAuto.apk**'yı seçin.
 3. Yüklemeyi onaylayın.
 
-**Google Play Protect** “Güvenli olmayan uygulama” veya “Bilinmeyen uygulama” derse **Diğer ayrıntılar** › **Yine de yükle**'ye dokunun. Bu, Play Store dışından gelen her uygulamada olur. Layby açık kaynaklıdır: tüm kodu burada, GitHub'dadır.
+**Google Play Protect** “Güvenli olmayan uygulama” veya “Bilinmeyen uygulama” derse **Diğer ayrıntılar** › **Yine de yükle**'ye dokunun. Bu, Play Store dışından gelen her uygulamada olur. CharlieAuto açık kaynaklıdır: tüm kodu burada, GitHub'dadır.
 
 ---
 
@@ -83,19 +83,19 @@ Ya da [Releases](https://github.com/macchinina/layby/releases/latest) sayfasına
 
 ---
 
-## 6. adım · Layby'nin araçta görünmesini sağlayın
+## 6. adım · CharlieAuto'nin araçta görünmesini sağlayın
 
 1. Yine Android Auto ayarlarında **Başlatıcıyı özelleştir**'e dokunun.
-2. **Layby**'yi işaretleyin ve isterseniz en üste taşıyın.
+2. **CharlieAuto**'yi işaretleyin ve isterseniz en üste taşıyın.
 3. Telefonu araca bağlayın (zaten bağlıysa yeniden bağlayın).
 
 ---
 
 ## 7. adım · Telefonda ilk kurulum
 
-**Layby'yi telefonda** açın. Telefon Türkçeyse Layby de Türkçe açılır (3.1 sürümünden itibaren); dili **Yardım ve ayarlar** › **Dil**'den değiştirebilirsiniz.
+**CharlieAuto'yi telefonda** açın. Telefon Türkçeyse CharlieAuto de Türkçe açılır (3.1 sürümünden itibaren); dili **Yardım ve ayarlar** › **Dil**'den değiştirebilirsiniz.
 
-1. **Yayın hizmetleri:** ilk açılışta Layby ülkenizdeki hizmetleri listeler. Kullandıklarınızın yanındaki **Ekle**'ye dokunun (sonradan: **Yayın hizmetlerini düzenle**).
+1. **Yayın hizmetleri:** ilk açılışta CharlieAuto ülkenizdeki hizmetleri listeler. Kullandıklarınızın yanındaki **Ekle**'ye dokunun (sonradan: **Yayın hizmetlerini düzenle**).
 2. Her hizmette telefonda **bir kez oturum açın**: araç aynı oturumları kullanır.
 3. İsteğe bağlı:
    - **Spotify şarkı sözleri araçta:** **Yardım ve ayarlar**'da açın ve “bildirim erişimi”ne izin verin.
@@ -103,49 +103,49 @@ Ya da [Releases](https://github.com/macchinina/layby/releases/latest) sayfasına
    - **Takımlarım:** sonraki maçlarını araçta görmek için takım veya turnuva seçin (futbol, F1, NBA…).
    - **Ses ve görüntü eş zamanlı:** araçta ses görüntüden önce geliyorsa **Yardım ve ayarlar**'dan küçük bir gecikme ayarlayın.
 
-Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **Layby**'yi açın.
+Hazır! Araçta, park halindeyken, Android Auto'nun uygulama menüsünden **CharlieAuto**'yi açın.
 
 ---
 
 ## Güncellemeler
 
-- Yeni sürüm çıktığında Layby size haber verir.
+- Yeni sürüm çıktığında CharlieAuto size haber verir.
 - Güncellemeyi **aynı yükleyiciyle** (AA Enabler, UnknownAuto veya KingInstaller), mevcut sürümün üzerine yükleyin.
 - **Önce kaldırmayın**, yoksa oturumlarınızı ve ayarlarınızı kaybedersiniz. Tüm sürümler aynı anahtarla imzalanır, bu yüzden üst üste yüklenir.
-- Güncellemek için Obtainium gibi uygulamalar kullanmayın: Android Auto o zaman Layby'yi gizler.
+- Güncellemek için Obtainium gibi uygulamalar kullanmayın: Android Auto o zaman CharlieAuto'yi gizler.
 - Yenilikleri önce denemek ister misiniz? **Yardım ve ayarlar** › **Beta sürümler**'i açın.
 
 ---
 
 ## Sık karşılaşılan sorunlar
 
-**Layby, Android Auto'da görünmüyor**
+**CharlieAuto, Android Auto'da görünmüyor**
 - *Başlatıcıyı özelleştir*'de işaretli olduğunu kontrol edin (6. adım).
-- Layby › **Yardım ve ayarlar**'da en üste bakın: **Android Auto, Layby'yi gizleyebilir** yazıyorsa doğru şekilde yüklenmemiştir.
-- Bu durumda: Layby'yi kaldırın, Ayarlar › Uygulamalar › Android Auto › Depolama'ya gidip **Önbelleği temizle**'ye dokunun, sonra yükleyiciyle yeniden yükleyin (4. adım). Hâlâ görünmüyorsa **KingInstaller**'ı deneyin.
+- CharlieAuto › **Yardım ve ayarlar**'da en üste bakın: **Android Auto, CharlieAuto'yi gizleyebilir** yazıyorsa doğru şekilde yüklenmemiştir.
+- Bu durumda: CharlieAuto'yi kaldırın, Ayarlar › Uygulamalar › Android Auto › Depolama'ya gidip **Önbelleği temizle**'ye dokunun, sonra yükleyiciyle yeniden yükleyin (4. adım). Hâlâ görünmüyorsa **KingInstaller**'ı deneyin.
 
 **“Paket ayrıştırılırken bir sorun oluştu” / “Android bu APK'yı ayrıştıramadı”**
 Dosya eksik. Yeniden indirin, bitmesini bekleyin (yaklaşık 25 MB) ve İndirilenler klasöründen açın.
 
 **Ses var ama ekran siyah**
-Layby'yi telefonda bir kez açın, sonra aracı yeniden bağlayın.
+CharlieAuto'yi telefonda bir kez açın, sonra aracı yeniden bağlayın.
 
 **Hareket edince görüntü kayboluyor**
 Bu bilerek yapılmıştır: görüntü yalnızca park halindeyken gösterilir. Ses ve direksiyon düğmeleri çalışmaya devam eder.
 
 **Bir hizmet oynatmıyor veya düşük kalitede oynatıyor**
-Bazı hizmetler uygulamaların içinde oynatmayı sınırlar. Bu Layby'ye bağlı değildir.
+Bazı hizmetler uygulamaların içinde oynatmayı sınırlar. Bu CharlieAuto'ye bağlı değildir.
 
 **Aracımda dokunmatik ekran yok (yalnızca çevirmeli düğme veya dokunmatik yüzey)**
-Telefondaki Layby'de **Yardım ve ayarlar** › **Basit kontroller**'i açın, sonra Layby'yi araçta yeniden açın: Android Auto'nun kendi menülerini ve düğmeyle ulaşılabilen dört büyük düğmeyi kullanır. Bu, 3.1 beta ile gelen bir yeniliktir: önce **Yardım ve ayarlar** › **Beta sürümler**'i açıp güncelleyin. Oyunlar ve Uzay gemisi modu hâlâ dokunmatik ekran gerektirir.
+Telefondaki CharlieAuto'de **Yardım ve ayarlar** › **Basit kontroller**'i açın, sonra CharlieAuto'yi araçta yeniden açın: Android Auto'nun kendi menülerini ve düğmeyle ulaşılabilen dört büyük düğmeyi kullanır. Bu, 3.1 beta ile gelen bir yeniliktir: önce **Yardım ve ayarlar** › **Beta sürümler**'i açıp güncelleyin. Oyunlar ve Uzay gemisi modu hâlâ dokunmatik ekran gerektirir.
 
-**Layby kendiliğinden kapandı**
-Telefonda açın: hatayı **Hatayı kopyala** düğmesiyle gösterir. Bir [GitHub kaydına](https://github.com/macchinina/layby/issues) yapıştırın (Türkçe yazabilirsiniz) veya telefon bilgilerinizi sizin için dolduran **Yardım ve ayarlar** › **Sorun bildir**'i kullanın.
+**CharlieAuto kendiliğinden kapandı**
+Telefonda açın: hatayı **Hatayı kopyala** düğmesiyle gösterir. Bir [GitHub kaydına](https://github.com/CharliePup/CharlieAuto/issues) yapıştırın (Türkçe yazabilirsiniz) veya telefon bilgilerinizi sizin için dolduran **Yardım ve ayarlar** › **Sorun bildir**'i kullanın.
 
 ---
 
 ## Gizlilik
 
-Layby ücretsizdir, reklamsızdır ve hesap gerektirmez. **Anonim** kullanım istatistikleri gönderir (ad, e-posta veya IP adresi yok); bunu **Yardım ve ayarlar**'dan kapatabilirsiniz. Ayrıntılar [gizlilik sayfasındadır](PRIVACY.md) (İngilizce).
+CharlieAuto ücretsizdir, reklamsızdır ve hesap gerektirmez. **Anonim** kullanım istatistikleri gönderir (ad, e-posta veya IP adresi yok); bunu **Yardım ve ayarlar**'dan kapatabilirsiniz. Ayrıntılar [gizlilik sayfasındadır](PRIVACY.md) (İngilizce).
 
-Layby'yi beğendiniz mi? [Ko-fi](https://ko-fi.com/macchinina) üzerinden bana bir kahve ısmarlayabilirsiniz, ama her durumda ücretsiz kalır.
+CharlieAuto'yi beğendiniz mi? [Ko-fi](https://ko-fi.com/macchinina) üzerinden bana bir kahve ısmarlayabilirsiniz, ama her durumda ücretsiz kalır.

@@ -1,9 +1,10 @@
 // Layby online play: a small client for Supabase Realtime (Phoenix channels over a WebSocket).
 // Channels carry only game moves, presence (who is online) and preset reactions. Nothing is stored.
 const NET = {
-  url: 'wss://lbxoiugztewxuozsrwda.supabase.co/realtime/v1/websocket?apikey=sb_publishable_zKf-Ah1pA7b2AJJQQk-iZw_IglNZfkS&vsn=1.0.0',
+  url: '', // CharlieAuto: online play is off (it ran on the original developer's server)
   ws: null, ref: 0, channels: {}, open: false, onStatus: null, _hb: null, _queue: [],
   connect() {
+    if (!this.url) return;
     if (this.ws && this.ws.readyState <= 1) return;
     this.ws = new WebSocket(this.url);
     this.ws.onopen = () => {

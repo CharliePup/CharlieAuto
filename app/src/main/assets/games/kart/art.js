@@ -507,7 +507,7 @@ const SPR = {
     for (let i = 0; i < 6; i++) el(g, w * (0.24 + i * 0.105), h * 0.33 + (i % 2) * w * 0.1, w * 0.068, w * 0.068, ['#ff6fa8', '#e4372e', '#ffd23f'][i % 3]);
   }],
   board: [2700, 0.75, (g, w, h, v) => {
-    const B = [['LAYBY', '#1a65e8', '#fff'], ['GELATO', '#ff5798', '#fff'], ['PIT CAFE', '#1e222e', '#ffd23f'], ['RIVIERA FM', '#12a898', '#fff'], ['GRAND PRIX', '#dc2f2a', '#fff'], ['LAYBY', '#ffd23f', '#1c202c'], ['TYRES & CO', '#2d3240', '#fff'], ['SUNNY OIL', '#ff8224', '#1c202c']][v % 8];
+    const B = [['CHARLIE', '#1a65e8', '#fff'], ['GELATO', '#ff5798', '#fff'], ['PIT CAFE', '#1e222e', '#ffd23f'], ['RIVIERA FM', '#12a898', '#fff'], ['GRAND PRIX', '#dc2f2a', '#fff'], ['CHARLIE', '#ffd23f', '#1c202c'], ['TYRES & CO', '#2d3240', '#fff'], ['SUNNY OIL', '#ff8224', '#1c202c']][v % 8];
     g.fillStyle = '#383e4d'; g.fillRect(w * 0.13, h * 0.6, w * 0.055, h * 0.4); g.fillRect(w * 0.815, h * 0.6, w * 0.055, h * 0.4);
     rrS(g, 0, 0, w, h * 0.67, h * 0.07, vGrad(g, 0, h * 0.67, '#f2f5fa', '#aeb6c4'), '#2a2f3c', h * 0.02);
     rr(g, w * 0.025, h * 0.04, w * 0.95, h * 0.59, h * 0.045, vGrad(g, h * 0.04, h * 0.63, tint(B[1], 1.15), B[1], tint(B[1], 0.82)));
@@ -667,7 +667,7 @@ const SPR = {
     for (let r = 0; r < 2; r++) for (let c = 0; c * s < w * 0.96; c++) { g.fillStyle = (r + c) % 2 ? '#f4f6fa' : '#161a24'; g.fillRect(w * 0.02 + c * s, h * 0.052 + r * s, s + 0.8, s); }
     // illuminated marquee banner
     g.fillStyle = '#ffd23f'; g.font = `italic 900 ${h * 0.095}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('LAYBY GRAND PRIX', w * 0.5, h * 0.232);
+    g.fillText('CHARLIE GRAND PRIX', w * 0.5, h * 0.232);
   }],
 };
 

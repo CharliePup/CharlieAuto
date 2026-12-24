@@ -29,8 +29,6 @@ class StreamingActivity : AppCompatActivity() {
         col.removeAllViews()
         col.addView(u.note(tr("Sign in once here: the car uses the same sign-ins.")))
         val svc = u.card()
-        u.addRow(svc, u.row(u.icon(emoji = "🔎"), tr("Find a film or series"), tr("Which of your services has it, or which other one does"),
-            { startActivity(Intent(this, FindActivity::class.java)) }, u.chevron()))
         Sites.load(this).forEach { s ->
             val st = SignIn.state(this, s)
             u.addRow(svc, u.row(u.icon(url = Sites.iconUrl(s)), s.name,

@@ -133,7 +133,6 @@ object WebSetup {
 open class SafeWebClient(private val onGone: ((String?) -> Unit)? = null) : WebViewClient() {
     override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
         val url = try { view.url } catch (_: Exception) { null }
-        try { Stats.track(view.context, "web_engine_gone", mapOf("crash" to detail.didCrash())) } catch (_: Exception) {}
         Perf.webGone++
         WebViews.dispose(view)
         try { onGone?.invoke(url) } catch (_: Exception) {}

@@ -10,11 +10,11 @@ import org.json.JSONObject
  * Nothing is installed automatically: install it the same way as before (AA Enabler, UnknownAuto or KingInstaller).
  */
 object Updates {
-    private const val API = "https://api.github.com/repos/macchinina/layby/releases/latest"
+    private const val API = "https://api.github.com/repos/CharliePup/CharlieAuto/releases/latest"
     /** Every release, test versions ("pre-releases") included, newest first. */
-    private const val API_ALL = "https://api.github.com/repos/macchinina/layby/releases?per_page=30"
-    const val PAGE = "https://github.com/macchinina/layby/releases/latest"
-    const val ALL_PAGE = "https://github.com/macchinina/layby/releases"
+    private const val API_ALL = "https://api.github.com/repos/CharliePup/CharlieAuto/releases?per_page=30"
+    const val PAGE = "https://github.com/CharliePup/CharlieAuto/releases/latest"
+    const val ALL_PAGE = "https://github.com/CharliePup/CharlieAuto/releases"
     private const val EVERY_MS = 6 * 60 * 60 * 1000L
 
     class Release(val version: String, val apkUrl: String, val notes: String)

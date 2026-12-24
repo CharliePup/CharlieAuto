@@ -19,14 +19,6 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
 
     fun explore(list: LinearLayout) {
         list.removeAllViews()
-        // Premium: a slim banner that stays until it's on (Settings › Layby Premium has the details).
-        if (!Premium.unlocked(a)) {
-            val pc = u.card()
-            u.addRow(pc, u.row(u.icon(res = R.drawable.ms_rocket, bg = PhoneUi.GREEN), tr("Layby Premium"), Premium.cardLine() + " · " + tr("€5 once, or free with 2 friends"),
-                { a.startActivity(android.content.Intent(a, PremiumActivity::class.java)) },
-                u.pill(tr("Get it"), PhoneUi.GREEN, filled = true) { a.startActivity(android.content.Intent(a, PremiumActivity::class.java)) }))
-            list.addView(pc, u.lp(8))
-        }
         // Someone who used 4.x: one card saying what's new, until they close it.
         if (Prefs.sp(a).getBoolean(Migrate5.WHATS_NEW, false)) {
             val card = u.card()
@@ -44,7 +36,6 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
             ),
             Family.WATCH to listOf(
                 Entry("x:streaming", tr("Streaming services"), tr("Sign in once, send a service to the car"), R.drawable.ms_video) { go(StreamingActivity::class.java) },
-                Entry("x:streaming", tr("Find a film or series"), tr("Where it's streaming in your country"), R.drawable.ms_web) { go(FindActivity::class.java) },
                 Entry("b:media", tr("My media"), tr("Plex, Jellyfin, Emby and Kodi"), R.drawable.ms_folder) { go(MediaServersActivity::class.java) },
                 Entry("b:videos", tr("Phone videos"), tr("The videos saved on this phone, on the car"), R.drawable.ms_video) {
                     if (VideosView.hasAccess(a)) android.widget.Toast.makeText(a, tr("On · the Phone videos tile plays the videos saved on this phone"), android.widget.Toast.LENGTH_LONG).show()
@@ -63,7 +54,6 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
             Family.RELAX to listOf(
                 Entry("b:spaceship", tr("Cockpit"), tr("Painted dashboards with live gauges"), R.drawable.ms_rocket) { go(CockpitPickerActivity::class.java) },
                 Entry("b:pause", tr("Break"), tr("A break timer, ambience and your photos; charging in EV mode"), R.drawable.ms_timer) { go(PauseActivity::class.java) },
-                Entry("b:pause", tr("Fuel prices"), tr("The cheapest stations near you, in Italy"), R.drawable.ms_local_gas) { go(FuelActivity::class.java) },
                 Entry("b:saver", tr("Screensaver"), tr("Aerial videos while you wait"), R.drawable.ms_landscape) { go(ScreensaverSettingsActivity::class.java) },
             ),
             Family.HOME to listOf(
@@ -73,7 +63,7 @@ class PhoneTabs(private val a: Activity, private val u: PhoneUi, private val rer
         )
         val names = mapOf(Family.WATCH to tr("Watch"), Family.LISTEN to tr("Listen"), Family.PLAY to tr("Play"), Family.RELAX to tr("Relax"), Family.HOME to tr("More"))
         all.forEach { (f, entries) ->
-            val on = entries.filter { Tiles.on(c, it.section) && (it.title != tr("Fuel prices") || Pause.kind(c).fuelPrices) }
+            val on = entries.filter { Tiles.on(c, it.section) }
             if (on.isEmpty()) return@forEach
             list.addView(u.section(if (f == Family.WATCH) (if (entries.first().section == "b:tv") tr("Watch · Live TV (IPTV)") else tr("Watch · Streaming and video")) else names[f] ?: ""))
             val card = u.card()

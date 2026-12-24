@@ -1,10 +1,10 @@
-# Jak zainstalować Layby
+# Jak zainstalować CharlieAuto
 
 **Inne języki:** [English](INSTALL.md) · [Italiano](INSTALL.it.md) · [Français](INSTALL.fr.md) · [Español](INSTALL.es.md) · [Deutsch](INSTALL.de.md) · [Türkçe](INSTALL.tr.md) · [العربية](INSTALL.ar.md)
 
-Ten poradnik prowadzi krok po kroku: od przygotowania telefonu do zobaczenia Layby na ekranie samochodu. Zajmuje to około 10 minut.
+Ten poradnik prowadzi krok po kroku: od przygotowania telefonu do zobaczenia CharlieAuto na ekranie samochodu. Zajmuje to około 10 minut.
 
-> **Tylko na postoju.** Layby ukrywa filmy i strony internetowe, gdy tylko samochód ruszy (dźwięk gra dalej). Nie da się tego wyłączyć, celowo.
+> **Tylko na postoju.** CharlieAuto ukrywa filmy i strony internetowe, gdy tylko samochód ruszy (dźwięk gra dalej). Nie da się tego wyłączyć, celowo.
 
 ---
 
@@ -12,11 +12,11 @@ Ten poradnik prowadzi krok po kroku: od przygotowania telefonu do zobaczenia Lay
 
 - Telefonu z **Androidem 8.0 lub nowszym** i **Android Auto** (przewodowo lub bezprzewodowo).
 - Internetu, żeby pobrać plik (około 25 MB).
-- Aplikacji „instalatora”, dzięki której Android Auto zaakceptuje Layby (patrz krok 2). Najczęściej używane to **AA Enabler**, **UnknownAuto** i **KingInstaller**.
+- Aplikacji „instalatora”, dzięki której Android Auto zaakceptuje CharlieAuto (patrz krok 2). Najczęściej używane to **AA Enabler**, **UnknownAuto** i **KingInstaller**.
 
 ### Dlaczego potrzebny jest specjalny instalator?
 
-Android Auto pokazuje tylko aplikacje, które wyglądają na zainstalowane ze Sklepu Play. Layby nie ma w Sklepie Play (Google na razie nie przyjmuje aplikacji wideo i internetowych dla Android Auto na telefonach). Jeśli po prostu dotkniesz pliku i go zainstalujesz, Layby działa na telefonie, ale **nie pojawia się w samochodzie**. Powyższe instalatory instalują ją tak, żeby Android Auto ją zaakceptował.
+Android Auto pokazuje tylko aplikacje, które wyglądają na zainstalowane ze Sklepu Play. CharlieAuto nie ma w Sklepie Play (Google na razie nie przyjmuje aplikacji wideo i internetowych dla Android Auto na telefonach). Jeśli po prostu dotkniesz pliku i go zainstalujesz, CharlieAuto działa na telefonie, ale **nie pojawia się w samochodzie**. Powyższe instalatory instalują ją tak, żeby Android Auto ją zaakceptował.
 
 ---
 
@@ -50,24 +50,24 @@ Znajdź go w Sklepie Play lub na stronie twórcy i zainstaluj jak każdą inną 
 
 ---
 
-## Krok 3 · Pobierz Layby
+## Krok 3 · Pobierz CharlieAuto
 
-Na telefonie otwórz ten link: **[Pobierz najnowszą wersję Layby](https://github.com/macchinina/layby/releases/latest/download/Layby.apk)**
+Na telefonie otwórz ten link: **[Pobierz najnowszą wersję CharlieAuto](https://github.com/CharliePup/CharlieAuto/releases/latest/download/CharlieAuto.apk)**
 
-Albo wejdź na stronę [Releases](https://github.com/macchinina/layby/releases/latest) i dotknij **Layby.apk**.
+Albo wejdź na stronę [Releases](https://github.com/CharliePup/CharlieAuto/releases/latest) i dotknij **CharlieAuto.apk**.
 
 - Zaczekaj, aż pobieranie się **skończy** (około 25 MB), zanim otworzysz plik.
 - Jeśli Chrome ostrzeże, że plik „może być szkodliwy”, dotknij **Pobierz mimo to**: to standardowe ostrzeżenie dla każdego pliku APK.
 
 ---
 
-## Krok 4 · Zainstaluj Layby instalatorem
+## Krok 4 · Zainstaluj CharlieAuto instalatorem
 
 1. Otwórz wybrany instalator (AA Enabler, UnknownAuto lub KingInstaller).
-2. Wybierz **Layby.apk** z folderu **Pobrane**.
+2. Wybierz **CharlieAuto.apk** z folderu **Pobrane**.
 3. Potwierdź instalację.
 
-Jeśli **Google Play Protect** pokaże „Niebezpieczna aplikacja” lub „Nieznana aplikacja”, dotknij **Więcej szczegółów** › **Zainstaluj mimo to**. Dzieje się tak z każdą aplikacją spoza Sklepu Play. Layby jest open source: cały kod jest tutaj na GitHubie.
+Jeśli **Google Play Protect** pokaże „Niebezpieczna aplikacja” lub „Nieznana aplikacja”, dotknij **Więcej szczegółów** › **Zainstaluj mimo to**. Dzieje się tak z każdą aplikacją spoza Sklepu Play. CharlieAuto jest open source: cały kod jest tutaj na GitHubie.
 
 ---
 
@@ -83,19 +83,19 @@ Jeśli **Google Play Protect** pokaże „Niebezpieczna aplikacja” lub „Niez
 
 ---
 
-## Krok 6 · Pokaż Layby w samochodzie
+## Krok 6 · Pokaż CharlieAuto w samochodzie
 
 1. W ustawieniach Android Auto dotknij **Dostosuj menu z aplikacjami**.
-2. Zaznacz **Layby** i, jeśli chcesz, przesuń ją na górę.
+2. Zaznacz **CharlieAuto** i, jeśli chcesz, przesuń ją na górę.
 3. Podłącz telefon do samochodu (albo podłącz go ponownie, jeśli był już podłączony).
 
 ---
 
 ## Krok 7 · Pierwsza konfiguracja na telefonie
 
-Otwórz **Layby na telefonie**. Jest po polsku, jeśli telefon jest po polsku; język zmienisz w **Pomoc i ustawienia** › **Język**.
+Otwórz **CharlieAuto na telefonie**. Jest po polsku, jeśli telefon jest po polsku; język zmienisz w **Pomoc i ustawienia** › **Język**.
 
-1. **Serwisy streamingowe:** przy pierwszym uruchomieniu Layby pokazuje serwisy dostępne w twoim kraju. Dotknij **Dodaj** przy tych, z których korzystasz (później: **Edytuj serwisy streamingowe**).
+1. **Serwisy streamingowe:** przy pierwszym uruchomieniu CharlieAuto pokazuje serwisy dostępne w twoim kraju. Dotknij **Dodaj** przy tych, z których korzystasz (później: **Edytuj serwisy streamingowe**).
 2. **Zaloguj się raz** do każdego serwisu na telefonie: samochód używa tych samych logowań.
 3. Opcjonalnie:
    - **Teksty Spotify w aucie:** w **Pomoc i ustawienia** włącz **Teksty Spotify w aucie** i zezwól na „dostęp do powiadomień”.
@@ -103,49 +103,49 @@ Otwórz **Layby na telefonie**. Jest po polsku, jeśli telefon jest po polsku; j
    - **Moje drużyny:** wybierz drużyny lub rozgrywki (piłka nożna, F1, NBA…), żeby widzieć ich najbliższe mecze w samochodzie.
    - **Dźwięk zsynchronizowany z obrazem:** jeśli w samochodzie dźwięk wyprzedza obraz, ustaw małe opóźnienie w **Pomoc i ustawienia**.
 
-Gotowe! W samochodzie, na postoju, otwórz **Layby** z menu aplikacji Android Auto.
+Gotowe! W samochodzie, na postoju, otwórz **CharlieAuto** z menu aplikacji Android Auto.
 
 ---
 
 ## Aktualizacje
 
-- Layby sama powie ci, kiedy wyjdzie nowa wersja.
+- CharlieAuto sama powie ci, kiedy wyjdzie nowa wersja.
 - Instaluj aktualizację **tym samym instalatorem** (AA Enabler, UnknownAuto lub KingInstaller), na wersję, którą już masz.
 - **Nie odinstalowuj wcześniej**, bo stracisz logowania i ustawienia. Wszystkie wersje są podpisane tym samym kluczem, więc instalują się jedna na drugą.
-- Nie aktualizuj aplikacjami typu Obtainium: Android Auto ukryłby wtedy Layby.
+- Nie aktualizuj aplikacjami typu Obtainium: Android Auto ukryłby wtedy CharlieAuto.
 - Chcesz testować nowości wcześniej? Włącz **Pomoc i ustawienia** › **Wersje beta**.
 
 ---
 
 ## Częste problemy
 
-**Layby nie pojawia się w Android Auto**
+**CharlieAuto nie pojawia się w Android Auto**
 - Sprawdź, czy jest zaznaczona w *Dostosuj menu z aplikacjami* (krok 6).
-- W Layby › **Pomoc i ustawienia** spójrz na górę: jeśli widnieje tam **Android Auto może ukryć Layby**, została zainstalowana niewłaściwie.
-- Wtedy: odinstaluj Layby, wejdź w Ustawienia › Aplikacje › Android Auto › Pamięć i dotknij **Wyczyść pamięć podręczną**, a potem zainstaluj ponownie instalatorem (krok 4). Jeśli nadal się nie pojawia, spróbuj **KingInstaller**.
+- W CharlieAuto › **Pomoc i ustawienia** spójrz na górę: jeśli widnieje tam **Android Auto może ukryć CharlieAuto**, została zainstalowana niewłaściwie.
+- Wtedy: odinstaluj CharlieAuto, wejdź w Ustawienia › Aplikacje › Android Auto › Pamięć i dotknij **Wyczyść pamięć podręczną**, a potem zainstaluj ponownie instalatorem (krok 4). Jeśli nadal się nie pojawia, spróbuj **KingInstaller**.
 
 **„Błąd podczas analizowania pakietu” / „Android nie może przeanalizować tego APK”**
 Plik jest niekompletny. Pobierz go ponownie, zaczekaj do końca (około 25 MB) i otwórz go z folderu Pobrane.
 
 **Jest dźwięk, ale ekran jest czarny**
-Otwórz Layby raz na telefonie, a potem podłącz samochód ponownie.
+Otwórz CharlieAuto raz na telefonie, a potem podłącz samochód ponownie.
 
 **Obraz znika, gdy ruszam**
 To celowe: obraz widać tylko na postoju. Dźwięk i przyciski na kierownicy działają dalej.
 
 **Serwis nie gra albo gra w niskiej jakości**
-Niektóre serwisy ograniczają odtwarzanie w aplikacjach. To nie zależy od Layby.
+Niektóre serwisy ograniczają odtwarzanie w aplikacjach. To nie zależy od CharlieAuto.
 
 **Mój samochód nie ma ekranu dotykowego (tylko pokrętło lub touchpad)**
-Włącz **Pomoc i ustawienia** › **Proste sterowanie** w Layby na telefonie i otwórz Layby w samochodzie ponownie: użyje wtedy menu Android Auto i czterech dużych przycisków dostępnych z pokrętła. To nowość w wersji beta 3.1: najpierw włącz **Pomoc i ustawienia** › **Wersje beta** i zaktualizuj. Gry i Tryb statku kosmicznego nadal wymagają ekranu dotykowego.
+Włącz **Pomoc i ustawienia** › **Proste sterowanie** w CharlieAuto na telefonie i otwórz CharlieAuto w samochodzie ponownie: użyje wtedy menu Android Auto i czterech dużych przycisków dostępnych z pokrętła. To nowość w wersji beta 3.1: najpierw włącz **Pomoc i ustawienia** › **Wersje beta** i zaktualizuj. Gry i Tryb statku kosmicznego nadal wymagają ekranu dotykowego.
 
-**Layby sama się zamknęła**
-Otwórz ją na telefonie: pokaże błąd z przyciskiem **Kopiuj błąd**. Wklej go w [zgłoszenie na GitHubie](https://github.com/macchinina/layby/issues) albo użyj **Pomoc i ustawienia** › **Zgłoś problem**, które samo uzupełni dane telefonu.
+**CharlieAuto sama się zamknęła**
+Otwórz ją na telefonie: pokaże błąd z przyciskiem **Kopiuj błąd**. Wklej go w [zgłoszenie na GitHubie](https://github.com/CharliePup/CharlieAuto/issues) albo użyj **Pomoc i ustawienia** › **Zgłoś problem**, które samo uzupełni dane telefonu.
 
 ---
 
 ## Prywatność
 
-Layby jest darmowa, bez reklam i bez konta. Wysyła **anonimowe** statystyki użycia (bez imienia, e-maila i adresu IP), które możesz wyłączyć w **Pomoc i ustawienia**. Szczegóły są na [stronie o prywatności](PRIVACY.md) (po angielsku).
+CharlieAuto jest darmowa, bez reklam i bez konta. Wysyła **anonimowe** statystyki użycia (bez imienia, e-maila i adresu IP), które możesz wyłączyć w **Pomoc i ustawienia**. Szczegóły są na [stronie o prywatności](PRIVACY.md) (po angielsku).
 
-Podoba ci się Layby? Możesz postawić mi kawę na [Ko-fi](https://ko-fi.com/macchinina), ale i tak zostaje darmowa.
+Podoba ci się CharlieAuto? Możesz postawić mi kawę na [Ko-fi](https://ko-fi.com/macchinina), ale i tak zostaje darmowa.

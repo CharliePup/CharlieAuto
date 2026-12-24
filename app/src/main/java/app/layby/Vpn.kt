@@ -215,7 +215,7 @@ object Vpn {
             lp = LocalProxy(up).also { it.start() }
             val conn = URL("https://ipinfo.io/json").openConnection(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", lp.port))) as java.net.HttpURLConnection
             conn.connectTimeout = 12000; conn.readTimeout = 12000
-            conn.setRequestProperty("User-Agent", "Layby")
+            conn.setRequestProperty("User-Agent", "CharlieAuto")
             val code = conn.responseCode
             if (code !in 200..299) return TestResult(false, (lp.lastError ?: tr("The server answered %1\$s", code)))
             val j = JSONObject(conn.inputStream.bufferedReader().readText())

@@ -109,7 +109,7 @@ function publish() {
 
 // ---------- phone ----------
 function phone() {
-  if (mode === 'menu') { const sv = L.load('burraco'); L.toPhone({ menu: { title: T.title + ' · ' + T.how, note: sv ? `${T.saved}: ${sv.size} · ${sv.totals.join(' – ')} · ${new Date(sv.at).toLocaleString(L.lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '', items: (sv ? [{ id: 'cont', label: T.cont, style: 'main' }] : []).concat([{ id: 'cpu2', label: T.cpu2, style: sv ? '' : 'main' }, { id: 'cpu4', label: T.cpu4, style: sv ? '' : 'main' }, { id: 'on2', label: T.on2 }, { id: 'on4', label: T.on4 }]) } }); return; }
+  if (mode === 'menu') { const sv = L.load('burraco'); L.toPhone({ menu: { title: T.title + ' · ' + T.how, note: sv ? `${T.saved}: ${sv.size} · ${sv.totals.join(' – ')} · ${new Date(sv.at).toLocaleString(L.lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '', items: (sv ? [{ id: 'cont', label: T.cont, style: 'main' }] : []).concat([{ id: 'cpu2', label: T.cpu2, style: sv ? '' : 'main' }, { id: 'cpu4', label: T.cpu4, style: sv ? '' : 'main' }]) } }); return; }
   if (mode === 'lobby') {
     const items = [{ id: 'start', label: T.start, style: 'main' }, { id: 'back', label: T.toMenu, style: 'dim' }]
       .concat(players.slice(0, 20).map(p => ({ id: 'p:' + p.id, label: (invited[p.id] ? '✉️ ' : p.busy ? '⏳ ' : '🟢 ') + p.name, style: p.busy ? 'dim' : '' })));

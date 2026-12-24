@@ -48,7 +48,7 @@ data class Recording(
  */
 object TvRecorder {
     private const val KEY = "tv_recordings_v1"
-    const val FOLDER = "Layby Recordings"
+    const val FOLDER = "CharlieAuto Recordings"
     const val EARLY_MS = 2 * 60_000L
     const val LATE_MS = 5 * 60_000L
 

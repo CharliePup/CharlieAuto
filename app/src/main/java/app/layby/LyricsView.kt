@@ -472,11 +472,6 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
         if (t.isEmpty() || key == songKey) return
         songKey = key
         lyrics = null; lineViews = emptyList(); current = -1; lines.removeAllViews()
-        if (!Premium.spotifyExtrasIncluded(context)) { // the player stays free; lyrics and videos are a thank-you
-            showInfo(tr("Lyrics and music videos are a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium. Spotify's controls stay free."), null) {}
-            if (browsing && tab == TAB_QUEUE) renderPanel()
-            return
-        }
         showInfo(tr("Looking for the lyrics…"), null) {}
         if (browsing && tab == TAB_QUEUE) renderPanel()
         Net.io.execute {
@@ -615,11 +610,6 @@ class LyricsView(ctx: Context) : FrameLayout(ctx) {
      * area. Spotify is paused; it carries on from the same point when you go back and press play.
      */
     private fun openVideo() {
-        if (!Premium.spotifyExtrasIncluded(context)) {
-            showInfo(tr("Lyrics and music videos are a thank-you for supporting Layby: on your phone, open Layby › Help & settings › Layby Premium. Spotify's controls stay free."), null) {}
-            Premium.askOnPhone(context)
-            return
-        }
         val m = controller?.metadata ?: return
         val t = m.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
         if (t.isBlank()) return

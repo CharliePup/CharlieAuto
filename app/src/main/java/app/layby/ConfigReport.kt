@@ -14,7 +14,7 @@ import java.util.Locale
 /**
  * "Send full configuration": one text file with Layby's settings, the phone, Android, Android Auto and the
  * car's last known state, for debugging. Built only when the user taps it and shared only where they choose.
- * Never included: sign-ins and cookies, Premium codes, links and playlists, titles and history, e-mail addresses.
+ * Never included: sign-ins and cookies, links and playlists, titles and history, e-mail addresses.
  */
 object ConfigReport {
     private val SECRET = Regex("cookie|code|premium|signin|token|key|pass|mail|url|link|playlist|history|watch|search|query|account|name|title|host", RegexOption.IGNORE_CASE)
@@ -32,7 +32,7 @@ object ConfigReport {
         val uri = AaInstall.fileUri(a, f) ?: run { Toast.makeText(a, tr("Couldn't prepare the file. Try again."), Toast.LENGTH_LONG).show(); return }
         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
             .putExtra(Intent.EXTRA_STREAM, uri)
-            .putExtra(Intent.EXTRA_SUBJECT, "Layby configuration " + Updates.current(a))
+            .putExtra(Intent.EXTRA_SUBJECT, "CharlieAuto configuration " + Updates.current(a))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try { a.startActivity(Intent.createChooser(send, tr("Send full configuration"))) } catch (_: Exception) {}
     }
@@ -42,7 +42,7 @@ object ConfigReport {
         val dir = File(c.cacheDir, "share").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         val f = File(dir, "layby-config-$stamp.txt")
         f.writeText(buildString {
-            appendLine("Layby configuration · $stamp")
+            appendLine("CharlieAuto configuration · $stamp")
             appendLine()
             appendLine("## Summary")
             append(Diagnostics.text(c))
@@ -53,7 +53,7 @@ object ConfigReport {
             appendLine("- Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT}, security patch ${if (Build.VERSION.SDK_INT >= 23) Build.VERSION.SECURITY_PATCH else "?"}")
             appendLine("- Build: ${Build.DISPLAY}")
             appendLine("- Screen: ${dm.widthPixels}×${dm.heightPixels} px, density ${dm.density}")
-            appendLine("- Language: ${Locale.getDefault().toLanguageTag()} · Layby language: ${L10n.lang.ifBlank { "system" }}")
+            appendLine("- Language: ${Locale.getDefault().toLanguageTag()} · CharlieAuto language: ${L10n.lang.ifBlank { "system" }}")
             appendLine()
             appendLine("## Android Auto and Google apps")
             listOf(
@@ -70,7 +70,7 @@ object ConfigReport {
             appendLine("## Car screen diary (latest last)")
             appendLine(CarLog.text(c))
             appendLine()
-            appendLine("## Layby settings")
+            appendLine("## CharlieAuto settings")
             listOf("carhub", "ui", "updates").forEach { name ->
                 c.getSharedPreferences(name, Context.MODE_PRIVATE).all.toSortedMap().forEach { (k, v) ->
                     if (SECRET.containsMatchIn(k)) return@forEach

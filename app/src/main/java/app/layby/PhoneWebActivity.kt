@@ -15,7 +15,7 @@ class PhoneWebActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = intent.getStringExtra("name") ?: "Layby"
+        title = intent.getStringExtra("name") ?: APP_NAME
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         val root = FrameLayout(this)

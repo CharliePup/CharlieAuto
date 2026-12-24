@@ -85,10 +85,4 @@ class FixAttemptTest {
         val after = AaInstall.shouldConfirm(t0, 0, true, true)
         assertThat(before).isEqualTo(after)
     }
-
-    @Test fun statisticsOffDropsFailedBatches() {
-        assertThat(Stats.shouldRequeue(sendOk = false, active = false)).isFalse()
-        assertThat(Stats.shouldRequeue(sendOk = false, active = true)).isTrue()
-        assertThat(Stats.shouldRequeue(sendOk = true, active = true)).isFalse()
-    }
 }

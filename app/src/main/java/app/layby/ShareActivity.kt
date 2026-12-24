@@ -26,7 +26,6 @@ class ShareActivity : Activity() {
             if (!Tiles.on(this, "x:streaming") && Sites.forUrl(this, u) != null) { // Streaming turned off: nothing is queued
                 Toast.makeText(this, tr("Turned off in Sections"), Toast.LENGTH_LONG).show(); finish(); return
             }
-            Stats.track(this, "share_to_car", mapOf("service" to Stats.serviceName(u), "car_connected" to (CarController.ui != null)))
             val why = CarController.openFromPhone(u, desktop)
             if (why == null) {
                 Toast.makeText(this, tr("Opened on the car screen"), Toast.LENGTH_SHORT).show()

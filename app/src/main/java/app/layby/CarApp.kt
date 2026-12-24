@@ -256,11 +256,6 @@ class BrowserScreen(carContext: CarContext, private val simple: Boolean = false)
                 val electric = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_ELECTRIC in types
                 val combustion = types.any { it != androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_ELECTRIC && it != androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_UNKNOWN }
                 app.layby.core.CarKind.suggest(electric, combustion)?.let { Prefs.sp(carContext).edit().putString(app.layby.core.CarKind.HINT, it.id).apply() }
-                app.layby.core.FuelKinds.fromCar(
-                    diesel = types.any { it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_DIESEL_1 || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_DIESEL_2 || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_BIODIESEL },
-                    lpg = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_LPG in types, cng = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_CNG in types, lng = androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_LNG in types,
-                    petrol = types.any { it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_UNLEADED || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_LEADED || it == androidx.car.app.hardware.info.EnergyProfile.FUEL_TYPE_E85 },
-                )?.let { Prefs.sp(carContext).edit().putString("fuel_kind_hint", it).apply() }
             }
         } catch (_: Exception) {}
     }
@@ -343,7 +338,7 @@ class SimpleHomeScreen(carContext: CarContext) : Screen(carContext) {
         val sites = Sites.load(c)
         val list = ItemList.Builder().setNoItemsMessage(tr("Add your services in Layby on your phone."))
         fun row(title: String, icon: Int, browsable: Boolean = false, onClick: () -> Unit) = Row.Builder()
-            .setTitle(title.ifBlank { "Layby" }).setImage(rowIcon(c, icon)).setBrowsable(browsable).setOnClickListener { onClick() }.build()
+            .setTitle(title.ifBlank { APP_NAME }).setImage(rowIcon(c, icon)).setBrowsable(browsable).setOnClickListener { onClick() }.build()
         val rows = ArrayList<Row>()
         for (t in Tiles.visible(c)) {
             if (t.key == "b:tv") {
@@ -360,7 +355,7 @@ class SimpleHomeScreen(carContext: CarContext) : Screen(carContext) {
             }
         }
         rows.take(listLimit(c)).forEach { list.addItem(it) }
-        return ListTemplate.Builder().setTitle(tr("Layby")).setHeaderAction(Action.BACK).setSingleList(list.build()).build()
+        return ListTemplate.Builder().setTitle(tr(APP_NAME)).setHeaderAction(Action.BACK).setSingleList(list.build()).build()
     }
 }
 

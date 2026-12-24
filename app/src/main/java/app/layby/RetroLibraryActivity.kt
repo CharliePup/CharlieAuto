@@ -26,6 +26,30 @@ class RetroLibraryActivity : AppCompatActivity() {
         }
     }
 
+    // A whole folder: every game in it and its subfolders. Adding the same folder again only copies what's new.
+    private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        tree ?: return@registerForActivityResult
+        Toast.makeText(this, tr("Looking for games in that folder…"), Toast.LENGTH_SHORT).show()
+        val app = applicationContext
+        Net.io.execute {
+            var added = 0; var already = 0; var failed = 0
+            val found = try { Retro.inFolder(app, tree) } catch (_: Exception) { emptyList() }
+            found.forEachIndexed { i, u ->
+                if (Retro.has(app, u)) already++ else if (Retro.import(app, u).first != null) added++ else failed++
+                if (i % 25 == 24) runOnUiThread { if (!isDestroyed) render() }
+            }
+            runOnUiThread {
+                if (!isDestroyed) render()
+                val msg = when {
+                    found.isEmpty() -> tr("No games found in that folder")
+                    else -> listOfNotNull(tr("%1\$s added", added), if (already > 0) tr("%1\$s already there", already) else null,
+                        if (failed > 0) tr("%1\$s not playable here", failed) else null).joinToString(" · ")
+                }
+                Toast.makeText(app, msg, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     // Saves: out to a file you keep (Drive, Downloads…) and back in, e.g. after reinstalling Layby or on a new phone.
     private val exportSaves = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri ?: return@registerForActivityResult
@@ -53,10 +77,8 @@ class RetroLibraryActivity : AppCompatActivity() {
         val page = ui.page()
         page.addView(ui.note(tr("Add game files you own: NES (.nes), Game Boy (.gb, .gbc), Game Boy Advance (.gba), PC Engine (.pce), Atari 2600 (.a26), Atari 7800 (.a78), Neo Geo Pocket (.ngp, .ngc) and WonderSwan (.ws, .wsc), or a .zip with one of them inside. ") +
             tr("Layby includes no games. Your games and saves stay on this phone.")))
-        if (!Premium.unlocked(this)) page.addView(ui.bigButton(tr("The retro console is part of Layby Premium"), PhoneUi.BLUE, filled = false) {
-            startActivity(Intent(this, PremiumActivity::class.java).putExtra("thanks", true))
-        }, ui.lp(12))
         page.addView(ui.bigButton(tr("Add games")) { pick.launch(arrayOf("*/*")) }, ui.lp(12))
+        page.addView(ui.bigButton(tr("Add a folder"), PhoneUi.BLUE, filled = false) { pickFolder.launch(null) }, ui.lp(8))
         // Starts the console on the car screen and turns this phone into its controller.
         page.addView(ui.bigButton("▶  " + tr("Play") + " · " + tr("On the car"), PhoneUi.BLUE, filled = false) {
             startActivity(android.content.Intent(this, ControllerActivity::class.java).putExtra("start", "retro"))
@@ -75,7 +97,7 @@ class RetroLibraryActivity : AppCompatActivity() {
         val roms = Retro.all(this)
         col.addView(ui.section(tr("Your games") + " · " + roms.size))
         val card = ui.card()
-        if (roms.isEmpty()) ui.addRow(card, ui.row(ui.icon(emoji = "👾"), tr("No games yet"), tr("Tap Add games and pick files from your phone")))
+        if (roms.isEmpty()) ui.addRow(card, ui.row(ui.icon(emoji = "👾"), tr("No games yet"), tr("Tap Add games to pick files, or Add a folder to bring in all of them")))
         roms.forEach { r ->
             ui.addRow(card, ui.row(ui.icon(emoji = if (r.system == "nes") "🕹️" else "👾"), r.name, system(r.system), null,
                 ui.pill(tr("Remove"), PhoneUi.RED) { Retro.delete(this, r.file); render() }))
@@ -88,7 +110,7 @@ class RetroLibraryActivity : AppCompatActivity() {
         val sv = ui.card()
         ui.addRow(sv, ui.row(ui.icon(res = R.drawable.ms_folder), tr("Export saves"),
             tr("Your progress in every game, as one file to keep (e.g. on Drive). Layby saves while you play."),
-            { exportSaves.launch("Layby-retro-saves.zip") }, ui.chevron()))
+            { exportSaves.launch("CharlieAuto-retro-saves.zip") }, ui.chevron()))
         ui.addRow(sv, ui.row(ui.icon(res = R.drawable.ms_folder), tr("Import saves"),
             tr("From a saves file, after reinstalling Layby or on a new phone. Add the same game files too."),
             { importSaves.launch(arrayOf("application/zip", "application/octet-stream")) }, ui.chevron()))

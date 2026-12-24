@@ -39,7 +39,7 @@ object CrashLog {
             val sw = StringWriter(); e.printStackTrace(PrintWriter(sw))
             val v = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName } catch (x: Exception) { "?" }
             val screens = recentText().takeIf { it.isNotEmpty() }?.let { "\nScreens: $it\n" } ?: ""
-            File(c.filesDir, "last_crash.txt").writeText("Layby $v · $where\n\n$sw$screens")
+            File(c.filesDir, "last_crash.txt").writeText("CharlieAuto $v · $where\n\n$sw$screens")
         } catch (x: Exception) { }
     }
 
@@ -96,83 +96,11 @@ object CrashLog {
         return s.take(200)
     }
 
-    /** A stack line that is only a code location ("at pkg.Class.method(File.kt:12)"); anything else isn't sent. */
-    private val FRAME by lazy { Regex("""^at [\w.$<>-]+\((?:[\w.$-]+(?::\d+)?|Native Method|Unknown Source(?::\d+)?)\)$""") }
-
-    /** What the crash event carries (see PRIVACY.md). */
-    internal fun crashProps(text: String): Map<String, Any?> {
-        val lines = text.lines().drop(2)
-        val head = lines.firstOrNull().orEmpty()
-        val frames = lines.map { it.trim() }.filter { try { FRAME.matches(it) } catch (e: Throwable) { false } }.map { it.removePrefix("at ").take(140) }
-        val cause = lines.lastOrNull { it.startsWith("Caused by:") }?.removePrefix("Caused by: ")
-        return mapOf(
-            "error" to head.substringBefore(':').take(120),
-            "message" to head.substringAfter(':', "").trim().takeIf { it.isNotEmpty() }?.let(::scrub),
-            "at" to frames.firstOrNull { it.startsWith("app.") }?.let { "at $it" },
-            "stack" to frames.take(8).joinToString("\n").takeIf { it.isNotEmpty() },
-            "cause" to cause?.substringBefore(':')?.take(120),
-            "cause_message" to cause?.substringAfter(':', "")?.trim()?.takeIf { it.isNotEmpty() }?.let(::scrub),
-            "screens" to text.lines().lastOrNull { it.startsWith("Screens: ") }?.removePrefix("Screens: ")
-                ?.takeIf { s -> s.all { it.isLetterOrDigit() || it in " ›._" } }?.take(400),
-            "thread" to text.lines().firstOrNull()?.substringAfter("thread ", "")?.take(40)?.takeIf { it.isNotEmpty() }?.let(::scrub), // thread names can carry a URL or a file name
-        )
-    }
-
-    /**
-     * The same cleaned details as [crashProps] (or a car screen error), in the shape PostHog's Error tracking reads
-     * (a "\$exception" event), so crashes are grouped into issues there. Built only from those details: nothing
-     * more leaves the phone. Plain lists and maps; Stats turns them into JSON.
-     */
-    internal fun exceptionProps(p: Map<String, Any?>, handled: Boolean): Map<String, Any?> {
-        val mechanism = mapOf("handled" to handled, "synthetic" to false)
-        // PostHog wants the outermost call first and the frame that threw last.
-        val frames = (p["stack"] as? String)?.lines()?.mapNotNull(::frame)?.reversed().orEmpty()
-        val main = mapOf(
-            "type" to (p["error"] as? String ?: "Error"),
-            "value" to p["message"],
-            "mechanism" to mechanism,
-            "stacktrace" to frames.takeIf { it.isNotEmpty() }?.let { mapOf("type" to "raw", "frames" to it) },
-        ).filterValues { it != null }
-        val cause = (p["cause"] as? String)?.let { mapOf("type" to it, "value" to p["cause_message"], "mechanism" to mechanism).filterValues { v -> v != null } }
-        return mapOf(
-            "\$exception_list" to listOfNotNull(main, cause),
-            "\$exception_level" to if (handled) "error" else "fatal",
-            "screens" to p["screens"],
-            "thread" to p["thread"],
-            "where" to p["where"],
-        ).filterValues { it != null }
-    }
-
-    /** "app.layby.CarUi.build(CarUi.kt:47)" as a PostHog stack frame. Plain string work, no regex (see SCRUBS). */
-    internal fun frame(line: String): Map<String, Any>? {
-        val l = line.trim().removePrefix("at ")
-        val open = l.indexOf('(')
-        if (open <= 0 || !l.endsWith(")")) return null
-        val code = l.substring(0, open)
-        val where = l.substring(open + 1, l.length - 1)
-        val dot = code.lastIndexOf('.')
-        val file = where.substringBefore(':').takeIf { it.isNotEmpty() && it != "null" && it != "Native Method" && it != "Unknown Source" }
-        val lineNo = where.substringAfter(':', "").toIntOrNull()
-        return buildMap<String, Any> {
-            put("platform", "custom"); put("lang", "java")
-            put("function", if (dot > 0) code.substring(dot + 1) else code)
-            if (dot > 0) put("module", code.substring(0, dot))
-            if (file != null) put("filename", file)
-            if (lineNo != null) put("lineno", lineNo)
-            put("in_app", code.startsWith("app.layby."))
-        }
-    }
-
     /** If the last run crashed, show what happened. */
     fun showIfAny(a: Activity) {
         val f = File(a.filesDir, "last_crash.txt")
         if (!f.exists()) return
         val text = try { f.readText() } catch (e: Exception) { return }
-        // Anonymous crash report: the error's type, its message with anything personal removed, where it happened
-        // in Layby, and the top of the stack (code locations only), so crashes outside Layby's own code can be traced too.
-        val props = crashProps(text)
-        Stats.track(a, "crash", props)
-        Stats.track(a, "\$exception", exceptionProps(props, handled = false)) // the same, for PostHog's Error tracking
         // Keep a copy for "Report a problem", then don't show it again.
         try { f.copyTo(File(a.filesDir, "last_crash_seen.txt"), overwrite = true) } catch (e: Exception) {}
         f.delete()
@@ -182,7 +110,7 @@ object CrashLog {
             .setMessage(null)
             .setView(ScrollView(a).apply { addView(tv) })
             .setPositiveButton(tr("Copy error")) { _, _ ->
-                a.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Layby error", text))
+                a.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("CharlieAuto error", text))
             }
             .setNegativeButton(tr("Close"), null)
             .show()

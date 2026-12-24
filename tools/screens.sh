@@ -42,7 +42,7 @@ top() { for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1700 200; don
 
 # Each screen is opened directly (debug builds export them, see app/src/debug/AndroidManifest.xml):
 # the home screen's moving background keeps the UI inspector from ever finding buttons.
-open_() { adb shell am start -n "app.layby/.$1" >/dev/null; sleep 6; }
+open_() { adb shell am start -n "com.charliepup.charlieauto/app.layby.$1" >/dev/null; sleep 6; }
 swipe() { adb shell input swipe 540 1900 540 600 400; }
 open_ MediaServersActivity; shot my-media 1; swipe; shot my-media-2
 adb shell input keyevent BACK; sleep 2

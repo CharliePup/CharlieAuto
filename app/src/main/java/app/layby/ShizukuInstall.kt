@@ -61,7 +61,6 @@ object ShizukuInstall {
 
     private fun reinstall(a: Activity) {
         val apk = File(a.applicationInfo.sourceDir)
-        Stats.track(a, "aa_fix_start", mapOf("installer" to "shizuku"))
         // The same bookkeeping as "Fix now": on the next start Layby reports whether Android now says Google Play.
         a.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putLong("aa_fix_at", System.currentTimeMillis()).putBoolean("aa_fix_cancelled", false).apply()
         Toast.makeText(a, tr("Reinstalling Layby…"), Toast.LENGTH_SHORT).show()
@@ -86,7 +85,6 @@ object ShizukuInstall {
     }
 
     private fun failed(a: Activity, out: String) {
-        Stats.track(a, "aa_fix_error", mapOf("stage" to "shizuku", "reason" to (Regex("INSTALL_[A-Z_]+").find(out)?.value ?: "other"))) // only the error code
         val restricted = out.contains("USER_RESTRICTED") || out.contains("INSTALL_FAILED_ABORTED")
         explain(a, tr("The reinstall didn't go through"),
             (if (restricted && isXiaomi()) xiaomiNote() else if (restricted) tr("Android blocked the install. In Developer options, turn on Install via USB (and on some phones USB debugging (Security settings)), then try again.")

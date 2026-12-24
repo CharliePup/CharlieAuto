@@ -3,8 +3,8 @@
 # closes. Added after 3.1.2, which compiled fine but closed at start on every phone.
 # Every adb call has a time limit, so a stuck command fails the check instead of hanging the build.
 set -u
-APK=$(ls Layby-*.apk | head -1)
-PKG=app.layby
+APK=$(ls CharlieAuto-*.apk | head -1)
+PKG=com.charliepup.charlieauto
 a() { timeout 90 adb "$@"; }
 echo "Installing $APK"
 a install -r -g "$APK" || { echo "::error::Install failed"; exit 1; }
@@ -34,7 +34,7 @@ check "a second start"
 # The car screen, built off-screen (no Android Auto on the emulator): it must build without errors.
 a shell am force-stop "$PKG"
 a logcat -c
-a shell am start -n "$PKG/.CarSelfTestActivity" >/dev/null
+a shell am start -n "$PKG/app.layby.CarSelfTestActivity" >/dev/null
 sleep 10
 if a logcat -d -b crash | grep -q "$PKG"; then echo "::error::The car screen crashed while being built"; fail=1; fi
 if ! a logcat -d -s LaybyCarTest:I | grep -q "LaybyCarTest: OK"; then echo "::error::The car screen did not report OK"; a logcat -d -s LaybyCarTest:* | tail -20; fail=1; fi

@@ -13,7 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_B64: ${{ secrets.LAYBY_KEYSTORE_B64 }}
+      KEYSTORE_B64: ${{ secrets.SIGNING_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -21,6 +21,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/setup-go@v5
         with: { go-version: '1.26.x', cache: false }
+
+      # CharlieAuto never talks to the original app's server or statistics (easy to bring back by accident in a merge).
+      - name: Check for the original app's server
+        run: |
+          if grep -rnE 'supabase\.co|posthog\.com|redeem_premium' app/src/main --include=*.kt --include=*.js --include=*.html; then
+            echo "::error::This brings back the original developer's server or statistics. See UPSTREAM.md."; exit 1; fi
 
       # WireGuard for "VPN for Layby": a small Go library (wg/) turned into an Android library.
       - name: Build WireGuard library
@@ -44,7 +50,7 @@ jobs:
       # A published release must be signed with the real key, never the temporary debug one.
       - name: Check signing key for releases
         if: startsWith(github.ref, 'refs/tags/v') && env.KEYSTORE_B64 == ''
-        run: echo "::error::LAYBY_KEYSTORE_B64 secret is missing; refusing to publish a debug-signed release" && exit 1
+        run: echo "::error::SIGNING_KEY secret is missing; refusing to publish a debug-signed release" && exit 1
 
       # The app compares its own version with the release tag to offer updates: if they differ, people who
       # install the release get offered it again and again. So a tag must match versionName exactly.
@@ -55,18 +61,14 @@ jobs:
           if [[ "v$v" != "$GITHUB_REF_NAME" ]]; then echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $v in app/build.gradle.kts. Bump the version first."; exit 1; fi
 
       - name: Build APK
-        env:
-          LAYBY_KEYSTORE_PASSWORD: ${{ secrets.LAYBY_KEYSTORE_PASSWORD }}
-          LAYBY_KEY_ALIAS: ${{ secrets.LAYBY_KEY_ALIAS }}
-          LAYBY_KEY_PASSWORD: ${{ secrets.LAYBY_KEY_PASSWORD }}
         run: |
           chmod +x gradlew && ./gradlew testReleaseUnitTest assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "Layby-${GITHUB_REF_NAME//\//-}.apk"
-          # Same file under a fixed name, so "releases/latest/download/Layby.apk" always gets the newest version.
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then cp app/build/outputs/apk/release/app-release.apk Layby.apk; fi
+          cp app/build/outputs/apk/release/app-release.apk "CharlieAuto-${GITHUB_REF_NAME//\//-}.apk"
+          # Same file under a fixed name, so "releases/latest/download/CharlieAuto.apk" always gets the newest version.
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then cp app/build/outputs/apk/release/app-release.apk CharlieAuto.apk; fi
 
       - uses: actions/upload-artifact@v4
-        with: { name: Layby-apk, path: 'Layby*.apk' }
+        with: { name: CharlieAuto-apk, path: 'CharlieAuto*.apk' }
 
   # Opens the APK on real Android systems (emulators, Android 15 and 11) and fails if Layby closes. A release is published
   # only after this passes: 3.1.2 built fine but closed at start on every phone.
@@ -77,7 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: Layby-apk }
+        with: { name: CharlieAuto-apk }
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -111,7 +113,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: Layby-apk }
+        with: { name: CharlieAuto-apk }
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -134,7 +136,7 @@ jobs:
           set -e
           sha=$(git rev-parse --short HEAD)
           mkdir -p /tmp/shots && cp screens/*.png /tmp/shots/ 2>/dev/null || true
-          git config user.name "Macchinina"; git config user.email "macchinina@users.noreply.github.com"
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan screenshots-tmp
           git rm -rqf . ; git clean -fdq
           cp /tmp/shots/*.png . 2>/dev/null || true
@@ -149,7 +151,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: Layby-apk }
+        with: { name: CharlieAuto-apk }
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -173,14 +175,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: Layby-apk }
+        with: { name: CharlieAuto-apk }
       # Tagging a version (e.g. v1.0.0) publishes it on the Releases page.
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            Layby-*.apk
-            Layby.apk
+            CharlieAuto-*.apk
+            CharlieAuto.apk
           generate_release_notes: true
           # Test versions (v2.0.0-beta1 …) go out as pre-releases: only people with "Beta versions" on get them.
           prerelease: ${{ contains(github.ref_name, '-') }}

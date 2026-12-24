@@ -164,7 +164,7 @@ function say(s, t = 3) { toast = s; toastT = t; phone(); }
 function qLabel(q) { return T.q[q][0]; }
 function phone() {
   let m;
-  if (mode === 'menu') m = { title: T.title, items: [{ id: 'cpu', label: T.vsCpu, style: 'main' }, { id: 'online', label: T.online }] };
+  if (mode === 'menu') m = { title: T.title, items: [{ id: 'cpu', label: T.vsCpu, style: 'main' }] };
   else if (mode === 'lobby') m = { title: T.lobby, note: players.length ? '' : T.nobody, items: [{ id: 'menu', label: T.back, style: 'dim' }].concat(players.slice(0, 20).map(p => ({ id: 'p:' + p.id, label: (p.busy ? '⏳ ' : '🟢 ') + p.name, style: p.busy ? 'dim' : '' }))) };
   else if (mode === 'waiting') m = { title: f(T.waiting, outgoing ? outgoing.name : ''), items: [{ id: 'cancel', label: T.cancel, style: 'danger' }] };
   else if (mode === 'invite') m = { title: '🕵️ ' + invite.fromName + ' ' + T.challenge, items: [{ id: 'accept', label: T.accept, style: 'main' }, { id: 'decline', label: T.decline, style: 'danger' }] };

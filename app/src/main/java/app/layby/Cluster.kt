@@ -135,7 +135,7 @@ class ClusterScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
     }
 
     override fun onGetTemplate(): Template = NavigationTemplate.Builder()
-        .setActionStrip(ActionStrip.Builder().addAction(Action.Builder().setTitle(appName.ifBlank { "Layby" }).setOnClickListener {}.build()).build())
+        .setActionStrip(ActionStrip.Builder().addAction(Action.Builder().setTitle(appName.ifBlank { APP_NAME }).setOnClickListener {}.build()).build())
         .build()
 
     override fun onSurfaceAvailable(c: SurfaceContainer) { container = c; h.removeCallbacks(tick); h.post(tick) }

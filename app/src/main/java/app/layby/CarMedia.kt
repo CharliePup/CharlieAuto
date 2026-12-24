@@ -50,7 +50,7 @@ object CarMedia {
     private fun ensure(c: Context): MediaSession {
         app = c.applicationContext
         session?.let { return it }
-        return MediaSession(c.applicationContext, "Layby").apply {
+        return MediaSession(c.applicationContext, APP_NAME).apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() { carPausedAt = 0L; val u = CarController.ui; if (u != null) u.carKey(play = true) else if (listenOwns()) Listen.setPlaying(true) else app?.let { RadioPlayer.setPlaying(it, true) } }
                 override fun onPause() { carPaused(); val u = CarController.ui; if (u != null) u.carKey(play = false) else { RadioPlayer.pause(); Listen.pause() } }
@@ -124,11 +124,11 @@ object CarMedia {
     /** Title, second line, length and picture: what the car's media card and (on cars that show it) the cluster draw. */
     private fun publish(s: MediaSession, n: NowInfo) {
         val b = MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_TITLE, n.title.ifBlank { "Layby" })
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, n.subtitle.ifBlank { "Layby" })
-            .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, n.title.ifBlank { "Layby" })
-            .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, n.subtitle.ifBlank { "Layby" })
-            .putString(MediaMetadata.METADATA_KEY_ALBUM, "Layby")
+            .putString(MediaMetadata.METADATA_KEY_TITLE, n.title.ifBlank { APP_NAME })
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, n.subtitle.ifBlank { APP_NAME })
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, n.title.ifBlank { APP_NAME })
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, n.subtitle.ifBlank { APP_NAME })
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, APP_NAME)
         if (n.durationMs > 0) b.putLong(MediaMetadata.METADATA_KEY_DURATION, n.durationMs)
         val a = art?.takeIf { n.sameItem(artFor) }
         if (a != null) {

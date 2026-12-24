@@ -3,6 +3,6 @@
     <!-- Where the LSPosed/Vector module runs: Android Auto, and Layby itself (only to say the module is on). -->
     <string-array name="xposedscope">
         <item>com.google.android.projection.gearhead</item>
-        <item>app.layby</item>
+        <item>com.charliepup.charlieauto</item>
     </string-array>
 </resources>

@@ -185,7 +185,6 @@ object CarController {
             display = created
             sessionStart = System.currentTimeMillis()
             TeamRadio.newSession()
-            Hub.acquire(context, "car")
             startDrivingWatch(context)
             AaInstall.reportResult(context) // also when Layby is first opened in the car, not on the phone
             Net.main.postDelayed({ LaybyWidget.update(context) }, 1500) // home-screen widget: "In the car"
@@ -212,21 +211,16 @@ object CarController {
                 Perf.sessionStarted(); Perf.watch(p.window)
                 // Counted only now that the picture is really on the car screen (a black screen must not count).
                 SetupCheck.carSessionStarted(context)
-                Stats.track(context, "car_session_start", mapOf("width" to container.width, "height" to container.height,
-                    // From 4.1.0-beta5: density and Settings › Car screen margins, to test the car screen at the sizes in use.
-                    "dpi" to container.dpi, "text_scale" to Prefs.carScale(context), "margins" to Prefs.carMargins(context).joinToString(","),
-                    "installed_ok" to Diagnostics.installerLooksOk(Diagnostics.installer(context))))
                 AaInstall.confirmIfFixed(context)
-                Referral.confirmIfInvited(context)
             } catch (e: Throwable) {
                 Log.e(TAG, "Could not show on car screen", e)
                 (owner as? androidx.car.app.Screen)?.carContext?.let { cc ->
-                    try { androidx.car.app.CarToast.makeText(cc, "Layby: " + (e.javaClass.simpleName + " " + (e.message ?: "")).take(120), androidx.car.app.CarToast.LENGTH_LONG).show() } catch (_: Throwable) {}
+                    try { androidx.car.app.CarToast.makeText(cc, "CharlieAuto: " + (e.javaClass.simpleName + " " + (e.message ?: "")).take(120), androidx.car.app.CarToast.LENGTH_LONG).show() } catch (_: Throwable) {}
                 }
                 // Undo, so the next attempt starts clean instead of resizing a display nobody shows.
                 try { shown?.uiOrNull?.destroy(); shown?.dismiss() } catch (_: Throwable) {}
                 presentation = null
-                created.release(); display = null; Hub.release("car"); sessionStart = 0
+                created.release(); display = null; sessionStart = 0
                 // Nothing is on the car screen: no GPS watch, no steering-wheel buttons until the next attempt.
                 stopDrivingWatch()
                 return
@@ -267,9 +261,6 @@ object CarController {
         ctx?.applicationContext?.let { c -> Net.main.postDelayed({ Cluster.apply(c) }, 3000) } // a cluster choice made on the car
         if (sessionStart > 0) {
             ctx?.let { Perf.save(it) }
-            ctx?.let { Stats.track(it, "car_session_end", mapOf("minutes" to (System.currentTimeMillis() - sessionStart) / 60000)) }
-            Hub.release("car")
-            ctx?.let { Stats.flush(it) }
         }
         sessionStart = 0
         ctx?.let { TeamRadio.stop(it) }

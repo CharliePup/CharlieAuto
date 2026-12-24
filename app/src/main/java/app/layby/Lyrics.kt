@@ -49,7 +49,7 @@ object Lyrics {
 
     private fun get(url: String): String? = try {
         val conn = Net.open(url)
-        conn.setRequestProperty("User-Agent", "Layby (personal Android Auto app)")
+        conn.setRequestProperty("User-Agent", "CharlieAuto (personal Android Auto app)")
         try {
             val code = conn.responseCode
             if (code >= 500 || code == 429) netFailed.set(true)

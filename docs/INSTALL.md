@@ -1,10 +1,10 @@
-# Installing Layby
+# Installing CharlieAuto
 
 **Other languages:** [Italiano](INSTALL.it.md) · [Français](INSTALL.fr.md) · [Español](INSTALL.es.md) · [Deutsch](INSTALL.de.md) · [Polski](INSTALL.pl.md) · [Türkçe](INSTALL.tr.md) · [العربية](INSTALL.ar.md)
 
-This guide takes you step by step from preparing your phone to seeing Layby on the car screen. It takes about 10 minutes.
+This guide takes you step by step from preparing your phone to seeing CharlieAuto on the car screen. It takes about 10 minutes.
 
-> **Parked use only.** Layby hides videos and web pages as soon as the car moves (the sound keeps playing). There is no way to turn this off, by design.
+> **Parked use only.** CharlieAuto hides videos and web pages as soon as the car moves (the sound keeps playing). There is no way to turn this off, by design.
 
 ---
 
@@ -12,11 +12,11 @@ This guide takes you step by step from preparing your phone to seeing Layby on t
 
 - An **Android 8.0 or newer** phone with **Android Auto** (wired or wireless).
 - An internet connection to download the file (about 25 MB).
-- An "installer" app that makes Android Auto accept Layby (see step 2). The usual ones are **AA Enabler**, **UnknownAuto** and **KingInstaller**.
+- An "installer" app that makes Android Auto accept CharlieAuto (see step 2). The usual ones are **AA Enabler**, **UnknownAuto** and **KingInstaller**.
 
 ### Why a special installer?
 
-Android Auto only shows apps that look like they were installed from the Play Store. Layby isn't on the Play Store (Google doesn't currently accept video and web apps for Android Auto on phones). If you just tap the file to install it, Layby works on the phone but **doesn't appear in the car**. The installers above install it in a way Android Auto accepts.
+Android Auto only shows apps that look like they were installed from the Play Store. CharlieAuto isn't on the Play Store (Google doesn't currently accept video and web apps for Android Auto on phones). If you just tap the file to install it, CharlieAuto works on the phone but **doesn't appear in the car**. The installers above install it in a way Android Auto accepts.
 
 ---
 
@@ -50,24 +50,24 @@ Find it on the Play Store or its developer's website and install it like any oth
 
 ---
 
-## Step 3 · Download Layby
+## Step 3 · Download CharlieAuto
 
-On the phone, open this link: **[Download the latest Layby](https://github.com/macchinina/layby/releases/latest/download/Layby.apk)**
+On the phone, open this link: **[Download the latest CharlieAuto](https://github.com/CharliePup/CharlieAuto/releases/latest/download/CharlieAuto.apk)**
 
-Or go to the [Releases](https://github.com/macchinina/layby/releases/latest) page and tap **Layby.apk**.
+Or go to the [Releases](https://github.com/CharliePup/CharlieAuto/releases/latest) page and tap **CharlieAuto.apk**.
 
 - Wait until the download has **finished** (about 25 MB) before opening it.
 - If Chrome warns that the file "may be harmful", tap **Download anyway**: it's the standard warning for every APK file.
 
 ---
 
-## Step 4 · Install Layby with the installer
+## Step 4 · Install CharlieAuto with the installer
 
 1. Open the installer you chose (AA Enabler, UnknownAuto or KingInstaller).
-2. Pick **Layby.apk** from the **Download** folder.
+2. Pick **CharlieAuto.apk** from the **Download** folder.
 3. Confirm the installation.
 
-If **Google Play Protect** says "Unsafe app" or "Unknown app", tap **More details** › **Install anyway**. This happens with every app that doesn't come from the Play Store. Layby is open source: all its code is here on GitHub.
+If **Google Play Protect** says "Unsafe app" or "Unknown app", tap **More details** › **Install anyway**. This happens with every app that doesn't come from the Play Store. CharlieAuto is open source: all its code is here on GitHub.
 
 ---
 
@@ -83,19 +83,19 @@ If **Google Play Protect** says "Unsafe app" or "Unknown app", tap **More detail
 
 ---
 
-## Step 6 · Make Layby appear in the car
+## Step 6 · Make CharlieAuto appear in the car
 
 1. Still in the Android Auto settings, tap **Customise launcher**.
-2. Tick **Layby** and, if you like, move it to the top.
+2. Tick **CharlieAuto** and, if you like, move it to the top.
 3. Connect the phone to the car (or reconnect it if it was already connected).
 
 ---
 
 ## Step 7 · First setup on the phone
 
-Open **Layby on the phone**. It follows the phone's language; you can change it in **Help & settings** › **Language**.
+Open **CharlieAuto on the phone**. It follows the phone's language; you can change it in **Help & settings** › **Language**.
 
-1. **Streaming services:** the first time, Layby shows the list of services for your country. Tap **Add** next to the ones you use (later: **Edit streaming services**).
+1. **Streaming services:** the first time, CharlieAuto shows the list of services for your country. Tap **Add** next to the ones you use (later: **Edit streaming services**).
 2. **Sign in once** to each service on the phone: the car uses the same sign-ins.
 3. Optional:
    - **Spotify lyrics on the car:** in **Help & settings** turn on **Spotify lyrics on the car** and allow "notification access".
@@ -103,49 +103,49 @@ Open **Layby on the phone**. It follows the phone's language; you can change it 
    - **My teams:** pick teams or competitions (football, F1, NBA…) to see their next games in the car.
    - **Sound and picture in sync:** if the sound comes before the picture in the car, set a small delay in **Help & settings**.
 
-Done! In the car, while parked, open **Layby** from Android Auto's app menu.
+Done! In the car, while parked, open **CharlieAuto** from Android Auto's app menu.
 
 ---
 
 ## Updates
 
-- Layby tells you when a new version is out.
+- CharlieAuto tells you when a new version is out.
 - Install the update **with the same installer** (AA Enabler, UnknownAuto or KingInstaller), over the version you already have.
 - **Don't uninstall first**, or you'll lose your sign-ins and settings. Every release is signed with the same key, so updates install over each other.
-- Don't use apps like Obtainium to update: Android Auto would then hide Layby.
+- Don't use apps like Obtainium to update: Android Auto would then hide CharlieAuto.
 - Want to try new things first? Turn on **Help & settings** › **Beta versions**.
 
 ---
 
 ## Common problems
 
-**Layby doesn't appear in Android Auto**
+**CharlieAuto doesn't appear in Android Auto**
 - Check that it's ticked in *Customise launcher* (step 6).
-- In Layby › **Help & settings**, look at the top: if it says **Android Auto may hide Layby**, it wasn't installed the right way.
-- In that case: uninstall Layby, go to Settings › Apps › Android Auto › Storage and tap **Clear cache**, then reinstall with the installer (step 4). If it still doesn't appear, try **KingInstaller**.
+- In CharlieAuto › **Help & settings**, look at the top: if it says **Android Auto may hide CharlieAuto**, it wasn't installed the right way.
+- In that case: uninstall CharlieAuto, go to Settings › Apps › Android Auto › Storage and tap **Clear cache**, then reinstall with the installer (step 4). If it still doesn't appear, try **KingInstaller**.
 
 **"There was a problem parsing the package" / "Android could not parse this APK"**
 The file is incomplete. Download it again, wait until it finishes (about 25 MB) and open it from the Download folder.
 
 **Sound but no picture**
-Open Layby once on the phone, then reconnect the car.
+Open CharlieAuto once on the phone, then reconnect the car.
 
 **The picture disappears when I drive off**
 That's on purpose: the picture only shows while parked. Sound and the steering-wheel buttons keep working.
 
 **A service doesn't play, or only in low quality**
-Some services restrict playback inside apps. It doesn't depend on Layby.
+Some services restrict playback inside apps. It doesn't depend on CharlieAuto.
 
 **My car has no touchscreen (knob or touchpad only)**
-Turn on **Help & settings** › **Simple controls** in Layby on the phone, then reopen Layby on the car: it then uses Android Auto's own menus and four big buttons that the knob can reach. This is new in the 3.1 beta, so first turn on **Help & settings** › **Beta versions** and update. Games and Spaceship mode still need a touchscreen.
+Turn on **Help & settings** › **Simple controls** in CharlieAuto on the phone, then reopen CharlieAuto on the car: it then uses Android Auto's own menus and four big buttons that the knob can reach. This is new in the 3.1 beta, so first turn on **Help & settings** › **Beta versions** and update. Games and Spaceship mode still need a touchscreen.
 
-**Layby closed by itself**
-Open it on the phone: it shows the error with a **Copy error** button. Paste it into a [GitHub issue](https://github.com/macchinina/layby/issues), or use **Help & settings** › **Report a problem**, which fills in your phone's details for you.
+**CharlieAuto closed by itself**
+Open it on the phone: it shows the error with a **Copy error** button. Paste it into a [GitHub issue](https://github.com/CharliePup/CharlieAuto/issues), or use **Help & settings** › **Report a problem**, which fills in your phone's details for you.
 
 ---
 
 ## Privacy
 
-Layby is free, has no ads and needs no account. It sends **anonymous** usage statistics (no name, email or IP address), which you can turn off in **Help & settings**. Details are on the [privacy page](PRIVACY.md).
+CharlieAuto is free, has no ads and needs no account. It sends **anonymous** usage statistics (no name, email or IP address), which you can turn off in **Help & settings**. Details are on the [privacy page](PRIVACY.md).
 
-Like Layby? You can buy me a coffee on [Ko-fi](https://ko-fi.com/macchinina), but it stays free either way.
+Like CharlieAuto? You can buy me a coffee on [Ko-fi](https://ko-fi.com/macchinina), but it stays free either way.
