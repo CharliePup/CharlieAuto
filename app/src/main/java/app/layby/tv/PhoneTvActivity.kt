@@ -152,19 +152,35 @@ class PhoneTvActivity : AppCompatActivity() {
         val picked = LinkedHashSet(initial)
         var shown = all
         val lv = ListView(this).apply { choiceMode = ListView.CHOICE_MODE_MULTIPLE }
+        // "Select all" works on what the search shows, so "music" + Select all picks every music channel at once.
+        val all_ = Button(this).apply { isAllCaps = false }
+        val count = text("", 13f)
+        fun updateBar() {
+            val every = shown.isNotEmpty() && shown.all { it.key in picked }
+            all_.text = if (every) tr("Deselect these %1\$s", shown.size) else tr("Select all %1\$s", shown.size)
+            all_.isEnabled = shown.isNotEmpty()
+            count.text = tr("%1\$s chosen", picked.size)
+        }
         fun refresh() {
             lv.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_multiple_choice, shown.map { "${it.name}  ·  ${it.country}" })
             shown.forEachIndexed { i, ch -> lv.setItemChecked(i, ch.key in picked) }
+            updateBar()
         }
         lv.setOnItemClickListener { _, _, pos, _ ->
             val k = shown[pos].key
             if (lv.isItemChecked(pos)) picked += k else picked -= k
+            updateBar()
+        }
+        all_.setOnClickListener {
+            if (shown.all { it.key in picked }) shown.forEach { picked -= it.key } else shown.forEach { picked += it.key }
+            refresh()
         }
         val search = EditText(this).apply { hint = tr("Search channels") }
         search.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 val q = s.toString().trim().lowercase()
-                shown = if (q.isEmpty()) all else all.filter { it.name.lowercase().contains(q) }
+                // name or playlist group ("Music", "Musica"…)
+                shown = if (q.isEmpty()) all else all.filter { ch -> ch.name.lowercase().contains(q) || ch.groups.any { it.lowercase().contains(q) } }
                 refresh()
             }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -174,7 +190,11 @@ class PhoneTvActivity : AppCompatActivity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), 0)
             addView(search)
-            addView(lv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(420)))
+            addView(LinearLayout(this@PhoneTvActivity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                addView(all_); addView(count.apply { setPadding(dp(12), 0, 0, 0) })
+            })
+            addView(lv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(380)))
         }
         AlertDialog.Builder(this).setTitle(title).setView(box)
             .setPositiveButton(tr("Save")) { _, _ -> onDone(picked.toList()) }

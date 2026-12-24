@@ -1623,5 +1623,8 @@
  "Ask the car": "Pedir al coche",
  "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Si no aparece nada detrás del volante: el coche trata entonces a Layby como la app de navegación, lo que detiene una ruta de Google Maps.",
  "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "Mientras conduces, la pantalla del coche puede mostrar el inicio, la barra de música, el cockpit o este reloj tranquilo. Cambia con los cuatro botones de arriba de la pantalla del coche.",
- "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "En algunos teléfonos la pantalla tras el volante se lleva lo que necesita la página web. En Ajustes › Pantalla del coche, desactiva Pantalla tras el volante (o pon \"Pedir al coche: no\"), desactiva el fondo animado en Preferencias y vuelve a conectar el coche."
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "En algunos teléfonos la pantalla tras el volante se lleva lo que necesita la página web. En Ajustes › Pantalla del coche, desactiva Pantalla tras el volante (o pon \"Pedir al coche: no\"), desactiva el fondo animado en Preferencias y vuelve a conectar el coche.",
+ "Select all %1$s": "Seleccionar todos (%1$s)",
+ "Deselect these %1$s": "Quitar estos (%1$s)",
+ "%1$s chosen": "%1$s elegidos"
 }

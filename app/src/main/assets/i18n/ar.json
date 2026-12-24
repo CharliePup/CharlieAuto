@@ -1623,5 +1623,8 @@
  "Ask the car": "اطلب من السيارة",
  "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "إذا لم يظهر شيء خلف المقود: تعامل السيارة Layby كتطبيق الملاحة، وهذا يوقف مسار خرائط Google.",
  "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "أثناء القيادة يمكن لشاشة السيارة عرض الرئيسية أو شريط الموسيقى أو قمرة القيادة أو هذه الساعة الهادئة. بدّل بالأزرار الأربعة أعلى شاشة السيارة.",
- "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "في بعض الهواتف تأخذ الشاشة خلف المقود ما تحتاجه صفحة الويب. في الإعدادات › شاشة السيارة أوقف الشاشة خلف المقود (أو اضبط \"اطلب من السيارة: متوقف\")، وأوقف الخلفية المتحركة في التفضيلات، ثم أعد توصيل السيارة."
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "في بعض الهواتف تأخذ الشاشة خلف المقود ما تحتاجه صفحة الويب. في الإعدادات › شاشة السيارة أوقف الشاشة خلف المقود (أو اضبط \"اطلب من السيارة: متوقف\")، وأوقف الخلفية المتحركة في التفضيلات، ثم أعد توصيل السيارة.",
+ "Select all %1$s": "تحديد الكل (%1$s)",
+ "Deselect these %1$s": "إلغاء تحديد هذه (%1$s)",
+ "%1$s chosen": "تم اختيار %1$s"
 }

@@ -1623,5 +1623,8 @@
  "Ask the car": "Araca sor",
  "If nothing appears behind the wheel: the car then treats Layby as the navigation app, which stops a Google Maps route.": "Direksiyonun arkasında bir şey görünmüyorsa: araç Layby'yi navigasyon uygulaması olarak görür, bu da Google Haritalar rotasını durdurur.",
  "While driving, the car screen can show the home, the music bar, the cockpit or this calm clock. Switch with the four buttons at the top of the car screen.": "Sürüş sırasında araç ekranı ana ekranı, müzik çubuğunu, kokpiti veya bu sakin saati gösterebilir. Araç ekranının üstündeki dört düğmeyle geçiş yapın.",
- "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "Bazı telefonlarda direksiyonun arkasındaki ekran web sayfasının ihtiyacını alır. Ayarlar › Araç ekranı'nda Direksiyonun arkasındaki ekranı kapatın (veya \"Araca sor: kapalı\" yapın), Tercihler'de hareketli arka planı kapatın ve aracı yeniden bağlayın."
+ "On some phones the screen behind the steering wheel takes what the web page needs. In Settings › Car screen, turn Screen behind the steering wheel off (or set \"Ask the car: off\"), turn off the moving background in Preferences, then reconnect the car.": "Bazı telefonlarda direksiyonun arkasındaki ekran web sayfasının ihtiyacını alır. Ayarlar › Araç ekranı'nda Direksiyonun arkasındaki ekranı kapatın (veya \"Araca sor: kapalı\" yapın), Tercihler'de hareketli arka planı kapatın ve aracı yeniden bağlayın.",
+ "Select all %1$s": "Tümünü seç (%1$s)",
+ "Deselect these %1$s": "Bunların seçimini kaldır (%1$s)",
+ "%1$s chosen": "%1$s seçildi"
 }
