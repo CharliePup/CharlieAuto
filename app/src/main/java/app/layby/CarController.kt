@@ -474,6 +474,14 @@ object CarController {
     private var dragX = 0f
     private var dragY = 0f
     private var dragMoved = 0f
+    /** The page's address when [anchorX], [anchorY] was tapped: a different one now means the tap was for another page. */
+    private var anchorUrl: String? = null
+    /** On a web page, the page first says where the swipe should start ([Js.scrollSpot]); meanwhile the movement is kept here. */
+    private var aiming = false
+    private var aimId = 0
+    private var aimDx = 0f
+    private var aimDy = 0f
+    private var aimFling: Pair<Float, Float>? = null
     private val endDrag = Runnable { finishDrag() }
 
     // ---------- knob (cars without a touchscreen) ----------
@@ -524,7 +532,7 @@ object CarController {
                 val fx = (x - loc[0]) / u.web.width; val fy = (y - loc[1]) / u.web.height
                 if (fx in 0f..1f && fy in 0f..1f) {
                     u.web.evaluateJavascript(Js.onPlayingVideo(fx, fy)) { r ->
-                        if (r == "true") { lastWake = SystemClock.uptimeMillis(); finishDrag(); anchorX = x; anchorY = y; tapRipple(x, y) } else realTap(x, y)
+                        if (r == "true") { lastWake = SystemClock.uptimeMillis(); finishDrag(); anchorX = x; anchorY = y; anchorUrl = u.web.url; tapRipple(x, y) } else realTap(x, y)
                     }
                     return
                 }
@@ -548,7 +556,7 @@ object CarController {
 
     private fun realTap(x: Float, y: Float) {
         finishDrag()
-        anchorX = x; anchorY = y
+        anchorX = x; anchorY = y; anchorUrl = ui?.web?.url
         tapRipple(x, y) // the car screen can't vibrate: a quick ring shows the tap landed
         val down = SystemClock.uptimeMillis()
         downKind = "tap"
@@ -564,15 +572,50 @@ object CarController {
 
     fun onScroll(distanceX: Float, distanceY: Float) {
         if (panMode) { knobNudge(distanceX, distanceY); return }
+        if (aiming) { aimDx += distanceX; aimDy += distanceY; return }
         if (!dragging) {
-            dragging = true
-            dragDown = SystemClock.uptimeMillis()
             // Some screens say where a swipe should go (e.g. the Spotify song list), whatever was tapped last.
             val t = ui?.scrollTarget(anchorX, anchorY)
-            dragX = t?.x ?: anchorX; dragY = t?.y ?: anchorY; dragMoved = 0f
-            downKind = "swipe"
-            send(MotionEvent.ACTION_DOWN, dragX, dragY, dragDown)
+            val from = t ?: android.graphics.PointF(anchorX, anchorY)
+            if (abs(distanceY) > abs(distanceX) && aim(from, distanceX, distanceY)) return
+            beginDrag(from)
         }
+        moveDrag(distanceX, distanceY)
+    }
+
+    private fun beginDrag(at: android.graphics.PointF) {
+        dragging = true
+        dragDown = SystemClock.uptimeMillis()
+        dragX = at.x; dragY = at.y; dragMoved = 0f
+        downKind = "swipe"
+        send(MotionEvent.ACTION_DOWN, dragX, dragY, dragDown)
+    }
+
+    /** Asks the web page on screen where this swipe should start. False when no page is showing: swipe right away. */
+    private fun aim(from: android.graphics.PointF, dx: Float, dy: Float): Boolean {
+        val u = ui ?: return false
+        if (activityUi != null || !u.webFront || u.web.width <= 0 || u.web.height <= 0) return false
+        val loc = IntArray(2); u.web.getLocationInWindow(loc)
+        val w = u.web.width; val h = u.web.height
+        val fx = (from.x - loc[0]) / w; val fy = (from.y - loc[1]) / h
+        aiming = true; aimDx = dx; aimDy = dy; aimFling = null
+        val id = ++aimId
+        fun go(at: android.graphics.PointF) {
+            if (!aiming || id != aimId) return // already started, or a tap came first
+            aiming = false
+            beginDrag(at)
+            moveDrag(aimDx, aimDy)
+            aimFling?.let { (vx, vy) -> onFling(vx, vy) }
+        }
+        u.web.evaluateJavascript(Js.scrollSpot(fx, fy, anchorUrl != u.web.url)) { r ->
+            val p = r?.trim('"')?.split(',')?.mapNotNull { it.toFloatOrNull() }
+            go(if (p?.size == 2 && p.all { it in 0f..1f }) android.graphics.PointF(loc[0] + p[0] * w, loc[1] + p[1] * h) else from)
+        }
+        handler.postDelayed({ go(from) }, 200) // a busy page must not hold the swipe back
+        return true
+    }
+
+    private fun moveDrag(distanceX: Float, distanceY: Float) {
         lastDx = distanceX * SCROLL_GAIN; lastDy = distanceY * SCROLL_GAIN
         dragX -= lastDx
         dragY -= lastDy
@@ -585,7 +628,9 @@ object CarController {
 
     /** A fast swipe: let the list or page keep going, like a flick on a phone. */
     fun onFling(velocityX: Float, velocityY: Float) {
-        if (panMode || !dragging) return
+        if (panMode) return
+        if (aiming) { aimFling = velocityX to velocityY; return }
+        if (!dragging) return
         handler.removeCallbacks(endDrag)
         // Two quick steps in the swipe's direction teach the page the speed, then the finger lifts.
         var t = lastMoveAt
@@ -610,11 +655,13 @@ object CarController {
     }
 
     private fun finishDrag() {
+        aiming = false
         if (!dragging) return
         dragging = false
         handler.removeCallbacks(endDrag)
         // A tiny movement must not count as a tap.
-        if (dragMoved < 12f) { send(MotionEvent.ACTION_CANCEL, dragX, dragY, dragDown); return }
+        val slop = presentation?.window?.decorView?.context?.let { android.view.ViewConfiguration.get(it).scaledTouchSlop } ?: 0
+        if (dragMoved < maxOf(12f, slop.toFloat())) { send(MotionEvent.ACTION_CANCEL, dragX, dragY, dragDown); return }
         // Lift the finger right after the last move (not when the timer ran), so a swipe keeps its momentum.
         val t = lastMoveAt + 12
         dragX -= lastDx * 0.5f; dragY -= lastDy * 0.5f

@@ -15,8 +15,8 @@ android {
         applicationId = "com.charliepup.charlieauto"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1000
-        versionName = "1.0.0"
+        versionCode = 1001
+        versionName = "1.0.1"
     }
 
     // Release signing: the key is never stored in the repository. GitHub Actions restores it from the one secret

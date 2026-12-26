@@ -279,6 +279,44 @@ object Js {
 })()"""
 
     /**
+     * Where a swipe up or down should start on this page. Android Auto never says where the finger is, so a swipe
+     * starts at the last tap (fx, fy: fractions of the page's visible part). That does nothing when the spot can't
+     * scroll, or moves the wrong list when the page has several. Answers "x,y" (fractions) for a better spot, or
+     * null to stay at the last tap. [stale]: the page changed since that tap, so it wasn't aimed at anything here.
+     * Stremio's details page has two lists, the title's info and the streams or episodes on its right: the right one
+     * is meant, unless you tapped a plain part of the info on purpose (tapping a stream would start it).
+     */
+    fun scrollSpot(fx: Float, fy: Float, stale: Boolean): String = String.format(java.util.Locale.US, SCROLL_SPOT + "(%.4f,%.4f,$stale)", fx, fy)
+
+    private const val SCROLL_SPOT = """
+(function(fx,fy,stale){ try{
+ var vv=window.visualViewport, ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0, vw=vv?vv.width:innerWidth, vh=vv?vv.height:innerHeight;
+ var root=document.scrollingElement||document.documentElement;
+ function scrolls(e){ if(!e||e===root||e===document.body||e===document.documentElement) return false;
+  if(e.scrollHeight<=e.clientHeight+8||e.clientHeight<60) return false; return /auto|scroll|overlay/.test(getComputedStyle(e).overflowY); }
+ function fixed(e){ return !!e && /hidden|clip/.test(getComputedStyle(e).overflowY); }
+ function holder(e){ while(e){ if(scrolls(e)) return e; e=e.parentElement; } return null; }
+ function spot(e){ var r=e.getBoundingClientRect(), l=Math.max(r.left,ox), t=Math.max(r.top,oy), w=Math.min(r.right,ox+vw)-l, h=Math.min(r.bottom,oy+vh)-t;
+  if(w<60||h<60) return null; var ys=[0.5,0.35,0.65,0.2,0.8], xs=[0.5,0.3,0.7];
+  for(var i=0;i<ys.length;i++) for(var j=0;j<xs.length;j++){ var x=l+w*xs[j], y=t+h*ys[i], hit=document.elementFromPoint(x,y);
+   if(hit&&e.contains(hit)) return {x:x,y:y,area:w*h,mid:r.left+r.width/2}; }
+  return null; }
+ function best(score){ var all=document.querySelectorAll('*'), top=null;
+  for(var i=0;i<all.length;i++){ if(!scrolls(all[i])) continue; var s=spot(all[i]); if(s&&(!top||score(s)>score(top))) top=s; }
+  return top; }
+ function out(s){ return s ? ((s.x-ox)/vw).toFixed(4)+','+((s.y-oy)/vh).toFixed(4) : null; }
+ var at=document.elementFromPoint(ox+fx*vw,oy+fy*vh);
+ var stremio=/(^|\.)stremio\.com$/.test(location.hostname)||/(^|\.)strem\.io$/.test(location.hostname);
+ if(stremio && /#\/detail\//.test(location.href)){
+  var chosen=!stale && at && !at.closest('a,button,[role=button],[tabindex]:not([tabindex="-1"])') && holder(at);
+  if(!chosen) return out(best(function(s){ return s.mid; }));
+  return null; }
+ if(at && (at.tagName=='IFRAME'||holder(at))) return null;
+ if(root.scrollHeight>innerHeight+8 && !fixed(document.documentElement) && !fixed(document.body)) return null;
+ return out(best(function(s){ return s.area; }));
+}catch(e){ return null; } })"""
+
+    /**
      * True when a car tap at this spot (fractions of the page's width and height) lands on a playing video's
      * bare picture, not on one of the player's buttons. Desktop players (Prime Video…) show their buttons only
      * when the mouse moves, and pause on a click: such a tap then only "moves the mouse" (see CarController).
