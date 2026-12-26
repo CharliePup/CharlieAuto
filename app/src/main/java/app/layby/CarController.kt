@@ -577,7 +577,7 @@ object CarController {
             // Some screens say where a swipe should go (e.g. the Spotify song list), whatever was tapped last.
             val t = ui?.scrollTarget(anchorX, anchorY)
             val from = t ?: android.graphics.PointF(anchorX, anchorY)
-            if (abs(distanceY) > abs(distanceX) && aim(from, distanceX, distanceY)) return
+            if (aim(from, distanceX, distanceY)) return
             beginDrag(from)
         }
         moveDrag(distanceX, distanceY)
@@ -607,7 +607,7 @@ object CarController {
             moveDrag(aimDx, aimDy)
             aimFling?.let { (vx, vy) -> onFling(vx, vy) }
         }
-        u.web.evaluateJavascript(Js.scrollSpot(fx, fy, anchorUrl != u.web.url)) { r ->
+        u.web.evaluateJavascript(Js.scrollSpot(fx, fy, anchorUrl != u.web.url, abs(dx) >= abs(dy))) { r ->
             val p = r?.trim('"')?.split(',')?.mapNotNull { it.toFloatOrNull() }
             go(if (p?.size == 2 && p.all { it in 0f..1f }) android.graphics.PointF(loc[0] + p[0] * w, loc[1] + p[1] * h) else from)
         }

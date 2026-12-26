@@ -83,13 +83,18 @@ object Js {
   D.querySelectorAll('[data-chfill-up]').forEach(function(e){ e.removeAttribute('data-chfill-up'); });
   v.setAttribute('data-chfill','1'); for(var e=v.parentElement; e && e!==D.documentElement; e=e.parentElement) e.setAttribute('data-chfill-up','1'); }
  var v=pick(); if(!v){ off(); return 'none'; }
- mark(v);
  var x = pos=='left' ? 'left center' : pos=='right' ? 'right center' : 'center';
+ // Stremio's player already fills its page and draws the subtitles (and its controls) as layers over the video:
+ // lifting the video above the page hid them. There only Layby's own bars step aside.
+ var own=/(^|\.)(stremio\.com|strem\.io)$/.test(location.hostname);
+ if(!own) mark(v);
  if(!s){ s=D.createElement('style'); s.id='__chFill'; D.documentElement.appendChild(s); }
+ if(own) s.textContent='video{object-position:'+x+'!important}';
+ else
  s.textContent='[data-chfill-up]{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;clip-path:none!important;overflow:visible!important;z-index:2147483646!important}'
   +'video[data-chfill]{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important;object-position:'+x+'!important}'
   +'html,body{overflow:hidden!important;background:#000!important}';
- if(!W.__chFillT) W.__chFillT=setInterval(function(){ if(!D.getElementById('__chFill')){ clearInterval(W.__chFillT); W.__chFillT=0; return; }
+ if(!own && !W.__chFillT) W.__chFillT=setInterval(function(){ if(!D.getElementById('__chFill')){ clearInterval(W.__chFillT); W.__chFillT=0; return; }
   var c=D.querySelector('video[data-chfill]'); if(!c||!c.isConnected){ var n=pick(); if(n) mark(n); } },1500);
  if(label){ var t=D.getElementById('__chFillTip'); if(!t){ t=D.createElement('div'); t.id='__chFillTip'; D.documentElement.appendChild(t); }
   t.textContent=label; t.style.cssText='position:fixed;left:50%;bottom:8%;transform:translateX(-50%);z-index:2147483647;background:rgba(0,0,0,.75);color:#fff;font:600 22px sans-serif;padding:10px 18px;border-radius:24px;pointer-events:none;transition:opacity .4s;opacity:1';
@@ -285,11 +290,12 @@ object Js {
      * null to stay at the last tap. [stale]: the page changed since that tap, so it wasn't aimed at anything here.
      * Stremio's details page has two lists, the title's info and the streams or episodes on its right: the right one
      * is meant, unless you tapped a plain part of the info on purpose (tapping a stream would start it).
+     * [sideways]: only on Stremio, the row nearest to the tap (the subtitle languages, whose buttons choose one at once).
      */
-    fun scrollSpot(fx: Float, fy: Float, stale: Boolean): String = String.format(java.util.Locale.US, SCROLL_SPOT + "(%.4f,%.4f,$stale)", fx, fy)
+    fun scrollSpot(fx: Float, fy: Float, stale: Boolean, sideways: Boolean = false): String = String.format(java.util.Locale.US, SCROLL_SPOT + "(%.4f,%.4f,$stale,$sideways)", fx, fy)
 
     private const val SCROLL_SPOT = """
-(function(fx,fy,stale){ try{
+(function(fx,fy,stale,side){ try{
  var vv=window.visualViewport, ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0, vw=vv?vv.width:innerWidth, vh=vv?vv.height:innerHeight;
  var root=document.scrollingElement||document.documentElement;
  function scrolls(e){ if(!e||e===root||e===document.body||e===document.documentElement) return false;
@@ -306,7 +312,15 @@ object Js {
   return top; }
  function out(s){ return s ? ((s.x-ox)/vw).toFixed(4)+','+((s.y-oy)/vh).toFixed(4) : null; }
  var at=document.elementFromPoint(ox+fx*vw,oy+fy*vh);
+ function row(e){ return !!e && e.scrollWidth>e.clientWidth+8 && e.clientHeight>=20 && e.clientWidth>=60 && /auto|scroll|overlay/.test(getComputedStyle(e).overflowX); }
  var stremio=/(^|\.)stremio\.com$/.test(location.hostname)||/(^|\.)strem\.io$/.test(location.hostname);
+ if(side){ if(!stremio) return null;
+  for(var a=at;a;a=a.parentElement) if(row(a)) return null;
+  var py=oy+fy*vh, near=null, dist=1e9, els=document.querySelectorAll('*');
+  for(var n=0;n<els.length;n++){ if(!row(els[n])) continue; var q=els[n].getBoundingClientRect(), cx=(Math.max(q.left,ox)+Math.min(q.right,ox+vw))/2, cy=q.top+q.height/2;
+   if(cy<oy||cy>oy+vh) continue; var on=document.elementFromPoint(cx,cy); if(!on||!els[n].contains(on)) continue;
+   var far=Math.abs(cy-py); if(far<dist){ dist=far; near={x:cx,y:cy}; } }
+  return out(near); }
  if(stremio && /#\/detail\//.test(location.href)){
   var chosen=!stale && at && !at.closest('a,button,[role=button],[tabindex]:not([tabindex="-1"])') && holder(at);
   if(!chosen) return out(best(function(s){ return s.mid; }));
